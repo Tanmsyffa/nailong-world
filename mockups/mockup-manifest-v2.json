@@ -1,0 +1,112 @@
+[
+  {
+    "file": "01-cover-invitation.png",
+    "title": "Cover / undangan",
+    "canvas": "1080x1920"
+  },
+  {
+    "file": "02-opening-intro.png",
+    "title": "Pembuka cerita",
+    "canvas": "1080x1920"
+  },
+  {
+    "file": "03-onboarding-controls.png",
+    "title": "Panduan kontrol",
+    "canvas": "1080x1920"
+  },
+  {
+    "file": "04-loading-world.png",
+    "title": "Memuat dunia",
+    "canvas": "1080x1920"
+  },
+  {
+    "file": "05-world-exploring.png",
+    "title": "Dunia: berjelajah (HUD)",
+    "canvas": "1080x1920"
+  },
+  {
+    "file": "06-world-hotspot-prompt.png",
+    "title": "Dunia: dekat objek interaktif",
+    "canvas": "1080x1920"
+  },
+  {
+    "file": "07-object-detail.png",
+    "title": "Detail objek interaktif",
+    "canvas": "1080x1920"
+  },
+  {
+    "file": "08-world-map.png",
+    "title": "Peta dunia",
+    "canvas": "1080x1920"
+  },
+  {
+    "file": "09-zone-transition.png",
+    "title": "Transisi antar zona",
+    "canvas": "1080x1920"
+  },
+  {
+    "file": "10-journal.png",
+    "title": "Jurnal penemuan",
+    "canvas": "1080x1920"
+  },
+  {
+    "file": "11-memories-gallery.png",
+    "title": "Galeri kenangan",
+    "canvas": "1080x1920"
+  },
+  {
+    "file": "12-memory-detail.png",
+    "title": "Detail kenangan",
+    "canvas": "1080x1920"
+  },
+  {
+    "file": "13-birthday-finale.png",
+    "title": "Finale ulang tahun",
+    "canvas": "1080x1920"
+  },
+  {
+    "file": "14-personal-letter.png",
+    "title": "Surat personal",
+    "canvas": "1080x1920"
+  },
+  {
+    "file": "15-settings.png",
+    "title": "Pengaturan & aksesibilitas",
+    "canvas": "1080x1920"
+  },
+  {
+    "file": "16-2d-fallback.png",
+    "title": "Mode 2D (tanpa WebGL)",
+    "canvas": "1080x1920"
+  },
+  {
+    "file": "17-offline-missing.png",
+    "title": "Offline: konten belum tersimpan",
+    "canvas": "1080x1920"
+  },
+  {
+    "file": "18-pause-menu.png",
+    "title": "Menu jeda",
+    "canvas": "1080x1920"
+  },
+  {
+    "file": "d1-landing.png",
+    "title": "Desktop: landing",
+    "canvas": "1920x1080"
+  },
+  {
+    "file": "d2-world-hud.png",
+    "title": "Desktop: berjelajah (HUD)",
+    "canvas": "1920x1080"
+  },
+  {
+    "file": "d3-world-map.png",
+    "title": "Desktop: peta dunia",
+    "canvas": "1920x1080"
+  },
+  {
+    "file": "d4-memory-detail.png",
+    "title": "Desktop: galeri + detail",
+    "canvas": "1920x1080"
+  }
+]

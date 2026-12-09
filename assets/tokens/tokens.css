@@ -1,0 +1,30 @@
+/* Nailong's Wonder World — design tokens v2 (mockup v2). Contrast ratios computed, see docs/27. */
+@font-face{font-family:"Fraunces";font-weight:400;font-style:normal;font-display:swap;src:url("../fonts/fraunces-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Fraunces";font-weight:400;font-style:italic;font-display:swap;src:url("../fonts/fraunces-latin-400-italic.woff2") format("woff2")}
+@font-face{font-family:"Fraunces";font-weight:600;font-style:normal;font-display:swap;src:url("../fonts/fraunces-latin-600-normal.woff2") format("woff2")}
+@font-face{font-family:"Fraunces";font-weight:700;font-style:normal;font-display:swap;src:url("../fonts/fraunces-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"Nunito Sans";font-weight:400;font-display:swap;src:url("../fonts/nunito-sans-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Nunito Sans";font-weight:600;font-display:swap;src:url("../fonts/nunito-sans-latin-600-normal.woff2") format("woff2")}
+@font-face{font-family:"Nunito Sans";font-weight:700;font-display:swap;src:url("../fonts/nunito-sans-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"Nunito Sans";font-weight:800;font-display:swap;src:url("../fonts/nunito-sans-latin-800-normal.woff2") format("woff2")}
+:root{
+  /* surfaces */
+  --color-canvas:#FFF9F2; --color-surface:#FFFDF9; --color-border:#E9E0DB;
+  /* text (ratios on canvas): ink 13.00, muted-strong 5.61 */
+  --color-ink:#342A3D; --color-muted:#6B6173;
+  /* action: white on action = 5.92 (AA). Pink is decorative/fill only; ink on pink = 6.94 */
+  --color-action:#9A4A66; --color-action-deep:#8E4560; --color-primary:#E8A8B8; --color-primary-strong:#B96F86;
+  --color-lavender:#E9E2F2; --color-sage:#DDE9DB; --color-butter:#F4E5B2;
+  --color-focus:#342A3D; --color-scrim:rgba(52,42,61,.55);
+  /* shape by role */
+  --radius-control:16px; --radius-card:22px; --radius-sheet:28px; --radius-pill:999px;
+  /* spacing 4px rhythm */
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;--space-8:32px;--space-10:40px;--space-12:48px;
+  /* type */
+  --font-display:"Fraunces",Georgia,serif; --font-ui:"Nunito Sans",system-ui,sans-serif;
+  /* motion (see docs/25) */
+  --ease-soft:cubic-bezier(.22,.8,.24,1); --dur-quick:160ms; --dur-base:280ms; --dur-scene:900ms;
+  --tap-min:44px;
+}
+@media (prefers-reduced-motion:reduce){:root{--dur-quick:0ms;--dur-base:0ms;--dur-scene:0ms}}
+:focus-visible{outline:3px solid var(--color-focus);outline-offset:3px}

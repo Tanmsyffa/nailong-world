@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Nailong's Wonder World content manifest v1.2",
+  "description": "Structure only. Every personal value must be supplied and approved by the project owner.",
+  "type": "object",
+  "required": ["schemaVersion", "assets", "zones", "interactions", "memories", "finale", "letter"],
+  "properties": {
+    "schemaVersion": {"const": "1.2"},
+    "assets": {"type": "array", "items": {"$ref": "#/$defs/asset"}},
+    "zones": {"type": "array", "items": {"$ref": "#/$defs/zone"}},
+    "interactions": {"type": "array", "items": {"$ref": "#/$defs/interaction"}},
+    "memories": {"type": "array", "items": {"$ref": "#/$defs/memory"}},
+    "finale": {"$ref": "#/$defs/copyBlock"},
+    "letter": {"$ref": "#/$defs/copyBlock"}
+  },
+  "$defs": {
+    "status": {"enum": ["draft", "approved", "published"]},
+    "asset": {"type": "object", "required": ["id", "path", "mediaType", "status", "sourceRecordId", "licenseStatus"],
+      "properties": {"id": {"type": "string"}, "path": {"type": "string"}, "mediaType": {"enum": ["image", "model", "audio", "font"]},
+        "status": {"$ref": "#/$defs/status"}, "sourceRecordId": {"type": "string"},
+        "licenseStatus": {"enum": ["owned", "licensed", "permission-granted", "not-cleared"]},
+        "decorative": {"type": "boolean"}, "altText": {"type": "string"}}},
+    "zone": {"type": "object", "required": ["id", "status", "navigationLabel", "kind", "sceneAssetIds", "interactionIds", "connectsTo"],
+      "properties": {"id": {"type": "string"}, "status": {"$ref": "#/$defs/status"}, "navigationLabel": {"type": "string"},
+        "kind": {"enum": ["hub", "zone", "secret"]}, "unlock": {"type": "object", "properties": {"requiresInteractionIds": {"type": "array", "items": {"type": "string"}}, "requiresZoneIds": {"type": "array", "items": {"type": "string"}}}},
+        "spawnPoint": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+        "sceneAssetIds": {"type": "array", "items": {"type": "string"}}, "interactionIds": {"type": "array", "items": {"type": "string"}},
+        "connectsTo": {"type": "array", "items": {"type": "string"}}}},
+    "interaction": {"type": "object", "required": ["id", "zoneId", "status", "accessibleLabel", "action"],
+      "properties": {"id": {"type": "string"}, "zoneId": {"type": "string"}, "status": {"$ref": "#/$defs/status"}, "accessibleLabel": {"type": "string"},
+        "action": {"enum": ["open-dialog", "unlock-memory", "unlock-journal-entry", "advance-journey", "open-finale"]},
+        "targetId": {"type": "string"}, "position": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3}}},
+    "memory": {"type": "object", "required": ["id", "status", "sortOrder", "imageAssetId", "altText", "unlockedByInteractionId"],
+      "properties": {"id": {"type": "string"}, "status": {"$ref": "#/$defs/status"}, "title": {"type": "string"}, "date": {"type": "string"},
+        "body": {"type": "string"}, "imageAssetId": {"type": "string"}, "altText": {"type": "string"}, "sortOrder": {"type": "integer"}, "unlockedByInteractionId": {"type": "string"}}},
+    "copyBlock": {"type": "object", "required": ["status", "approvedByOwner", "paragraphs"],
+      "properties": {"status": {"$ref": "#/$defs/status"}, "approvedByOwner": {"type": "boolean"}, "paragraphs": {"type": "array", "items": {"type": "string"}}}}
+  }
+}
