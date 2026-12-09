@@ -1,29 +1,45 @@
 import type { InteractionManifestItem, ZoneCollider, ZonePortal } from '../../content/types';
+import type { BoxCollider, CircleCollider } from '../../content/zoneLayouts';
 
 export interface Vec2 {
   x: number;
   z: number;
 }
 
-export const CHARACTER_RADIUS = 0.55;
+export const CHARACTER_RADIUS = 0.56;
+export const NPC_COLLIDER_RADIUS = 0.58;
+
+export interface FullCollisionConfig {
+  bounds: [number, number, number, number];
+  playableRadius?: number;
+  boxes: readonly (ZoneCollider | BoxCollider)[];
+  circles?: readonly CircleCollider[];
+  radius?: number;
+}
 
 /**
- * Resolves 2D circle-vs-AABB collision with smooth sliding and playable world bounds.
- * Kinematic only — zero physics engine (ADR-011, SRS-FR-020).
+ * Resolves 2D kinematic movement against:
+ * 1. Axis-aligned box colliders (castle, bridge balustrades, etc.)
+ * 2. Circle colliders (trees, lanterns, gazebos, AND every Nailong citizen NPC!)
+ * 3. Circular perimeter fence boundary + outer rectangular safety bounds
+ * Zero physics engine (ADR-011, SRS-FR-020).
  */
-export function resolveKinematicPosition(
+export function resolveFullKinematicPosition(
   proposed: Vec2,
-  bounds: [number, number, number, number],
-  colliders: readonly ZoneCollider[],
-  radius = CHARACTER_RADIUS,
+  config: FullCollisionConfig,
 ): Vec2 {
-  const [minX, maxX, minZ, maxZ] = bounds;
+  const radius = config.radius ?? CHARACTER_RADIUS;
+  const [minX, maxX, minZ, maxZ] = config.bounds;
+  const circles = config.circles ?? [];
+  const boxes = config.boxes;
+
   let x = Math.min(maxX - radius, Math.max(minX + radius, proposed.x));
   let z = Math.min(maxZ - radius, Math.max(minZ + radius, proposed.z));
 
-  // Two relaxation passes handle corners cleanly without trapping the player
-  for (let pass = 0; pass < 2; pass++) {
-    for (const col of colliders) {
+  // Three relaxation passes cleanly handle corners, twin rails, and adjacent NPCs
+  for (let pass = 0; pass < 3; pass++) {
+    // 1. Circle vs AABB (sliding collision)
+    for (const col of boxes) {
       const closestX = Math.max(col.minX, Math.min(x, col.maxX));
       const closestZ = Math.max(col.minZ, Math.min(z, col.maxZ));
       const dx = x - closestX;
@@ -37,7 +53,6 @@ export function resolveKinematicPosition(
           x += (dx / dist) * push;
           z += (dz / dist) * push;
         } else {
-          // Center inside AABB: push out along nearest edge
           const left = Math.abs(x - col.minX);
           const right = Math.abs(col.maxX - x);
           const top = Math.abs(z - col.minZ);
@@ -50,6 +65,36 @@ export function resolveKinematicPosition(
         }
       }
     }
+
+    // 2. Circle vs Circle (trees, lantern posts, gazebos, Nailong citizens)
+    for (const c of circles) {
+      const minDist = radius + c.radius;
+      const dx = x - c.x;
+      const dz = z - c.z;
+      const distSq = dx * dx + dz * dz;
+      if (distSq < minDist * minDist) {
+        if (distSq > 1e-6) {
+          const dist = Math.sqrt(distSq);
+          const push = minDist - dist;
+          x += (dx / dist) * push;
+          z += (dz / dist) * push;
+        } else {
+          z += minDist;
+        }
+      }
+    }
+
+    // 3. Circular fence perimeter clamp (prevents walking through circular wooden fence at corners)
+    if (config.playableRadius !== undefined) {
+      const maxR = Math.max(1, config.playableRadius - radius);
+      const rSq = x * x + z * z;
+      if (rSq > maxR * maxR) {
+        const r = Math.sqrt(rSq);
+        x = (x / r) * maxR;
+        z = (z / r) * maxR;
+      }
+    }
+
     x = Math.min(maxX - radius, Math.max(minX + radius, x));
     z = Math.min(maxZ - radius, Math.max(minZ + radius, z));
   }
@@ -57,10 +102,20 @@ export function resolveKinematicPosition(
   return { x, z };
 }
 
-/**
- * Cheap squared-distance proximity check (no per-frame raycast, docs/05 §13).
- * Returns the single closest hotspot within radius to prevent ambiguous double activation (SRS-FR-022).
- */
+/** Backwards-compatible wrapper for existing callers/tests */
+export function resolveKinematicPosition(
+  proposed: Vec2,
+  bounds: [number, number, number, number],
+  colliders: readonly ZoneCollider[],
+  radius = CHARACTER_RADIUS,
+): Vec2 {
+  return resolveFullKinematicPosition(proposed, {
+    bounds,
+    boxes: colliders,
+    radius,
+  });
+}
+
 export function findNearestHotspot(
   pos: Vec2,
   interactions: readonly InteractionManifestItem[],

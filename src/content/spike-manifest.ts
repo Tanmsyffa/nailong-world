@@ -101,7 +101,7 @@ export const SPIKE_MANIFEST: ExperienceManifest = {
       has3DScene: true,
       mapCoords: [100, 104],
       backdropGradient: 'linear-gradient(160deg, #E9E2F2 0%, #DCEAF4 55%, #FFF8ED 100%)',
-      spawnPoint: [0, 0, 9.5],
+      spawnPoint: [8.6, 0, 5.4],
       playableBounds: [-15, 15, -15, 15],
       colliders: [],
       portals: [
@@ -109,7 +109,7 @@ export const SPIKE_MANIFEST: ExperienceManifest = {
           id: 'PORTAL_Z2_TO_Z0',
           targetZoneId: 'z0-pelataran',
           label: 'Kembali ke Pelataran',
-          position: [0, 0, 13],
+          position: [9.5, 0, 9.2],
           radius: 2.5,
         },
       ],
@@ -325,7 +325,7 @@ export const SPIKE_MANIFEST: ExperienceManifest = {
         '"Sssst, buku cerita di tepi danau awan ini punya halaman spesial untukmu." — Membuka slot kenangan ke-3.',
       action: 'unlock-memory',
       targetId: 'mem-slot-03',
-      position: [-4.2, 0, -2.2],
+      position: [-7.6, 0, 0.2],
       triggerRadius: 3.2,
     },
     {
@@ -339,7 +339,7 @@ export const SPIKE_MANIFEST: ExperienceManifest = {
       summary:
         '"Pemandangan sunset di atas awan ini keren banget kan? Nikmati pelan-pelan ya."',
       action: 'open-dialog',
-      position: [4.4, 0, 1.5],
+      position: [1.6, 0, 1.5],
       triggerRadius: 3.1,
     },
 
@@ -387,7 +387,7 @@ export const SPIKE_MANIFEST: ExperienceManifest = {
         '"Salam petualang! Gerbang Kastel Harapan dan jalur Puncak Rahasia menanti kejutan ulang tahunmu!"',
       action: 'unlock-journal-entry',
       targetId: 'jr-05',
-      position: [0, 0, -1.6],
+      position: [0, 0, -2.4],
       triggerRadius: 3.3,
     },
 

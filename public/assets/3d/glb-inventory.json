@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T15:44:26.557Z",
+  "generatedAt": "2026-12-09T18:31:09.487Z",
   "generator": "scripts/generate-glb-assets.mjs (Three.js GLTFExporter)",
   "note": "Procedural glTF 2.0 binary (.glb) assets generated for personal non-commercial project. Can be swapped 1:1 with Blender/Tripo/Meshy GLBs at the same path.",
   "citizens": [
@@ -7,79 +7,79 @@
       "id": "nailong-player",
       "label": "Nailong Pemain",
       "path": "/assets/3d/citizens/nailong-player.glb",
-      "bytes": 277388
+      "bytes": 305020
     },
     {
       "id": "nailong-ceria",
       "label": "Nailong Ceria",
       "path": "/assets/3d/citizens/nailong-ceria.glb",
-      "bytes": 269424
+      "bytes": 297084
     },
     {
       "id": "nailong-ayam",
       "label": "Nailong Kostum Ayam",
       "path": "/assets/3d/citizens/nailong-ayam.glb",
-      "bytes": 297052
+      "bytes": 324712
     },
     {
       "id": "nailong-pahlawan",
       "label": "Nailong Pahlawan",
       "path": "/assets/3d/citizens/nailong-pahlawan.glb",
-      "bytes": 287980
+      "bytes": 315612
     },
     {
       "id": "nailong-explorer",
       "label": "Nailong Petualang",
       "path": "/assets/3d/citizens/nailong-explorer.glb",
-      "bytes": 282052
+      "bytes": 309684
     },
     {
       "id": "nailong-melet",
       "label": "Nailong Jahil Melet",
       "path": "/assets/3d/citizens/nailong-melet.glb",
-      "bytes": 277568
+      "bytes": 305196
     },
     {
       "id": "nailong-malu",
       "label": "Nailong Malu-Malu",
       "path": "/assets/3d/citizens/nailong-malu.glb",
-      "bytes": 194172
+      "bytes": 201376
     },
     {
       "id": "nailong-topi-keren",
       "label": "Nailong Topi Santai",
       "path": "/assets/3d/citizens/nailong-topi-keren.glb",
-      "bytes": 302400
+      "bytes": 330032
     },
     {
       "id": "nailong-kacamata",
       "label": "Nailong Kacamata Keren",
       "path": "/assets/3d/citizens/nailong-kacamata.glb",
-      "bytes": 284216
+      "bytes": 311848
     },
     {
       "id": "nailong-duyung",
       "label": "Nailong Duyung Pembaca",
       "path": "/assets/3d/citizens/nailong-duyung.glb",
-      "bytes": 207100
+      "bytes": 234728
     },
     {
       "id": "nailong-ngantuk",
       "label": "Nailong Ngantuk",
       "path": "/assets/3d/citizens/nailong-ngantuk.glb",
-      "bytes": 240848
+      "bytes": 248028
     },
     {
       "id": "nailong-bunga",
       "label": "Nailong Mahkota Bunga",
       "path": "/assets/3d/citizens/nailong-bunga.glb",
-      "bytes": 240608
+      "bytes": 247812
     },
     {
       "id": "nailong-lentera",
       "label": "Nailong Penjaga Lentera",
       "path": "/assets/3d/citizens/nailong-lentera.glb",
-      "bytes": 272952
+      "bytes": 300580
     }
   ],
   "props": [
@@ -91,7 +91,7 @@
     {
       "id": "floating-island",
       "path": "/assets/3d/props/floating-island.glb",
-      "bytes": 32264
+      "bytes": 94004
     },
     {
       "id": "gazebo-pink",
@@ -111,7 +111,7 @@
     {
       "id": "fantasy-tree",
       "path": "/assets/3d/props/fantasy-tree.glb",
-      "bytes": 47884
+      "bytes": 43484
     },
     {
       "id": "flower-cluster",

@@ -3,6 +3,7 @@ import { Html } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { InteractionManifestItem } from '../../content/types';
+import { getWalkableElevation } from '../../content/zoneLayouts';
 import { worldInput } from '../controller/inputStore';
 import { GlbModel } from './GlbModel';
 
@@ -17,8 +18,9 @@ interface NailongCitizenNpcProps {
 
 /**
  * Interactive Nailong Citizen NPC (.glb).
- * - Each citizen loads its own unique Nailong .glb variant (costume, pose, expression).
- * - Gently idles with a unique phase; turns smoothly to face the player & hops happily when nearby!
+ * - Automatically stands on top of walkable terrain / arched stone bridges (zero sinking!).
+ * - Gently idles; smoothly turns to face the player & hops happily when approached.
+ * - Uses a compact, non-obstructive speech indicator so it never covers the Nailong or duplicates ProximityPrompt.
  */
 export function NailongCitizenNpc({
   interaction,
@@ -33,7 +35,8 @@ export function NailongCitizenNpc({
   const ringRef = useRef<THREE.Mesh>(null);
   const yawRef = useRef((index * 1.1) % (Math.PI * 2));
 
-  const [px, py, pz] = interaction.position;
+  const [px, , pz] = interaction.position;
+  const groundY = getWalkableElevation(px, pz, interaction.zoneId);
   const modelPath = interaction.citizenModelPath ?? '/assets/3d/citizens/nailong-ceria.glb';
   const beaconColor = isDone ? '#6F9F73' : isNear ? '#9A4A66' : '#E8A8B8';
 
@@ -41,11 +44,10 @@ export function NailongCitizenNpc({
     const dt = Math.min(rawDelta, 0.05);
     const t = state.clock.elapsedTime;
 
-    // Smoothly turn to face the player when within conversation distance
     const dx = worldInput.playerX - px;
     const dz = worldInput.playerZ - pz;
     const distSq = dx * dx + dz * dz;
-    if (distSq < 42) {
+    if (distSq < 45) {
       const targetYaw = Math.atan2(dx, dz);
       let diff = targetYaw - yawRef.current;
       while (diff > Math.PI) diff -= Math.PI * 2;
@@ -56,8 +58,8 @@ export function NailongCitizenNpc({
     if (modelWrapRef.current) {
       modelWrapRef.current.rotation.y = yawRef.current;
       if (!reducedMotion) {
-        const hopSpeed = isNear ? 7.5 : 2.3;
-        const hopAmp = isNear ? 0.14 : 0.035;
+        const hopSpeed = isNear ? 7.2 : 2.3;
+        const hopAmp = isNear ? 0.13 : 0.035;
         modelWrapRef.current.position.y = Math.abs(Math.sin(t * hopSpeed + index * 1.3)) * hopAmp;
       } else {
         modelWrapRef.current.position.y = 0;
@@ -73,7 +75,7 @@ export function NailongCitizenNpc({
   return (
     <group
       ref={rootRef}
-      position={[px, py, pz]}
+      position={[px, groundY, pz]}
       name={`NPC_${interaction.id}`}
       onClick={(e) => {
         e.stopPropagation();
@@ -82,14 +84,14 @@ export function NailongCitizenNpc({
     >
       {/* Interactive floor ring */}
       <mesh ref={ringRef} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.04, 0]}>
-        <ringGeometry args={[isNear ? 0.92 : 0.72, isNear ? 1.24 : 0.95, 28]} />
-        <meshBasicMaterial color={beaconColor} side={THREE.DoubleSide} transparent opacity={0.88} />
+        <ringGeometry args={[isNear ? 0.92 : 0.72, isNear ? 1.2 : 0.94, 28]} />
+        <meshBasicMaterial color={beaconColor} side={THREE.DoubleSide} transparent opacity={0.86} />
       </mesh>
 
       {/* Soft contact shadow */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.025, 0]}>
         <circleGeometry args={[0.56, 20]} />
-        <meshBasicMaterial color="#342A3D" transparent opacity={0.22} />
+        <meshBasicMaterial color="#342A3D" transparent opacity={0.24} />
       </mesh>
 
       {/* Unique Nailong Citizen .glb */}
@@ -97,12 +99,11 @@ export function NailongCitizenNpc({
         <GlbModel path={modelPath} scale={1.08} />
       </group>
 
-      {/* Subtle floating nameplate above head when nearby */}
+      {/* Compact non-obstructive badge high above head (never covers Nailong or stacks with bottom prompt) */}
       {isNear && (
-        <Html position={[0, 1.85, 0]} center distanceFactor={11} style={{ pointerEvents: 'none' }}>
-          <div className="npc-bubble">
-            <strong>{interaction.title}</strong>
-            <span>{isDone ? 'Sudah disapa' : 'Ketuk / E'}</span>
+        <Html position={[0, 1.92, 0]} center style={{ pointerEvents: 'none' }}>
+          <div className="npc-bubble-compact">
+            <span>{isDone ? '✓' : '✦'}</span> {interaction.title}
           </div>
         </Html>
       )}

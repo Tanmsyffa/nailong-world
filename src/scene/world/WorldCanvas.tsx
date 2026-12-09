@@ -180,8 +180,13 @@ export function WorldCanvas({
         <Canvas
           dpr={[1, 1.75]}
           frameloop={paused ? 'never' : 'always'}
-          camera={{ fov: 48, near: 0.2, far: 160, position: [0, 4.2, 16.5] }}
-          gl={{ antialias: true, powerPreference: 'high-performance' }}
+          camera={{ fov: 48, near: 0.2, far: 170, position: [0, 4.2, 16.5] }}
+          gl={{
+            antialias: true,
+            powerPreference: 'high-performance',
+            toneMapping: 4, // ACESFilmicToneMapping for warm golden-hour storybook color
+            toneMappingExposure: 1.06,
+          }}
         >
           <WebGLContextGuard
             onContextLost={onContextLost}

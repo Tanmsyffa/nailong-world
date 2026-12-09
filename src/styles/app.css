@@ -1561,28 +1561,21 @@ ul {
   justify-content: center;
 }
 
-.npc-bubble {
-  display: flex;
-  flex-direction: column;
+.npc-bubble-compact {
+  display: inline-flex;
   align-items: center;
-  gap: 2px;
-  padding: 6px 12px;
+  gap: 5px;
+  padding: 4px 10px;
   border-radius: var(--radius-pill);
-  background: rgba(255, 253, 249, 0.96);
-  border: 2px solid var(--color-action);
-  color: var(--color-ink);
-  box-shadow: 0 6px 18px rgba(52, 42, 61, 0.22);
+  background: rgba(52, 42, 61, 0.82);
+  color: #fffdf9;
+  font-size: 0.72rem;
+  font-weight: 800;
   white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(52, 42, 61, 0.22);
   font-family: var(--font-ui);
 }
 
-.npc-bubble strong {
-  font-size: 0.78rem;
-  font-weight: 800;
-}
-
-.npc-bubble span {
-  font-size: 0.68rem;
-  font-weight: 700;
-  color: var(--color-action);
+.npc-bubble-compact span {
+  color: #f4e5b2;
 }

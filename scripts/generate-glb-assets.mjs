@@ -83,24 +83,25 @@ function stdMat(color, roughness = 0.62, metalness = 0.04, extra = {}) {
 }
 
 /**
- * Smooth continuous pear-chibi Lathe silhouette matching Nailong's soft rounded head-to-belly form.
- * Origin at ground y=0, total height ~1.22m.
+ * Plumper, smoother chibi pear-dino Lathe silhouette closely matching Nailong's iconic
+ * chubby cheeks, soft belly curve, and adorable rounded dome head.
+ * Origin at ground y=0, total height ~1.24m.
  */
 function createNailongTorsoGeometry() {
   const pts = [
     new THREE.Vector2(0.001, 0.14),
-    new THREE.Vector2(0.24, 0.16),
-    new THREE.Vector2(0.39, 0.28),
-    new THREE.Vector2(0.45, 0.45),
-    new THREE.Vector2(0.42, 0.63),
-    new THREE.Vector2(0.36, 0.77),
-    new THREE.Vector2(0.37, 0.92),
-    new THREE.Vector2(0.35, 1.07),
-    new THREE.Vector2(0.26, 1.19),
-    new THREE.Vector2(0.13, 1.25),
-    new THREE.Vector2(0.001, 1.27),
+    new THREE.Vector2(0.28, 0.16),
+    new THREE.Vector2(0.43, 0.27),
+    new THREE.Vector2(0.49, 0.44),
+    new THREE.Vector2(0.46, 0.61),
+    new THREE.Vector2(0.40, 0.74),
+    new THREE.Vector2(0.42, 0.87), // chubby baby-dino cheeks!
+    new THREE.Vector2(0.40, 1.02),
+    new THREE.Vector2(0.32, 1.15),
+    new THREE.Vector2(0.18, 1.23),
+    new THREE.Vector2(0.001, 1.26),
   ];
-  return new THREE.LatheGeometry(pts, 28);
+  return new THREE.LatheGeometry(pts, 36);
 }
 
 function addClaws(parent, count, radius, zOffset, yOffset, clawMat) {
@@ -115,8 +116,9 @@ function addClaws(parent, count, radius, zOffset, yOffset, clawMat) {
 
 function addGlossyEye(parent, xSign, style = 'normal') {
   const eyeGroup = new THREE.Group();
-  eyeGroup.position.set(xSign * 0.145, 0.96, 0.315);
-  eyeGroup.rotation.y = xSign * 0.22;
+  // Slightly wider & lower chibi placement matching Nailong reference photos
+  eyeGroup.position.set(xSign * 0.165, 0.935, 0.355);
+  eyeGroup.rotation.y = xSign * 0.26;
 
   if (style === 'shy') {
     // Cute curved ^ ^ closed happy eye arc
@@ -147,43 +149,43 @@ function addGlossyEye(parent, xSign, style = 'normal') {
     return;
   }
 
-  // White sclera
+  // White sclera (bigger, rounder & glossier)
   const sclera = new THREE.Mesh(
-    new THREE.SphereGeometry(0.078, 16, 14),
-    stdMat('#FFFFFF', 0.2),
+    new THREE.SphereGeometry(0.092, 18, 16),
+    stdMat('#FFFFFF', 0.16),
   );
-  sclera.scale.set(0.95, 1.12, 0.55);
+  sclera.scale.set(0.95, 1.14, 0.55);
   eyeGroup.add(sclera);
 
-  // Bright emerald green iris (Nailong signature!)
+  // Rich bright emerald green iris (Nailong signature!)
   const iris = new THREE.Mesh(
-    new THREE.SphereGeometry(0.056, 16, 14),
-    stdMat('#2F9E5B', 0.16, 0.08),
+    new THREE.SphereGeometry(0.068, 18, 16),
+    stdMat('#2D9D5B', 0.14, 0.08),
   );
-  iris.scale.set(0.95, 1.08, 0.52);
-  iris.position.set(0, 0, 0.024);
+  iris.scale.set(0.96, 1.1, 0.52);
+  iris.position.set(0, 0, 0.028);
   eyeGroup.add(iris);
 
-  // Glossy black pupil
+  // Glossy deep pupil
   const pupil = new THREE.Mesh(
-    new THREE.SphereGeometry(0.036, 14, 12),
-    stdMat('#14121B', 0.08, 0.1),
+    new THREE.SphereGeometry(0.044, 16, 14),
+    stdMat('#14121B', 0.06, 0.1),
   );
-  pupil.scale.set(0.95, 1.06, 0.45);
-  pupil.position.set(0, 0.002, 0.038);
+  pupil.scale.set(0.95, 1.08, 0.45);
+  pupil.position.set(0, 0.002, 0.045);
   eyeGroup.add(pupil);
 
-  // Dual specular sparkles
+  // Crisp white dual sparkles
   const sparkBig = new THREE.Mesh(
-    new THREE.SphereGeometry(0.015, 8, 8),
-    stdMat('#FFFFFF', 0.05, 0, { emissive: '#FFFFFF', emissiveIntensity: 0.35 }),
+    new THREE.SphereGeometry(0.02, 10, 10),
+    stdMat('#FFFFFF', 0.05, 0, { emissive: '#FFFFFF', emissiveIntensity: 0.45 }),
   );
-  sparkBig.position.set(-0.018, 0.024, 0.054);
+  sparkBig.position.set(-0.022, 0.03, 0.064);
   const sparkSmall = new THREE.Mesh(
-    new THREE.SphereGeometry(0.008, 8, 8),
-    stdMat('#FFFFFF', 0.05, 0, { emissive: '#FFFFFF', emissiveIntensity: 0.35 }),
+    new THREE.SphereGeometry(0.01, 8, 8),
+    stdMat('#FFFFFF', 0.05, 0, { emissive: '#FFFFFF', emissiveIntensity: 0.45 }),
   );
-  sparkSmall.position.set(0.016, -0.016, 0.054);
+  sparkSmall.position.set(0.02, -0.02, 0.064);
   eyeGroup.add(sparkBig, sparkSmall);
 
   parent.add(eyeGroup);
@@ -191,7 +193,7 @@ function addGlossyEye(parent, xSign, style = 'normal') {
 
 function addMouth(parent, mouthStyle = 'smile') {
   const mouthGroup = new THREE.Group();
-  mouthGroup.position.set(0, 0.825, 0.355);
+  mouthGroup.position.set(0, 0.805, 0.402);
 
   if (mouthStyle === 'melet') {
     const open = new THREE.Mesh(
@@ -257,10 +259,10 @@ function buildNailongModel(spec) {
   body.name = 'BODY';
   root.add(body);
 
-  // Cream belly oval patch
-  const belly = new THREE.Mesh(new THREE.SphereGeometry(0.32, 20, 16), bellyMat);
-  belly.scale.set(0.92, 1.08, 0.48);
-  belly.position.set(0, 0.47, 0.285);
+  // Cream belly oval patch (plumper & softly blended)
+  const belly = new THREE.Mesh(new THREE.SphereGeometry(0.35, 22, 18), bellyMat);
+  belly.scale.set(0.94, 1.06, 0.46);
+  belly.position.set(0, 0.46, 0.33);
   belly.name = 'BELLY';
   root.add(belly);
 
@@ -269,12 +271,12 @@ function buildNailongModel(spec) {
   addGlossyEye(root, 1, spec.eyeStyle);
   addMouth(root, spec.mouthStyle);
 
-  const blushScale = spec.extraBlush ? 1.35 : 1.0;
+  const blushScale = spec.extraBlush ? 1.38 : 1.05;
   for (const s of [-1, 1]) {
-    const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), blushMat);
-    cheek.scale.set(1.25 * blushScale, 0.72 * blushScale, 0.32);
-    cheek.position.set(s * 0.225, 0.855, 0.29);
-    cheek.rotation.y = s * 0.38;
+    const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.062, 12, 10), blushMat);
+    cheek.scale.set(1.28 * blushScale, 0.72 * blushScale, 0.28);
+    cheek.position.set(s * 0.255, 0.84, 0.335);
+    cheek.rotation.y = s * 0.42;
     root.add(cheek);
   }
 
@@ -582,30 +584,51 @@ function buildFantasyCastle() {
 function buildFloatingIsland() {
   const g = new THREE.Group();
   g.name = 'PROP_FLOATING_ISLAND';
-  const rockMat = stdMat('#C9A89B', 0.88);
-  const grassMat = stdMat('#9EC98F', 0.82);
-  const waterMat = stdMat('#AEE4F4', 0.25, 0.1, { emissive: '#7ACCE8', emissiveIntensity: 0.25 });
+  const rockMat = stdMat('#C9A494', 0.88);
+  const rockDark = stdMat('#B28C7E', 0.9);
+  const grassMat = stdMat('#9EC98B', 0.8);
+  const waterMat = stdMat('#B5E6F6', 0.22, 0.1, { emissive: '#8CD4EE', emissiveIntensity: 0.28 });
 
-  const rock = new THREE.Mesh(new THREE.ConeGeometry(4.2, 5.6, 9), rockMat);
-  rock.rotation.x = Math.PI;
-  rock.position.set(0, -2.6, 0);
-  const top = new THREE.Mesh(new THREE.CylinderGeometry(4.3, 4.1, 0.75, 14), grassMat);
+  // Sculpted multi-tiered rocky underside (not a single sharp cone!)
+  const rockMain = new THREE.Mesh(new THREE.DodecahedronGeometry(3.5, 1), rockMat);
+  rockMain.scale.set(1.15, 1.35, 1.05);
+  rockMain.position.set(0, -2.0, 0);
+  const rockTip = new THREE.Mesh(new THREE.DodecahedronGeometry(1.9, 1), rockDark);
+  rockTip.scale.set(0.9, 1.6, 0.9);
+  rockTip.position.set(0.2, -4.6, -0.2);
+  const rockSide = new THREE.Mesh(new THREE.DodecahedronGeometry(1.6, 1), rockDark);
+  rockSide.position.set(-2.3, -1.6, 1.1);
+
+  // Lush rounded grassy meadow cap
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(4.4, 4.0, 0.9, 18), grassMat);
   top.position.set(0, 0.25, 0);
-  // Tiny fairytale cottage on top
-  const house = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.2, 1.3), stdMat('#FFF5E8', 0.75));
-  house.position.set(0.8, 1.1, -0.3);
-  const roof = new THREE.Mesh(new THREE.ConeGeometry(1.3, 1.1, 4), stdMat('#E891A8', 0.62));
+  const hill = new THREE.Mesh(new THREE.SphereGeometry(3.4, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.45), grassMat);
+  hill.scale.set(1.1, 0.5, 1.0);
+  hill.position.set(-0.2, 0.45, -0.2);
+
+  // Tiny fairytale pink-roofed cottage
+  const house = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.25, 1.4), stdMat('#FFF5E8', 0.72));
+  house.position.set(0.9, 1.2, -0.3);
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(1.4, 1.15, 4), stdMat('#E891A8', 0.58));
   roof.rotation.y = Math.PI / 4;
-  roof.position.set(0.8, 2.15, -0.3);
-  // Lush miniature tree
-  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.28, 1.4, 8), stdMat('#8D6249', 0.85));
-  trunk.position.set(-1.3, 1.2, 0.2);
-  const leaves = new THREE.Mesh(new THREE.DodecahedronGeometry(1.25, 1), stdMat('#85B97C', 0.8));
-  leaves.position.set(-1.3, 2.35, 0.2);
-  // Cascading waterfall ribbon
-  const fall = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.28, 7.2, 10), waterMat);
-  fall.position.set(1.5, -3.4, 2.7);
-  g.add(rock, top, house, roof, trunk, leaves, fall);
+  roof.position.set(0.9, 2.3, -0.3);
+
+  // Fluffy rounded tree
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.3, 1.5, 8), stdMat('#8D6249', 0.85));
+  trunk.position.set(-1.3, 1.3, 0.2);
+  const leaves1 = new THREE.Mesh(new THREE.SphereGeometry(1.3, 14, 12), stdMat('#85BC7B', 0.78));
+  leaves1.position.set(-1.3, 2.5, 0.2);
+  const leaves2 = new THREE.Mesh(new THREE.SphereGeometry(0.95, 12, 10), stdMat('#A5D194', 0.78));
+  leaves2.position.set(-2.1, 2.2, 0.6);
+
+  // Cascading glowing waterfall + soft cloud mist at base
+  const fall = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.35, 7.6, 12), waterMat);
+  fall.position.set(1.6, -3.5, 2.8);
+  const mist = new THREE.Mesh(new THREE.SphereGeometry(1.3, 12, 10), stdMat('#FFF6F0', 0.92));
+  mist.scale.set(1.4, 0.6, 1.2);
+  mist.position.set(1.6, -7.1, 2.8);
+
+  g.add(rockMain, rockTip, rockSide, top, hill, house, roof, trunk, leaves1, leaves2, fall, mist);
   return g;
 }
 
@@ -689,19 +712,23 @@ function buildStoneBridge() {
 function buildFantasyTree() {
   const g = new THREE.Group();
   g.name = 'PROP_FANTASY_TREE';
-  const trunkMat = stdMat('#8D6249', 0.88);
-  const leaf1 = stdMat('#8DBE83', 0.78);
-  const leaf2 = stdMat('#A5CF96', 0.78);
+  const trunkMat = stdMat('#8A5E45', 0.86);
+  const leaf1 = stdMat('#82B879', 0.76);
+  const leaf2 = stdMat('#9EC98B', 0.76);
+  const leafTop = stdMat('#B8DC9E', 0.74);
 
-  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.46, 2.8, 10), trunkMat);
-  trunk.position.set(0, 1.4, 0);
-  const c1 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.55, 1), leaf1);
-  c1.position.set(0, 3.4, 0);
-  const c2 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.15, 1), leaf2);
-  c2.position.set(-0.95, 2.95, 0.45);
-  const c3 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.05, 1), leaf2);
-  c3.position.set(0.92, 3.1, -0.35);
-  g.add(trunk, c1, c2, c3);
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.5, 2.9, 12), trunkMat);
+  trunk.position.set(0, 1.45, 0);
+  const c1 = new THREE.Mesh(new THREE.SphereGeometry(1.65, 16, 14), leaf1);
+  c1.scale.set(1.1, 0.92, 1.05);
+  c1.position.set(0, 3.45, 0);
+  const c2 = new THREE.Mesh(new THREE.SphereGeometry(1.2, 14, 12), leaf2);
+  c2.position.set(-1.05, 3.05, 0.55);
+  const c3 = new THREE.Mesh(new THREE.SphereGeometry(1.15, 14, 12), leaf2);
+  c3.position.set(1.0, 3.15, -0.45);
+  const c4 = new THREE.Mesh(new THREE.SphereGeometry(1.05, 14, 12), leafTop);
+  c4.position.set(0.2, 4.35, 0.35);
+  g.add(trunk, c1, c2, c3, c4);
   return g;
 }
 
