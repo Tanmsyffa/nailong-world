@@ -260,6 +260,66 @@ ul {
   padding: var(--space-5);
 }
 
+.entry-art-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 45%;
+}
+
+.entry-art-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(52, 42, 61, 0.08) 0%, rgba(52, 42, 61, 0.35) 100%);
+}
+
+.intro-hero-frame {
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  border: 1.5px solid var(--color-border);
+  aspect-ratio: 16 / 9;
+  background: var(--color-lavender);
+}
+
+.intro-hero-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.citizen-portrait-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-card);
+  background: linear-gradient(160deg, #fffdf9 0%, #f9eef2 100%);
+  border: 1.5px solid var(--color-border);
+  padding: var(--space-3);
+  overflow: hidden;
+}
+
+.citizen-portrait-img {
+  width: 170px;
+  height: 170px;
+  object-fit: contain;
+  border-radius: var(--radius-control);
+}
+
+.citizen-role-pill {
+  margin-top: var(--space-2);
+  padding: 3px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--color-lavender);
+  color: var(--color-ink);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
 .entry-art-glow {
   position: absolute;
   width: 280px;

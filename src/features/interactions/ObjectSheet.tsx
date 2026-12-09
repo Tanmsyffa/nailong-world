@@ -31,11 +31,22 @@ export function ObjectSheet({
     >
       <div className="bottom-sheet" data-motion="enter">
         <div className="sheet-grab" aria-hidden="true" />
-        <div className="neutral-slot-banner">
-          <Icon name="sparkle" size={24} />
-          <strong>{interaction.citizenRole ?? 'Warga Wonder World'}</strong>
-          <small>Dialog personal/foto dapat disesuaikan oleh pemilik project</small>
-        </div>
+        {interaction.citizenPortraitPath ? (
+          <div className="citizen-portrait-frame">
+            <img
+              src={interaction.citizenPortraitPath}
+              alt={`Potret ${interaction.title}`}
+              className="citizen-portrait-img"
+            />
+            <span className="citizen-role-pill">{interaction.citizenRole ?? 'Warga Wonder World'}</span>
+          </div>
+        ) : (
+          <div className="neutral-slot-banner">
+            <Icon name="sparkle" size={24} />
+            <strong>{interaction.citizenRole ?? 'Warga Wonder World'}</strong>
+            <small>Dialog personal/foto dapat disesuaikan oleh pemilik project</small>
+          </div>
+        )}
 
         <div className="sheet-status-row">
           <span className={`status-badge ${alreadyCompleted ? 'is-read' : 'is-new'}`}>

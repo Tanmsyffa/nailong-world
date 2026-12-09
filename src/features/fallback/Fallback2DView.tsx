@@ -68,7 +68,11 @@ export function Fallback2DView({
         {/* Current Zone Backdrop Card */}
         <section
           className="fallback-zone-hero"
-          style={{ background: zone.backdropGradient }}
+          style={{
+            backgroundImage: `url(${zone.id === 'z0-pelataran' ? '/assets/2d/cover-wonder-world.jpg' : '/assets/2d/skybox-golden-hour.jpg'})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+          }}
           aria-label={`Zona aktif: ${zone.navigationLabel}`}
         >
           <div className="fallback-hero-overlay">

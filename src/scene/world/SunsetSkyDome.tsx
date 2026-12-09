@@ -1,73 +1,44 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
+import { useTexture } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { GlbModel } from './GlbModel';
 
 interface SunsetSkyDomeProps {
   zoneId: string;
   reducedMotion: boolean;
 }
 
-const VERTEX_SHADER = `
-  varying vec3 vWorldPos;
-  void main() {
-    vec4 wp = modelMatrix * vec4(position, 1.0);
-    vWorldPos = wp.xyz;
-    gl_Position = projectionMatrix * viewMatrix * wp;
-  }
-`;
-
-const FRAGMENT_SHADER = `
-  uniform vec3 uTopColor;
-  uniform vec3 uMidColor;
-  uniform vec3 uHorizonColor;
-  uniform vec3 uSunColor;
-  uniform vec3 uSunDir;
-  varying vec3 vWorldPos;
-
-  void main() {
-    vec3 dir = normalize(vWorldPos);
-    float h = clamp(dir.y, -0.1, 1.0);
-    vec3 col = mix(uHorizonColor, uMidColor, smoothstep(-0.02, 0.28, h));
-    col = mix(col, uTopColor, smoothstep(0.24, 0.85, h));
-
-    float sunDot = max(dot(dir, normalize(uSunDir)), 0.0);
-    float sunGlow = pow(sunDot, 10.0) * 0.55 + pow(sunDot, 64.0) * 0.65;
-    col += uSunColor * sunGlow;
-
-    gl_FragColor = vec4(col, 1.0);
-  }
-`;
-
 /**
- * Golden-hour pastel sunset sky dome + drifting translucent bubbles + distant floating islands & castle,
- * directly inspired by assets/visual-reference/fantasy-world-environment-reference.png.
+ * HD Golden-Hour Fantasy Sky Panorama powered by Nano Banana (/assets/2d/skybox-golden-hour.jpg)
+ * wrapped around the entire 3D world horizon + drifting iridescent magic bubbles!
+ * Matches assets/visual-reference/fantasy-world-environment-reference.png seamlessly.
  */
 export function SunsetSkyDome({ zoneId, reducedMotion }: SunsetSkyDomeProps) {
   const bubblesRef = useRef<THREE.Group>(null);
-  const island1Ref = useRef<THREE.Group>(null);
-  const island2Ref = useRef<THREE.Group>(null);
+  const skyTex = useTexture('/assets/2d/skybox-golden-hour.jpg');
 
-  const uniforms = useMemo(() => {
-    const isTwilight = zoneId === 'z3-hutan-lentera';
-    const isLake = zoneId === 'z2-danau-awan';
-    return {
-      uTopColor: { value: new THREE.Color(isTwilight ? '#6B5A8E' : isLake ? '#C8B8E8' : '#E89EB8') },
-      uMidColor: { value: new THREE.Color(isTwilight ? '#B37E9C' : isLake ? '#F4C5D4' : '#F8B9A8') },
-      uHorizonColor: { value: new THREE.Color(isTwilight ? '#F4C39A' : '#FFE7BA') },
-      uSunColor: { value: new THREE.Color('#FFF2B8') },
-      uSunDir: { value: new THREE.Vector3(0.18, 0.22, -0.95) },
-    };
+  useEffect(() => {
+    skyTex.colorSpace = THREE.SRGBColorSpace;
+    skyTex.wrapS = THREE.MirroredRepeatWrapping;
+    skyTex.wrapT = THREE.ClampToEdgeWrapping;
+    skyTex.repeat.set(2, 1);
+    skyTex.needsUpdate = true;
+  }, [skyTex]);
+
+  const tintColor = useMemo(() => {
+    if (zoneId === 'z3-hutan-lentera') return '#D9B8CE';
+    if (zoneId === 'z2-danau-awan') return '#F2E8FF';
+    return '#FFFFFF';
   }, [zoneId]);
 
   const bubbleSpecs = useMemo(
     () => [
-      { x: -10, y: 4.5, z: -9, r: 0.75, speed: 0.35, phase: 0.4 },
-      { x: 9, y: 6.2, z: -12, r: 1.05, speed: 0.28, phase: 1.6 },
-      { x: -5, y: 8.4, z: -16, r: 1.2, speed: 0.24, phase: 2.8 },
-      { x: 13, y: 4.0, z: -4, r: 0.68, speed: 0.4, phase: 3.9 },
-      { x: -14, y: 5.5, z: 3, r: 0.85, speed: 0.32, phase: 5.1 },
-      { x: 4, y: 7.2, z: 8, r: 0.62, speed: 0.36, phase: 2.1 },
+      { x: -10, y: 4.5, z: -9, r: 0.72, speed: 0.35, phase: 0.4 },
+      { x: 9, y: 6.2, z: -12, r: 1.0, speed: 0.28, phase: 1.6 },
+      { x: -5, y: 8.4, z: -16, r: 1.15, speed: 0.24, phase: 2.8 },
+      { x: 13, y: 4.0, z: -4, r: 0.65, speed: 0.4, phase: 3.9 },
+      { x: -14, y: 5.5, z: 3, r: 0.82, speed: 0.32, phase: 5.1 },
+      { x: 4, y: 7.2, z: 8, r: 0.6, speed: 0.36, phase: 2.1 },
     ],
     [],
   );
@@ -75,12 +46,6 @@ export function SunsetSkyDome({ zoneId, reducedMotion }: SunsetSkyDomeProps) {
   useFrame((state) => {
     if (reducedMotion) return;
     const t = state.clock.elapsedTime;
-    if (island1Ref.current) {
-      island1Ref.current.position.y = 14.5 + Math.sin(t * 0.55) * 0.65;
-    }
-    if (island2Ref.current) {
-      island2Ref.current.position.y = 12.2 + Math.cos(t * 0.48 + 1.2) * 0.55;
-    }
     if (bubblesRef.current) {
       bubblesRef.current.children.forEach((child, idx) => {
         const b = bubbleSpecs[idx];
@@ -91,57 +56,27 @@ export function SunsetSkyDome({ zoneId, reducedMotion }: SunsetSkyDomeProps) {
     }
   });
 
-  const showDistantCastle = zoneId !== 'z4-kastel-harapan';
-
   return (
     <group name="SUNSET_SKY_BACKDROP">
-      {/* Gradient sunset sky sphere */}
-      <mesh scale={[-1, 1, 1]}>
-        <sphereGeometry args={[95, 24, 18]} />
-        <shaderMaterial
-          vertexShader={VERTEX_SHADER}
-          fragmentShader={FRAGMENT_SHADER}
-          uniforms={uniforms}
+      {/* Upper pastel zenith cap so looking straight up is always smooth lavender-pink */}
+      <mesh position={[0, 12, 0]} scale={[-1, 1, 1]}>
+        <sphereGeometry args={[102, 24, 16]} />
+        <meshBasicMaterial color={zoneId === 'z3-hutan-lentera' ? '#8E73A8' : '#E7A9C4'} side={THREE.BackSide} depthWrite={false} />
+      </mesh>
+
+      {/* Ultra-HD Golden-Hour Fairytale Panorama Cylinder (Castle, Floating Islands, Sunset Clouds) */}
+      <mesh position={[0, 16, 0]} rotation={[0, -Math.PI * 0.52, 0]}>
+        <cylinderGeometry args={[86, 86, 56, 48, 1, true]} />
+        <meshBasicMaterial
+          map={skyTex}
+          color={tintColor}
           side={THREE.BackSide}
+          fog={false}
           depthWrite={false}
         />
       </mesh>
 
-      {/* Soft distant cloud puffs along horizon */}
-      <group position={[0, 2, -46]}>
-        {[
-          [-26, 2, -6, 6.5],
-          [-14, 0.5, -3, 5.2],
-          [18, 1.5, -5, 6.2],
-          [32, 3, -8, 7.0],
-        ].map(([x, y, z, r], i) => (
-          <mesh key={i} position={[x, y, z]} scale={[1.6, 0.65, 1]}>
-            <sphereGeometry args={[r, 14, 10]} />
-            <meshBasicMaterial color="#FFE9DC" transparent opacity={0.62} />
-          </mesh>
-        ))}
-      </group>
-
-      {/* Distant Floating Islands with Waterfalls (.glb) */}
-      <group ref={island1Ref} position={[-22, 14.5, -34]} rotation={[0, 0.4, 0]}>
-        <GlbModel path="/assets/3d/props/floating-island.glb" scale={1.35} />
-      </group>
-      <group ref={island2Ref} position={[26, 12.2, -38]} rotation={[0, -0.5, 0]}>
-        <GlbModel path="/assets/3d/props/floating-island.glb" scale={1.05} />
-      </group>
-
-      {/* Distant Fairytale Castle on Horizon Hill (.glb) */}
-      {showDistantCastle && (
-        <group position={[12, 1.8, -42]} rotation={[0, -0.35, 0]}>
-          <mesh position={[0, -2.5, 0]}>
-            <coneGeometry args={[14, 8, 14]} />
-            <meshStandardMaterial color="#B5C9A8" roughness={0.95} />
-          </mesh>
-          <GlbModel path="/assets/3d/props/fantasy-castle.glb" scale={1.2} />
-        </group>
-      )}
-
-      {/* Drifting Iridescent Magic Bubbles (from visual reference!) */}
+      {/* Drifting Iridescent Magic Bubbles */}
       <group ref={bubblesRef}>
         {bubbleSpecs.map((b, i) => (
           <mesh key={i} position={[b.x, b.y, b.z]}>

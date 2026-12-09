@@ -1,15 +1,12 @@
 import { useEffect, useMemo, useRef } from 'react';
+import { useTexture } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { InteractionManifestItem, ZoneId, ZoneManifestItem } from '../../content/types';
 import { ZONE_LAYOUTS } from '../../content/zoneLayouts';
 import { GlbModel } from './GlbModel';
 import { NailongCitizenNpc } from './NailongCitizenNpc';
-import {
-  createCobblestoneTexture,
-  createMeadowTexture,
-  createWaterTexture,
-} from './proceduralTextures';
+import { createWaterTexture } from './proceduralTextures';
 
 interface ZoneEnvironmentProps {
   zone: ZoneManifestItem;
@@ -41,24 +38,53 @@ export function ZoneEnvironment({
 
   const layout = ZONE_LAYOUTS[zone.id];
 
-  // Generate zone-tailored painterly canvas textures & dispose cleanly on zone switch
+  // Load ultra-HD Nano Banana seamless PBR textures for meadow grass & fairytale cobblestone!
+  const [meadowRaw, cobbleRaw] = useTexture([
+    '/assets/2d/textures/meadow-grass-hd.jpg',
+    '/assets/2d/textures/cobblestone-hd.jpg',
+  ]);
+
   const textures = useMemo(() => {
-    const meadowColors: Record<ZoneId, [string, string]> = {
-      'z0-pelataran': ['#B1D38C', '#8FB86E'],
-      'z1-taman-bunga': ['#A7CE84', '#86B466'],
-      'z2-danau-awan': ['#A9CE92', '#8BB278'],
-      'z3-hutan-lentera': ['#7FA373', '#628559'],
-      'z4-kastel-harapan': ['#C0D395', '#9AB474'],
-      'z5-puncak-rahasia': ['#F2DEC7', '#E3C3B4'],
-    };
-    const [base, accent] = meadowColors[zone.id];
+    const meadow = meadowRaw.clone();
+    meadow.wrapS = THREE.RepeatWrapping;
+    meadow.wrapT = THREE.RepeatWrapping;
+    meadow.repeat.set(7, 7);
+    meadow.anisotropy = 8;
+    meadow.colorSpace = THREE.SRGBColorSpace;
+    meadow.needsUpdate = true;
+
+    const cobble = cobbleRaw.clone();
+    cobble.wrapS = THREE.RepeatWrapping;
+    cobble.wrapT = THREE.RepeatWrapping;
+    cobble.repeat.set(2, 5);
+    cobble.anisotropy = 8;
+    cobble.colorSpace = THREE.SRGBColorSpace;
+    cobble.needsUpdate = true;
+
+    const cobbleRound = cobbleRaw.clone();
+    cobbleRound.wrapS = THREE.RepeatWrapping;
+    cobbleRound.wrapT = THREE.RepeatWrapping;
+    cobbleRound.repeat.set(3, 3);
+    cobbleRound.anisotropy = 8;
+    cobbleRound.colorSpace = THREE.SRGBColorSpace;
+    cobbleRound.needsUpdate = true;
+
     return {
-      meadow: createMeadowTexture(base, accent, 8),
-      cobble: createCobblestoneTexture(2, 5),
-      cobbleRound: createCobblestoneTexture(3, 3),
+      meadow,
+      cobble,
+      cobbleRound,
       water: createWaterTexture(5),
     };
-  }, [zone.id]);
+  }, [meadowRaw, cobbleRaw]);
+
+  const groundTint: Record<ZoneId, string> = {
+    'z0-pelataran': '#FFF8F0',
+    'z1-taman-bunga': '#F6FFEC',
+    'z2-danau-awan': '#EFF7F0',
+    'z3-hutan-lentera': '#C4D4BE',
+    'z4-kastel-harapan': '#FFF4E8',
+    'z5-puncak-rahasia': '#FFEAE0',
+  };
 
   useEffect(() => {
     return () => {
@@ -132,7 +158,12 @@ export function ZoneEnvironment({
       <group ref={terrainRef}>
         <mesh rotation={[-Math.PI / 2, 0, 0]} name="SM_GROUND">
           <circleGeometry args={[18.5, 48]} />
-          <meshStandardMaterial map={textures.meadow} roughness={0.92} metalness={0.02} />
+          <meshStandardMaterial
+            map={textures.meadow}
+            color={groundTint[zone.id]}
+            roughness={0.9}
+            metalness={0.02}
+          />
         </mesh>
 
         {/* Outer valley meadow apron */}

@@ -21,11 +21,15 @@ export function InvitationScreen({
   return (
     <main ref={ref} className="entry-screen invitation-screen">
       <div className="entry-art" aria-hidden="true">
-        <div className="entry-art-glow" />
-        <div className="entry-art-hills" />
+        <img
+          src="/assets/2d/cover-wonder-world.jpg"
+          alt=""
+          className="entry-art-img"
+        />
+        <div className="entry-art-scrim" />
         <div className="entry-art-badge">
-          <Icon name="sparkle" size={20} />
-          <span>Dunia fantasi interaktif · Spike v0.1</span>
+          <Icon name="sparkle" size={18} />
+          <span>Dunia fantasi interaktif · 6 Zona &amp; 12 Warga Nailong</span>
         </div>
       </div>
 
@@ -84,12 +88,12 @@ export function IntroScreen({ reducedMotion, onContinue, onSkip, onBack }: Intro
       </header>
 
       <div className="flow-body" data-motion="enter">
-        <div className="standin-stage">
-          <div className="standin-box">
-            <Icon name="sparkle" size={24} />
-            <strong>stand-in karakter</strong>
-            <small>Aset karakter 3D sedang dipilih (OD-24)</small>
-          </div>
+        <div className="intro-hero-frame">
+          <img
+            src="/assets/2d/cover-wonder-world.jpg"
+            alt="Warga Nailong menyambut di Nailong's Wonder World"
+            className="intro-hero-img"
+          />
         </div>
 
         <h2 className="section-title">Hai, Sayang.</h2>

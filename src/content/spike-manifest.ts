@@ -215,6 +215,7 @@ export const SPIKE_MANIFEST: ExperienceManifest = {
       title: 'Nailong Ceria',
       citizenRole: 'Penyambut Pelataran',
       citizenModelPath: '/assets/3d/citizens/nailong-ceria.glb',
+      citizenPortraitPath: '/assets/2d/citizens/nailong-ceria.jpg',
       summary:
         '"Hai! Selamat datang di Wonder World!" — Nailong Ceria melompat girang dan menyimpan slot kenangan pertama untukmu.',
       action: 'unlock-memory',
@@ -230,6 +231,7 @@ export const SPIKE_MANIFEST: ExperienceManifest = {
       title: 'Nailong Kostum Ayam',
       citizenRole: 'Warga Pelataran',
       citizenModelPath: '/assets/3d/citizens/nailong-ayam.glb',
+      citizenPortraitPath: '/assets/2d/citizens/nailong-ayam.jpg',
       summary:
         '"Kukuruyuk~ eh, maksudnya hai!" — Nailong berbalut kostum anak ayam kuning ini menyukai suasana sore dekat gazebo pink.',
       action: 'unlock-journal-entry',
@@ -245,6 +247,7 @@ export const SPIKE_MANIFEST: ExperienceManifest = {
       title: 'Nailong Jahil Melet',
       citizenRole: 'Warga Pelataran',
       citizenModelPath: '/assets/3d/citizens/nailong-melet.glb',
+      citizenPortraitPath: '/assets/2d/citizens/nailong-melet.jpg',
       summary:
         '"Wleee! Coba jalan ke Taman Bunga atau buka Peta Dunia, masih banyak teman-temanku yang berbeda gaya di sana!"',
       action: 'open-dialog',
@@ -275,6 +278,7 @@ export const SPIKE_MANIFEST: ExperienceManifest = {
       title: 'Nailong Mahkota Bunga',
       citizenRole: 'Penjaga Taman Bunga',
       citizenModelPath: '/assets/3d/citizens/nailong-bunga.glb',
+      citizenPortraitPath: '/assets/2d/citizens/nailong-bunga.jpg',
       summary:
         '"Bunga-bunga di sini mekar spesial hari ini!" — Ia memakaikan mahkota bunga dan mencatat langkahmu di Jurnal.',
       action: 'unlock-journal-entry',
@@ -305,6 +309,7 @@ export const SPIKE_MANIFEST: ExperienceManifest = {
       title: 'Nailong Petualang',
       citizenRole: 'Pemandu Dunia',
       citizenModelPath: '/assets/3d/citizens/nailong-explorer.glb',
+      citizenPortraitPath: '/assets/2d/citizens/nailong-explorer.jpg',
       summary:
         '"Ransel siap, topi siap! Jangan lupa mampir ke Danau Awan, Hutan Lentera, dan Kastel Harapan lewat Peta Dunia ya!"',
       action: 'open-dialog',
@@ -321,6 +326,7 @@ export const SPIKE_MANIFEST: ExperienceManifest = {
       title: 'Nailong Duyung Pembaca',
       citizenRole: 'Warga Danau Awan',
       citizenModelPath: '/assets/3d/citizens/nailong-duyung.glb',
+      citizenPortraitPath: '/assets/2d/citizens/nailong-duyung.jpg',
       summary:
         '"Sssst, buku cerita di tepi danau awan ini punya halaman spesial untukmu." — Membuka slot kenangan ke-3.',
       action: 'unlock-memory',
@@ -352,6 +358,7 @@ export const SPIKE_MANIFEST: ExperienceManifest = {
       title: 'Nailong Penjaga Lentera',
       citizenRole: 'Penjaga Hutan Lentera',
       citizenModelPath: '/assets/3d/citizens/nailong-lentera.glb',
+      citizenPortraitPath: '/assets/2d/citizens/nailong-lentera.jpg',
       summary:
         '"Ikuti cahaya lentera hangat ini~" — Ia mengangkat lenteranya dan membuka slot kenangan ke-4.',
       action: 'unlock-memory',
@@ -383,6 +390,7 @@ export const SPIKE_MANIFEST: ExperienceManifest = {
       title: 'Nailong Pahlawan',
       citizenRole: 'Penjaga Kastel Harapan',
       citizenModelPath: '/assets/3d/citizens/nailong-pahlawan.glb',
+      citizenPortraitPath: '/assets/2d/citizens/nailong-pahlawan.jpg',
       summary:
         '"Salam petualang! Gerbang Kastel Harapan dan jalur Puncak Rahasia menanti kejutan ulang tahunmu!"',
       action: 'unlock-journal-entry',
@@ -400,6 +408,7 @@ export const SPIKE_MANIFEST: ExperienceManifest = {
       title: 'Perayaan di Puncak Rahasia',
       citizenRole: 'Tuan Rumah Perayaan',
       citizenModelPath: '/assets/3d/citizens/nailong-ceria.glb',
+      citizenPortraitPath: '/assets/2d/citizens/nailong-ceria.jpg',
       summary:
         'Membuka momen perayaan ulang tahun dan akses menuju surat personal dari pemilik project.',
       action: 'open-finale',

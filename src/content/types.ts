@@ -79,6 +79,8 @@ export interface InteractionManifestItem {
   summary: string;
   /** Optional Nailong citizen NPC .glb asset path & role badge */
   citizenModelPath?: string;
+  /** Optional HD Nano Banana studio render portrait/sprite (.jpg) */
+  citizenPortraitPath?: string;
   citizenRole?: string;
   action: InteractionAction;
   targetId?: string;
