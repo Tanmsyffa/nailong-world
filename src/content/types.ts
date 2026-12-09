@@ -77,6 +77,9 @@ export interface InteractionManifestItem {
   accessibleLabel: string;
   title: string;
   summary: string;
+  /** Optional Nailong citizen NPC .glb asset path & role badge */
+  citizenModelPath?: string;
+  citizenRole?: string;
   action: InteractionAction;
   targetId?: string;
   position: [number, number, number];

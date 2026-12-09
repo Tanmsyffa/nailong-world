@@ -18,8 +18,8 @@ Lisensi: `owned | licensed | permission-granted | not-cleared` (lihat doc 06).
 ## 2. Dibutuhkan — 3D (bottleneck jadwal)
 | ID | Aset | Format | Sumber | Status |
 |---|---|---|---|---|
-| A3D-01 | Karakter Nailong (model/rig/animasi idle, walk, interaksi) | GLB (+ animasi) | **Arah owner (OD-24, 9 Des 2026):** cari aset 3D gratis dulu; verifikasi lisensi & optimasi sebelum Fase 2 (stand-in hanya untuk spike) | Dibutuhkan |
-| A3D-02 | Environment kit per zona (6 zona) | GLB modular + tekstur | Cari aset 3D gratis / buat / komisi (lisensi wajib dicatat) | Dibutuhkan |
+| A3D-01 | Karakter Nailong pemain + 12 warga NPC berbeda (`public/assets/3d/citizens/*.glb`) | GLB | **Dibuat (proyek pribadi non-komersial)** via `scripts/generate-glb-assets.mjs` (dapat diganti 1:1 dengan GLB Blender/Tripo/Meshy) | Dibuat (perlu review) |
+| A3D-02 | Environment kit fantasi (8 props: kastel, pulau melayang, gazebo pink, lentera kayu, jembatan batu, pohon, bunga, pagar) di `public/assets/3d/props/*.glb` | GLB | Dibuat via `scripts/generate-glb-assets.mjs` mengacu `assets/visual-reference/` (dapat diganti 1:1) | Dibuat (perlu review) |
 | A3D-03 | Props hotspot (per zona) | GLB | Cari aset 3D gratis / buat / komisi | Dibutuhkan; jumlah menunggu OD-26 |
 | A3D-04 | Collider kasar per zona (`COL_*`) | GLB | Dibuat | Dibutuhkan |
 | A3D-05 | ~~Navmesh kasar per zona (untuk tap-to-move)~~ | — | — | **Tidak dibutuhkan** (OD-22: tanpa tap-to-move) |

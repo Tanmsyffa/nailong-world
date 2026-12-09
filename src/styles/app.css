@@ -1560,3 +1560,29 @@ ul {
   align-items: center;
   justify-content: center;
 }
+
+.npc-bubble {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 253, 249, 0.96);
+  border: 2px solid var(--color-action);
+  color: var(--color-ink);
+  box-shadow: 0 6px 18px rgba(52, 42, 61, 0.22);
+  white-space: nowrap;
+  font-family: var(--font-ui);
+}
+
+.npc-bubble strong {
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.npc-bubble span {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--color-action);
+}

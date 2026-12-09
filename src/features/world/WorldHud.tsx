@@ -95,7 +95,7 @@ export function WorldHud({
             title="Daftar objek di zona ini"
           >
             <Icon name="sparkle" size={18} />
-            <span className="icon-pill-label">Objek ({interactions.length})</span>
+            <span className="icon-pill-label">Warga ({interactions.length})</span>
           </button>
 
           <button
@@ -316,9 +316,9 @@ export function WorldHud({
         </div>
       </div>
 
-      {/* Explicit stand-in notice badge in spike build */}
-      <div className="spike-pill" aria-label="Status prototipe spike">
-        Spike v0.1 · Stand-in karakter (bukan aset final)
+      {/* Explicit prototype status badge */}
+      <div className="spike-pill" aria-label="Status prototipe">
+        Wonder World · 12 Warga Nailong GLB · 6 Zona 3D
       </div>
     </div>
   );

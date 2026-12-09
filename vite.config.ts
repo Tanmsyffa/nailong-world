@@ -17,9 +17,9 @@ export default defineConfig({
       ],
       manifest: false, // use public/manifest.webmanifest as single source
       workbox: {
-        // OD-10: cache app shell + lightweight core assets only (not large 3D runtime/zones)
+        // OD-10: cache app shell + lightweight core assets only (not large 3D runtime/GLBs)
         globPatterns: ['**/*.{js,css,html,woff2,png,svg}'],
-        globIgnores: ['**/vendor-three-*.js', '**/WorldCanvas-*.js'],
+        globIgnores: ['**/vendor-three-*.js', '**/WorldCanvas-*.js', '**/*.glb'],
         cleanupOutdatedCaches: true,
         navigateFallback: '/index.html',
       },

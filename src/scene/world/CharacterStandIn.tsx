@@ -9,6 +9,7 @@ import {
   resolveKinematicPosition,
 } from '../controller/collision';
 import { getIntentVector, worldInput } from '../controller/inputStore';
+import { GlbModel } from './GlbModel';
 
 interface CharacterControllerProps {
   zone: ZoneManifestItem;
@@ -20,13 +21,13 @@ interface CharacterControllerProps {
   onStuckChange: (isStuck: boolean) => void;
 }
 
-const MOVE_SPEED = 6.2; // m/s (spike tuning baseline)
+const MOVE_SPEED = 6.4;
 const STUCK_THRESHOLD_SECONDS = 2.2;
 
 /**
- * Kinematic Character Controller + Technical Stand-in + Third-Person Follow Camera.
+ * Kinematic Character Controller + Player Nailong (.glb) + Third-Person Follow Camera.
  * - ZERO physics engine (ADR-011).
- * - Technical stand-in geometry ONLY — clearly NOT a licensed Nailong asset (OD-24).
+ * - Loads real generated /assets/3d/citizens/nailong-player.glb (swappable 1:1 with any GLB).
  * - Supports virtual joystick + WASD/arrows (OD-22; no tap-to-move).
  * - Anti-stuck & automatic safe respawn (SRS-FR-020).
  */
@@ -44,19 +45,22 @@ export function CharacterController({
   const { camera } = useThree();
 
   const posRef = useRef(new THREE.Vector3(...zone.spawnPoint));
-  const facingRef = useRef(0);
+  const facingRef = useRef(Math.PI); // Start facing forward (-Z) into the plaza/castle view
   const lastNearbyRef = useRef<string | null>(null);
   const stuckTimeRef = useRef(0);
   const wasStuckRef = useRef(false);
-  const portalCooldownRef = useRef(1.2);
+  const portalCooldownRef = useRef(1.4);
   const camTargetRef = useRef(new THREE.Vector3(...zone.spawnPoint));
 
-  // Reset character cleanly on zone change
+  // Reset character & camera cleanly on zone change
   useEffect(() => {
     posRef.current.set(...zone.spawnPoint);
+    facingRef.current = Math.PI;
+    worldInput.cameraYaw = 0;
+    worldInput.cameraPitch = 0.34;
     worldInput.playerX = zone.spawnPoint[0];
     worldInput.playerZ = zone.spawnPoint[2];
-    worldInput.playerFacing = 0;
+    worldInput.playerFacing = Math.PI;
     stuckTimeRef.current = 0;
     portalCooldownRef.current = 1.4;
     if (wasStuckRef.current) {
@@ -69,18 +73,20 @@ export function CharacterController({
     }
     if (charRef.current) {
       charRef.current.position.copy(posRef.current);
+      charRef.current.rotation.y = Math.PI;
     }
-    camTargetRef.current.set(zone.spawnPoint[0], 1.2, zone.spawnPoint[2]);
-  }, [zone.id, zone.spawnPoint, onNearbyChange, onStuckChange]);
+    camTargetRef.current.set(zone.spawnPoint[0], 1.25, zone.spawnPoint[2]);
+    camera.position.set(zone.spawnPoint[0], 4.2, zone.spawnPoint[2] + 8.4);
+    camera.lookAt(camTargetRef.current);
+  }, [zone.id, zone.spawnPoint, camera, onNearbyChange, onStuckChange]);
 
   useFrame((state, rawDelta) => {
-    const dt = Math.min(rawDelta, 0.05); // clamp delta for stability on tab resume
+    const dt = Math.min(rawDelta, 0.05);
 
     if (portalCooldownRef.current > 0) {
       portalCooldownRef.current = Math.max(0, portalCooldownRef.current - dt);
     }
 
-    // Handle explicit anti-stuck respawn request
     if (worldInput.respawnRequested) {
       worldInput.respawnRequested = false;
       posRef.current.set(...zone.spawnPoint);
@@ -91,7 +97,6 @@ export function CharacterController({
       }
     }
 
-    // Integrate kinematic movement only when exploring (input disabled during overlays/pause)
     const intent = inputEnabled ? getIntentVector() : { x: 0, z: 0 };
     const intentMag = Math.hypot(intent.x, intent.z);
 
@@ -100,7 +105,6 @@ export function CharacterController({
       const sinY = Math.sin(yaw);
       const cosY = Math.cos(yaw);
 
-      // Transform screen-relative input into world XZ based on camera yaw
       const moveX = intent.x * cosY + intent.z * sinY;
       const moveZ = -intent.x * sinY + intent.z * cosY;
 
@@ -119,14 +123,12 @@ export function CharacterController({
       const movedDist = Math.hypot(resolved.x - prevX, resolved.z - prevZ);
       posRef.current.set(resolved.x, 0, resolved.z);
 
-      // Smooth facing rotation
       const targetAngle = Math.atan2(moveX, moveZ);
       let diff = targetAngle - facingRef.current;
       while (diff > Math.PI) diff -= Math.PI * 2;
       while (diff < -Math.PI) diff += Math.PI * 2;
       facingRef.current += diff * Math.min(1, dt * 12);
 
-      // Anti-stuck detection (SRS-FR-020)
       if (movedDist < 0.015 * dt * 60 && intentMag > 0.45) {
         stuckTimeRef.current += dt;
         if (stuckTimeRef.current > STUCK_THRESHOLD_SECONDS && !wasStuckRef.current) {
@@ -144,32 +146,34 @@ export function CharacterController({
       stuckTimeRef.current = 0;
     }
 
-    // Safety respawn if somehow outside valid bounds
     if (isOutOfSafeRange(posRef.current, zone.playableBounds)) {
       posRef.current.set(...zone.spawnPoint);
     }
 
-    // Publish lightweight logical coords for minimap
     worldInput.playerX = posRef.current.x;
     worldInput.playerZ = posRef.current.z;
     worldInput.playerFacing = facingRef.current;
 
-    // Update character transform via ref
     if (charRef.current) {
       charRef.current.position.copy(posRef.current);
       charRef.current.rotation.y = facingRef.current;
     }
 
-    // Gentle walk bob (disabled under reduced-motion)
+    // Joyful walk bounce + slight chibi waddle (disabled under reduced-motion)
     if (bodyRef.current) {
+      const t = state.clock.elapsedTime;
       if (!reducedMotion && intentMag > 0.08) {
-        bodyRef.current.position.y = Math.abs(Math.sin(state.clock.elapsedTime * 9)) * 0.14;
+        bodyRef.current.position.y = Math.abs(Math.sin(t * 9.5)) * 0.14;
+        bodyRef.current.rotation.z = Math.sin(t * 9.5) * 0.08;
+      } else if (!reducedMotion) {
+        bodyRef.current.position.y = Math.sin(t * 2.2) * 0.025;
+        bodyRef.current.rotation.z = 0;
       } else {
         bodyRef.current.position.y = 0;
+        bodyRef.current.rotation.z = 0;
       }
     }
 
-    // Hotspot proximity check (cheap squared distance, no raycast)
     const nearest = findNearestHotspot(
       { x: posRef.current.x, z: posRef.current.z },
       interactions,
@@ -180,7 +184,6 @@ export function CharacterController({
       onNearbyChange(nearestId);
     }
 
-    // Portal entry check for walking seamlessly between Z0 <-> Z1
     if (inputEnabled && portalCooldownRef.current <= 0) {
       const portal = findEnteredPortal({ x: posRef.current.x, z: posRef.current.z }, zone.portals);
       if (portal) {
@@ -189,9 +192,8 @@ export function CharacterController({
       }
     }
 
-    // Third-person follow camera (OD-23, SRS-FR-019)
     const camDist = 8.4;
-    const pitch = Math.max(0.22, Math.min(0.95, worldInput.cameraPitch));
+    const pitch = Math.max(0.2, Math.min(0.88, worldInput.cameraPitch));
     const yaw = worldInput.cameraYaw;
 
     const desiredTarget = new THREE.Vector3(posRef.current.x, 1.35, posRef.current.z);
@@ -201,11 +203,10 @@ export function CharacterController({
       posRef.current.z + Math.cos(yaw) * Math.cos(pitch) * camDist,
     );
 
-    // Clamp camera softly inside outer ring to avoid clipping geometry
-    const outerLimit = 18.5;
+    const outerLimit = 20;
     desiredCamPos.x = Math.max(-outerLimit, Math.min(outerLimit, desiredCamPos.x));
     desiredCamPos.z = Math.max(-outerLimit, Math.min(outerLimit, desiredCamPos.z));
-    desiredCamPos.y = Math.max(2.2, desiredCamPos.y);
+    desiredCamPos.y = Math.max(2.1, desiredCamPos.y);
 
     const smoothFactor = reducedMotion ? 1 : Math.min(1, dt * 7.5);
     camTargetRef.current.lerp(desiredTarget, smoothFactor);
@@ -214,23 +215,14 @@ export function CharacterController({
   });
 
   return (
-    <group ref={charRef} name="CHARACTER_STANDIN">
-      {/* Technical stand-in marker (clearly neutral placeholder geometry, NOT a Nailong asset) */}
+    <group ref={charRef} name="PLAYER_NAILONG">
       <group ref={bodyRef}>
-        <mesh position={[0, 0.72, 0]}>
-          <capsuleGeometry args={[0.38, 0.52, 8, 16]} />
-          <meshStandardMaterial color="#F4E5B2" roughness={0.6} />
-        </mesh>
-        {/* Soft nose/direction marker so player immediately sees facing direction */}
-        <mesh position={[0, 0.95, 0.36]}>
-          <sphereGeometry args={[0.14, 12, 12]} />
-          <meshStandardMaterial color="#9A4A66" roughness={0.5} />
-        </mesh>
+        <GlbModel path="/assets/3d/citizens/nailong-player.glb" scale={1.06} />
       </group>
-      {/* Ground contact shadow disc (cheap — avoids expensive realtime shadow maps on mobile) */}
+      {/* Contact shadow disc */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]}>
-        <circleGeometry args={[0.52, 20]} />
-        <meshBasicMaterial color="#342A3D" transparent opacity={0.22} />
+        <circleGeometry args={[0.56, 20]} />
+        <meshBasicMaterial color="#342A3D" transparent opacity={0.25} />
       </mesh>
     </group>
   );

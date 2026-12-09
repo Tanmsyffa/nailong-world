@@ -1,0 +1,111 @@
+import { useRef } from 'react';
+import { Html } from '@react-three/drei';
+import { useFrame } from '@react-three/fiber';
+import * as THREE from 'three';
+import type { InteractionManifestItem } from '../../content/types';
+import { worldInput } from '../controller/inputStore';
+import { GlbModel } from './GlbModel';
+
+interface NailongCitizenNpcProps {
+  interaction: InteractionManifestItem;
+  index: number;
+  isDone: boolean;
+  isNear: boolean;
+  reducedMotion: boolean;
+  onSelect: (id: string) => void;
+}
+
+/**
+ * Interactive Nailong Citizen NPC (.glb).
+ * - Each citizen loads its own unique Nailong .glb variant (costume, pose, expression).
+ * - Gently idles with a unique phase; turns smoothly to face the player & hops happily when nearby!
+ */
+export function NailongCitizenNpc({
+  interaction,
+  index,
+  isDone,
+  isNear,
+  reducedMotion,
+  onSelect,
+}: NailongCitizenNpcProps) {
+  const rootRef = useRef<THREE.Group>(null);
+  const modelWrapRef = useRef<THREE.Group>(null);
+  const ringRef = useRef<THREE.Mesh>(null);
+  const yawRef = useRef((index * 1.1) % (Math.PI * 2));
+
+  const [px, py, pz] = interaction.position;
+  const modelPath = interaction.citizenModelPath ?? '/assets/3d/citizens/nailong-ceria.glb';
+  const beaconColor = isDone ? '#6F9F73' : isNear ? '#9A4A66' : '#E8A8B8';
+
+  useFrame((state, rawDelta) => {
+    const dt = Math.min(rawDelta, 0.05);
+    const t = state.clock.elapsedTime;
+
+    // Smoothly turn to face the player when within conversation distance
+    const dx = worldInput.playerX - px;
+    const dz = worldInput.playerZ - pz;
+    const distSq = dx * dx + dz * dz;
+    if (distSq < 42) {
+      const targetYaw = Math.atan2(dx, dz);
+      let diff = targetYaw - yawRef.current;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      yawRef.current += diff * Math.min(1, dt * (isNear ? 8 : 3.2));
+    }
+
+    if (modelWrapRef.current) {
+      modelWrapRef.current.rotation.y = yawRef.current;
+      if (!reducedMotion) {
+        const hopSpeed = isNear ? 7.5 : 2.3;
+        const hopAmp = isNear ? 0.14 : 0.035;
+        modelWrapRef.current.position.y = Math.abs(Math.sin(t * hopSpeed + index * 1.3)) * hopAmp;
+      } else {
+        modelWrapRef.current.position.y = 0;
+      }
+    }
+
+    if (ringRef.current && !reducedMotion) {
+      const s = 1 + Math.sin(t * 2.8 + index) * 0.08;
+      ringRef.current.scale.set(s, s, 1);
+    }
+  });
+
+  return (
+    <group
+      ref={rootRef}
+      position={[px, py, pz]}
+      name={`NPC_${interaction.id}`}
+      onClick={(e) => {
+        e.stopPropagation();
+        onSelect(interaction.id);
+      }}
+    >
+      {/* Interactive floor ring */}
+      <mesh ref={ringRef} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.04, 0]}>
+        <ringGeometry args={[isNear ? 0.92 : 0.72, isNear ? 1.24 : 0.95, 28]} />
+        <meshBasicMaterial color={beaconColor} side={THREE.DoubleSide} transparent opacity={0.88} />
+      </mesh>
+
+      {/* Soft contact shadow */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.025, 0]}>
+        <circleGeometry args={[0.56, 20]} />
+        <meshBasicMaterial color="#342A3D" transparent opacity={0.22} />
+      </mesh>
+
+      {/* Unique Nailong Citizen .glb */}
+      <group ref={modelWrapRef}>
+        <GlbModel path={modelPath} scale={1.08} />
+      </group>
+
+      {/* Subtle floating nameplate above head when nearby */}
+      {isNear && (
+        <Html position={[0, 1.85, 0]} center distanceFactor={11} style={{ pointerEvents: 'none' }}>
+          <div className="npc-bubble">
+            <strong>{interaction.title}</strong>
+            <span>{isDone ? 'Sudah disapa' : 'Ketuk / E'}</span>
+          </div>
+        </Html>
+      )}
+    </group>
+  );
+}

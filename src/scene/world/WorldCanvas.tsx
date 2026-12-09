@@ -1,8 +1,9 @@
-import { Component, type ErrorInfo, type ReactNode, useEffect, useRef } from 'react';
+import { Component, type ErrorInfo, type ReactNode, Suspense, useEffect, useRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import type { InteractionManifestItem, ZoneId, ZoneManifestItem } from '../../content/types';
 import { spikeTelemetry, worldInput } from '../controller/inputStore';
 import { CharacterController } from './CharacterStandIn';
+import { SunsetSkyDome } from './SunsetSkyDome';
 import { ZoneEnvironment } from './ZoneEnvironment';
 
 interface WorldCanvasProps {
@@ -164,7 +165,7 @@ export function WorldCanvas({
     };
   }, []);
 
-  const skyColor = zone.id === 'z0-pelataran' ? '#FCEAD8' : '#E7F0E4';
+  const fogColor = zone.id === 'z3-hutan-lentera' ? '#E8C5B0' : '#FADAC8';
 
   return (
     <div
@@ -179,39 +180,43 @@ export function WorldCanvas({
         <Canvas
           dpr={[1, 1.75]}
           frameloop={paused ? 'never' : 'always'}
-          camera={{ fov: 48, near: 0.2, far: 120, position: [0, 6, 13] }}
+          camera={{ fov: 48, near: 0.2, far: 160, position: [0, 4.2, 16.5] }}
           gl={{ antialias: true, powerPreference: 'high-performance' }}
         >
           <WebGLContextGuard
             onContextLost={onContextLost}
             onContextRestored={onContextRestored}
           />
-          <color attach="background" args={[skyColor]} />
-          <fog attach="fog" args={[skyColor, 20, 48]} />
+          <fog attach="fog" args={[fogColor, 26, 78]} />
 
-          {/* Soft baked-style lighting (zero expensive realtime shadow maps on mobile) */}
-          <ambientLight intensity={0.95} color="#FFF8ED" />
-          <hemisphereLight args={['#FFE8D6', '#B9C8B7', 0.65]} />
-          <directionalLight position={[12, 18, 10]} intensity={0.85} color="#FFF3DC" />
+          {/* Golden-hour pastel fantasy lighting matching assets/visual-reference */}
+          <ambientLight intensity={0.92} color="#FFF4E6" />
+          <hemisphereLight args={['#FFD8C2', '#A8C49E', 0.72]} />
+          <directionalLight position={[10, 16, -14]} intensity={1.05} color="#FFE4A8" />
+          <directionalLight position={[-10, 8, 12]} intensity={0.42} color="#F7C8D8" />
 
-          <ZoneEnvironment
-            zone={zone}
-            interactions={interactions}
-            completedIds={completedIds}
-            nearbyInteractionId={nearbyInteractionId}
-            reducedMotion={reducedMotion}
-            onSelectHotspot={onSelectHotspot}
-          />
+          <Suspense fallback={null}>
+            <SunsetSkyDome zoneId={zone.id} reducedMotion={reducedMotion} />
 
-          <CharacterController
-            zone={zone}
-            interactions={interactions}
-            inputEnabled={inputEnabled}
-            reducedMotion={reducedMotion}
-            onNearbyChange={onNearbyChange}
-            onPortalEnter={onPortalEnter}
-            onStuckChange={onStuckChange}
-          />
+            <ZoneEnvironment
+              zone={zone}
+              interactions={interactions}
+              completedIds={completedIds}
+              nearbyInteractionId={nearbyInteractionId}
+              reducedMotion={reducedMotion}
+              onSelectHotspot={onSelectHotspot}
+            />
+
+            <CharacterController
+              zone={zone}
+              interactions={interactions}
+              inputEnabled={inputEnabled}
+              reducedMotion={reducedMotion}
+              onNearbyChange={onNearbyChange}
+              onPortalEnter={onPortalEnter}
+              onStuckChange={onStuckChange}
+            />
+          </Suspense>
 
           <TelemetryProbe />
         </Canvas>

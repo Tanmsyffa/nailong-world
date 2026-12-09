@@ -33,13 +33,14 @@ export function ObjectSheet({
         <div className="sheet-grab" aria-hidden="true" />
         <div className="neutral-slot-banner">
           <Icon name="sparkle" size={24} />
-          <span>Slot ilustrasi objek (diisi aset berlisensi)</span>
+          <strong>{interaction.citizenRole ?? 'Warga Wonder World'}</strong>
+          <small>Dialog personal/foto dapat disesuaikan oleh pemilik project</small>
         </div>
 
         <div className="sheet-status-row">
           <span className={`status-badge ${alreadyCompleted ? 'is-read' : 'is-new'}`}>
             <Icon name={alreadyCompleted ? 'check' : 'sparkle'} size={14} />
-            {alreadyCompleted ? 'Sudah dibuka' : 'Temuan baru'}
+            {alreadyCompleted ? 'Sudah disapa' : 'Warga baru'}
           </span>
         </div>
 
@@ -50,11 +51,15 @@ export function ObjectSheet({
 
         <div className="button-stack">
           <button type="button" className="btn btn-primary btn-block" onClick={onConfirm}>
-            {interaction.action === 'unlock-memory' ? 'Lihat slot kenangan' : 'Simpan ke jurnal'}
+            {interaction.action === 'unlock-memory'
+              ? 'Lihat slot kenangan'
+              : interaction.action === 'unlock-journal-entry'
+                ? 'Catat ke jurnal'
+                : 'Sapa & lanjut jelajah'}
             <Icon name="arrow" size={18} />
           </button>
           <button type="button" className="btn btn-secondary btn-block" onClick={onClose}>
-            Nanti saja
+            Tutup
           </button>
         </div>
       </div>

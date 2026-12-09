@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import type { InteractionManifestItem, ZoneManifestItem } from '../../content/types';
+import type { InteractionManifestItem, ZoneId, ZoneManifestItem } from '../../content/types';
+import { GlbModel } from './GlbModel';
+import { NailongCitizenNpc } from './NailongCitizenNpc';
 
 interface ZoneEnvironmentProps {
   zone: ZoneManifestItem;
@@ -13,9 +15,9 @@ interface ZoneEnvironmentProps {
 }
 
 /**
- * Procedural low-poly blockout environment for Fase 0-1 Spike (Z0 Pelataran & Z1 Taman Bunga).
- * Explicitly disposes every geometry and material on unmount / zone switch (ADR-013, QA-W07).
- * Uses instanced meshes for foliage/flowers to keep draw calls low on mobile.
+ * Rich fantasy environment for all 6 approved zones (OD-21) powered by real .glb props
+ * & interactive Nailong Citizen NPCs (.glb), inspired by assets/visual-reference/.
+ * Explicitly disposes procedural terrain meshes on zone switch (ADR-013, QA-W07).
  */
 export function ZoneEnvironment({
   zone,
@@ -25,13 +27,12 @@ export function ZoneEnvironment({
   reducedMotion,
   onSelectHotspot,
 }: ZoneEnvironmentProps) {
-  const rootRef = useRef<THREE.Group>(null);
-  const ringRefs = useRef<Array<THREE.Mesh | null>>([]);
-  const portalRef = useRef<THREE.Mesh | null>(null);
+  const terrainRef = useRef<THREE.Group>(null);
+  const portalRefs = useRef<Array<THREE.Mesh | null>>([]);
 
-  // Explicit GPU resource disposal on zone switch/unmount (SRS-FR-021, QA-W07)
+  // Dispose procedural terrain meshes on zone unmount (GLB cache managed by Drei useGLTF)
   useEffect(() => {
-    const group = rootRef.current;
+    const group = terrainRef.current;
     return () => {
       if (!group) return;
       group.traverse((obj) => {
@@ -44,240 +45,268 @@ export function ZoneEnvironment({
     };
   }, [zone.id]);
 
-  // Subtle ambient animation via refs (never React state per frame)
   useFrame((state) => {
     if (reducedMotion) return;
     const t = state.clock.elapsedTime;
-    ringRefs.current.forEach((mesh, idx) => {
-      if (!mesh) return;
-      const scale = 1 + Math.sin(t * 2.4 + idx) * 0.08;
-      mesh.scale.set(scale, scale, 1);
+    portalRefs.current.forEach((mesh) => {
+      if (mesh) mesh.rotation.z = t * 0.55;
     });
-    if (portalRef.current) {
-      portalRef.current.rotation.z = t * 0.55;
-    }
   });
 
-  const isHub = zone.id === 'z0-pelataran';
-  const groundColor = isHub ? '#E9DFCF' : '#CFE2CA';
-  const rimColor = isHub ? '#C7B8A1' : '#A9C4A4';
+  const groundPalette: Record<ZoneId, { main: string; rim: string }> = {
+    'z0-pelataran': { main: '#C4D9A7', rim: '#A9C38C' },
+    'z1-taman-bunga': { main: '#BED89F', rim: '#9FBF82' },
+    'z2-danau-awan': { main: '#D4E4F0', rim: '#B4CFE2' },
+    'z3-hutan-lentera': { main: '#9BB98E', rim: '#7C9B73' },
+    'z4-kastel-harapan': { main: '#D6D9B2', rim: '#B7BF95' },
+    'z5-puncak-rahasia': { main: '#F6E8D8', rim: '#E8A8B8' },
+  };
+  const pal = groundPalette[zone.id];
 
   return (
-    <group ref={rootRef} name={`ZONE_${zone.id}`}>
-      {/* Playable ground */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow name="SM_GROUND">
-        <circleGeometry args={[18, 48]} />
-        <meshStandardMaterial color={groundColor} roughness={0.92} metalness={0.02} />
-      </mesh>
+    <group name={`ZONE_${zone.id}`}>
+      {/* Procedural Terrain & Cobblestone Paths (disposed per zone) */}
+      <group ref={terrainRef}>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} name="SM_GROUND">
+          <circleGeometry args={[18.5, 48]} />
+          <meshStandardMaterial color={pal.main} roughness={0.92} metalness={0.02} />
+        </mesh>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.05, 0]} name="SM_BORDER_RING">
+          <ringGeometry args={[17.5, 29, 48]} />
+          <meshStandardMaterial color={pal.rim} roughness={0.95} />
+        </mesh>
 
-      {/* Outer decorative meadow / border ring */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.04, 0]} name="SM_BORDER_RING">
-        <ringGeometry args={[16.2, 24, 48]} />
-        <meshStandardMaterial color={rimColor} roughness={0.95} />
-      </mesh>
+        {/* Warm fairytale cobblestone path matching reference foreground */}
+        {zone.id !== 'z2-danau-awan' && (
+          <group position={[0, 0.02, 0]}>
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 1]}>
+              <circleGeometry args={[4.4, 28]} />
+              <meshStandardMaterial color="#EEDAC4" roughness={0.88} />
+            </mesh>
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.005, 7]}>
+              <planeGeometry args={[3.4, 14]} />
+              <meshStandardMaterial color="#EAD2BA" roughness={0.88} />
+            </mesh>
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-6.5, 0.005, 2.4]}>
+              <planeGeometry args={[12, 2.8]} />
+              <meshStandardMaterial color="#EAD2BA" roughness={0.88} />
+            </mesh>
+          </group>
+        )}
 
-      {/* Decorative perimeter fence posts indicating playable boundary */}
-      <PerimeterPosts count={24} radius={16.2} color={isHub ? '#B96F86' : '#8BA988'} />
+        {/* Shimmering Cloud-Lake Water for Danau Awan */}
+        {zone.id === 'z2-danau-awan' && (
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, -2]}>
+            <circleGeometry args={[13.5, 40]} />
+            <meshStandardMaterial
+              color="#B8DCF0"
+              roughness={0.22}
+              metalness={0.18}
+              emissive="#A6C8E8"
+              emissiveIntensity={0.15}
+            />
+          </mesh>
+        )}
+      </group>
 
-      {/* Zone-specific blockout landmarks matching COL_* colliders */}
-      {isHub ? <PelataranBlockout /> : <TamanBungaBlockout />}
+      {/* Rustic Wooden Fence Perimeter (.glb) */}
+      <WoodenFenceRing radius={16.1} count={14} />
 
-      {/* Zone transition portals */}
-      {zone.portals.map((portal) => (
+      {/* Zone-Specific Fantasy .glb Landmarks & Foliage */}
+      <ZoneGlbSet zoneId={zone.id} />
+
+      {/* Walkable Zone Transition Portals */}
+      {zone.portals.map((portal, idx) => (
         <group key={portal.id} position={portal.position} name={`PORTAL_${portal.id}`}>
           <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.06, 0]}>
-            <ringGeometry args={[1.3, 1.85, 32]} />
+            <ringGeometry args={[1.25, 1.8, 32]} />
             <meshBasicMaterial color="#9A4A66" side={THREE.DoubleSide} transparent opacity={0.85} />
           </mesh>
-          <mesh ref={portalRef} position={[0, 1.7, 0]}>
-            <torusGeometry args={[1.3, 0.14, 12, 32]} />
-            <meshStandardMaterial color="#E8A8B8" emissive="#9A4A66" emissiveIntensity={0.35} />
+          <mesh
+            ref={(el) => {
+              portalRefs.current[idx] = el;
+            }}
+            position={[0, 1.65, 0]}
+          >
+            <torusGeometry args={[1.25, 0.12, 12, 32]} />
+            <meshStandardMaterial color="#E8A8B8" emissive="#9A4A66" emissiveIntensity={0.4} />
           </mesh>
         </group>
       ))}
 
-      {/* Interactive hotspots (HS_*) */}
-      {interactions.map((item, idx) => {
-        const isDone = completedIds.includes(item.id);
-        const isNear = nearbyInteractionId === item.id;
-        const beaconColor = isDone ? '#6F9F73' : isNear ? '#9A4A66' : '#E8A8B8';
-        return (
-          <group
-            key={item.id}
-            position={item.position}
-            name={`HS_${item.id}`}
-            onClick={(e) => {
-              e.stopPropagation();
-              onSelectHotspot(item.id);
-            }}
-          >
-            {/* Glowing floor ring (high visibility, paired with shape change when near/done) */}
-            <mesh
-              ref={(el) => {
-                ringRefs.current[idx] = el;
-              }}
-              rotation={[-Math.PI / 2, 0, 0]}
-              position={[0, 0.05, 0]}
-            >
-              <ringGeometry args={[isNear ? 0.95 : 0.75, isNear ? 1.35 : 1.05, 28]} />
-              <meshBasicMaterial color={beaconColor} side={THREE.DoubleSide} />
-            </mesh>
-
-            {/* Pedestal prop */}
-            <mesh position={[0, 0.55, 0]}>
-              <cylinderGeometry args={[0.32, 0.44, 1.1, 14]} />
-              <meshStandardMaterial color="#FFFDF9" roughness={0.7} />
-            </mesh>
-
-            {/* Floating crystal / star indicator */}
-            <mesh position={[0, 1.55, 0]} rotation={[0.4, 0.6, 0]}>
-              <octahedronGeometry args={[isNear ? 0.42 : 0.32, 0]} />
-              <meshStandardMaterial
-                color={isDone ? '#DDE9DB' : '#F4E5B2'}
-                emissive={beaconColor}
-                emissiveIntensity={isNear ? 0.65 : 0.3}
-                roughness={0.35}
-              />
-            </mesh>
-          </group>
-        );
-      })}
+      {/* Interactive Nailong Citizen NPCs (.glb) */}
+      {interactions.map((item, idx) => (
+        <NailongCitizenNpc
+          key={item.id}
+          interaction={item}
+          index={idx}
+          isDone={completedIds.includes(item.id)}
+          isNear={nearbyInteractionId === item.id}
+          reducedMotion={reducedMotion}
+          onSelect={onSelectHotspot}
+        />
+      ))}
     </group>
   );
 }
 
-function PerimeterPosts({
-  count,
-  radius,
-  color,
-}: {
-  count: number;
-  radius: number;
-  color: string;
-}) {
-  const meshRef = useRef<THREE.InstancedMesh>(null);
-
-  useEffect(() => {
-    const mesh = meshRef.current;
-    if (!mesh) return;
-    const dummy = new THREE.Object3D();
-    for (let i = 0; i < count; i++) {
-      const angle = (i / count) * Math.PI * 2;
-      dummy.position.set(Math.cos(angle) * radius, 0.65, Math.sin(angle) * radius);
-      dummy.rotation.set(0, -angle, 0);
-      dummy.updateMatrix();
-      mesh.setMatrixAt(i, dummy.matrix);
-    }
-    mesh.instanceMatrix.needsUpdate = true;
-  }, [count, radius]);
-
-  return (
-    <instancedMesh ref={meshRef} args={[undefined, undefined, count]} name="SM_PERIMETER_POSTS">
-      <cylinderGeometry args={[0.16, 0.2, 1.3, 8]} />
-      <meshStandardMaterial color={color} roughness={0.85} />
-    </instancedMesh>
-  );
-}
-
-function PelataranBlockout() {
-  return (
-    <group name="SM_PELATARAN_SET">
-      {/* Center fountain matching COL_HUB_FOUNTAIN (-2.4..2.4) */}
-      <mesh position={[0, 0.45, 0]}>
-        <cylinderGeometry args={[2.1, 2.3, 0.9, 24]} />
-        <meshStandardMaterial color="#FFFDF9" roughness={0.75} />
-      </mesh>
-      <mesh position={[0, 0.92, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[1.85, 24]} />
-        <meshStandardMaterial color="#B8D8EA" roughness={0.25} metalness={0.1} />
-      </mesh>
-      <mesh position={[0, 1.55, 0]}>
-        <cylinderGeometry args={[0.35, 0.55, 1.5, 16]} />
-        <meshStandardMaterial color="#E9E2F2" roughness={0.65} />
-      </mesh>
-
-      {/* Cobble walkways */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
-        <ringGeometry args={[3.1, 4.9, 32]} />
-        <meshStandardMaterial color="#F4E5B2" roughness={0.9} />
-      </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-7.5, 0.02, 3]}>
-        <planeGeometry args={[10, 2.6]} />
-        <meshStandardMaterial color="#E6D5BE" roughness={0.92} />
-      </mesh>
-
-      {/* Bench matching COL_HUB_BENCH_W */}
-      <mesh position={[-8, 0.45, 0]}>
-        <boxGeometry args={[2.6, 0.9, 2.2]} />
-        <meshStandardMaterial color="#C89E89" roughness={0.85} />
-      </mesh>
-
-      {/* Decorative north gate pillars matching COL_HUB_ARCH_N / N2 */}
-      <mesh position={[-4.35, 2.2, -12.35]}>
-        <boxGeometry args={[1.9, 4.4, 1.9]} />
-        <meshStandardMaterial color="#E9E2F2" roughness={0.75} />
-      </mesh>
-      <mesh position={[4.35, 2.2, -12.35]}>
-        <boxGeometry args={[1.9, 4.4, 1.9]} />
-        <meshStandardMaterial color="#E9E2F2" roughness={0.75} />
-      </mesh>
-      <mesh position={[0, 4.6, -12.35]}>
-        <boxGeometry args={[10.8, 0.8, 2.1]} />
-        <meshStandardMaterial color="#E8A8B8" roughness={0.7} />
-      </mesh>
-    </group>
-  );
-}
-
-function TamanBungaBlockout() {
-  const flowersRef = useRef<THREE.InstancedMesh>(null);
-
-  useEffect(() => {
-    const mesh = flowersRef.current;
-    if (!mesh) return;
-    const dummy = new THREE.Object3D();
-    const coords: Array<[number, number, number]> = [];
-    for (let i = 0; i < 42; i++) {
-      const a = (i / 42) * Math.PI * 2;
-      const r = 5.5 + (i % 5) * 1.9;
-      coords.push([Math.cos(a) * r, 0.28, Math.sin(a) * r]);
-    }
-    coords.forEach(([x, y, z], i) => {
-      dummy.position.set(x, y, z);
-      dummy.scale.setScalar(0.8 + (i % 3) * 0.25);
-      dummy.updateMatrix();
-      mesh.setMatrixAt(i, dummy.matrix);
+function WoodenFenceRing({ radius, count }: { radius: number; count: number }) {
+  const items: Array<{ pos: [number, number, number]; rotY: number }> = [];
+  for (let i = 0; i < count; i++) {
+    const a = (i / count) * Math.PI * 2;
+    items.push({
+      pos: [Math.cos(a) * radius, 0, Math.sin(a) * radius],
+      rotY: -a + Math.PI / 2,
     });
-    mesh.instanceMatrix.needsUpdate = true;
-  }, []);
-
+  }
   return (
-    <group name="SM_TAMAN_BUNGA_SET">
-      {/* Center Gazebo matching COL_Z1_GAZEBO */}
-      <mesh position={[0, 0.35, 0]}>
-        <cylinderGeometry args={[2.9, 3.1, 0.7, 8]} />
-        <meshStandardMaterial color="#FFFDF9" roughness={0.8} />
-      </mesh>
-      <mesh position={[0, 3.6, 0]}>
-        <coneGeometry args={[3.5, 1.8, 8]} />
-        <meshStandardMaterial color="#E8A8B8" roughness={0.72} />
-      </mesh>
-
-      {/* Garden planter boulders matching COL_Z1_PLANTER_N & S */}
-      <mesh position={[-9, 0.9, -8]}>
-        <dodecahedronGeometry args={[1.5, 0]} />
-        <meshStandardMaterial color="#D5CEDB" roughness={0.88} />
-      </mesh>
-      <mesh position={[6, 0.7, 9]}>
-        <cylinderGeometry args={[1.4, 1.6, 1.2, 12]} />
-        <meshStandardMaterial color="#E9E2F2" roughness={0.82} />
-      </mesh>
-
-      {/* Instanced low-poly flower clusters */}
-      <instancedMesh ref={flowersRef} args={[undefined, undefined, 42]} name="SM_FLOWERS">
-        <dodecahedronGeometry args={[0.35, 0]} />
-        <meshStandardMaterial color="#F4E5B2" roughness={0.7} />
-      </instancedMesh>
+    <group name="GLB_FENCE_RING">
+      {items.map((item, i) => (
+        <GlbModel
+          key={i}
+          path="/assets/3d/props/wooden-fence.glb"
+          position={item.pos}
+          rotation={[0, item.rotY, 0]}
+          scale={1.15}
+        />
+      ))}
     </group>
   );
+}
+
+function ZoneGlbSet({ zoneId }: { zoneId: ZoneId }) {
+  switch (zoneId) {
+    case 'z0-pelataran':
+      return (
+        <group name="GLB_SET_PELATARAN">
+          {/* Pink Gazebo on east matching reference right side */}
+          <GlbModel path="/assets/3d/props/gazebo-pink.glb" position={[8.8, 0, -3.8]} scale={1.08} />
+          {/* Warm wooden lanterns along path */}
+          <GlbModel path="/assets/3d/props/wooden-lantern.glb" position={[-5.2, 0, 5.2]} rotation={[0, 0.4, 0]} />
+          <GlbModel path="/assets/3d/props/wooden-lantern.glb" position={[3.8, 0, 6.2]} rotation={[0, -2.5, 0]} />
+          <GlbModel path="/assets/3d/props/wooden-lantern.glb" position={[-4.5, 0, -7.8]} rotation={[0, 0.8, 0]} />
+          {/* Lush stylized fantasy trees */}
+          <GlbModel path="/assets/3d/props/fantasy-tree.glb" position={[-10, 0, -7]} scale={1.3} />
+          <GlbModel path="/assets/3d/props/fantasy-tree.glb" position={[10, 0, -11]} scale={1.2} />
+          <GlbModel path="/assets/3d/props/fantasy-tree.glb" position={[-12, 0, 9]} scale={1.1} />
+          <GlbModel path="/assets/3d/props/fantasy-tree.glb" position={[12, 0, 7]} scale={1.15} />
+          {/* Foreground yellow/pink flower clusters */}
+          {[
+            [-3.5, 0, 7.2],
+            [3.2, 0, 8.8],
+            [-7.2, 0, 4.8],
+            [6.4, 0, 2.2],
+            [-2.2, 0, -5.6],
+            [4.8, 0, -8.5],
+          ].map((pos, i) => (
+            <GlbModel
+              key={i}
+              path="/assets/3d/props/flower-cluster.glb"
+              position={pos as [number, number, number]}
+              rotation={[0, i * 1.1, 0]}
+              scale={1.35}
+            />
+          ))}
+        </group>
+      );
+
+    case 'z1-taman-bunga':
+      return (
+        <group name="GLB_SET_TAMAN_BUNGA">
+          <GlbModel path="/assets/3d/props/gazebo-pink.glb" position={[0, 0, 0]} scale={1.05} />
+          <GlbModel path="/assets/3d/props/wooden-lantern.glb" position={[5.6, 0, 4.2]} rotation={[0, -2.2, 0]} />
+          <GlbModel path="/assets/3d/props/wooden-lantern.glb" position={[-6.4, 0, -3.5]} rotation={[0, 0.6, 0]} />
+          <GlbModel path="/assets/3d/props/fantasy-tree.glb" position={[-10.5, 0, -8.5]} scale={1.25} />
+          <GlbModel path="/assets/3d/props/fantasy-tree.glb" position={[10.2, 0, -9.2]} scale={1.2} />
+          <GlbModel path="/assets/3d/props/fantasy-tree.glb" position={[-9.5, 0, 9.2]} scale={1.15} />
+          {[
+            [-4.2, 0, 5.5],
+            [4.8, 0, 6.4],
+            [-7.8, 0, 1.5],
+            [6.8, 0, -2.2],
+            [-3.4, 0, -7.8],
+            [3.6, 0, -8.2],
+            [-8.4, 0, -4.8],
+            [8.2, 0, 3.8],
+          ].map((pos, i) => (
+            <GlbModel
+              key={i}
+              path="/assets/3d/props/flower-cluster.glb"
+              position={pos as [number, number, number]}
+              rotation={[0, i * 0.9, 0]}
+              scale={1.55}
+            />
+          ))}
+        </group>
+      );
+
+    case 'z2-danau-awan':
+      return (
+        <group name="GLB_SET_DANAU_AWAN">
+          <GlbModel path="/assets/3d/props/stone-bridge.glb" position={[0, 0.1, 1.5]} scale={1.35} />
+          <GlbModel path="/assets/3d/props/wooden-lantern.glb" position={[-6.2, 0, 6.2]} rotation={[0, 0.5, 0]} />
+          <GlbModel path="/assets/3d/props/wooden-lantern.glb" position={[6.2, 0, 6.2]} rotation={[0, -2.5, 0]} />
+          <GlbModel path="/assets/3d/props/floating-island.glb" position={[-9, 6.5, -10]} scale={0.75} />
+          <GlbModel path="/assets/3d/props/floating-island.glb" position={[10, 7.2, -9]} scale={0.68} />
+          <GlbModel path="/assets/3d/props/flower-cluster.glb" position={[-5.2, 0, 8.2]} scale={1.4} />
+          <GlbModel path="/assets/3d/props/flower-cluster.glb" position={[5.2, 0, 8.2]} scale={1.4} />
+        </group>
+      );
+
+    case 'z3-hutan-lentera':
+      return (
+        <group name="GLB_SET_HUTAN_LENTERA">
+          {[
+            [0, 0, 0, 1.4],
+            [-8.5, 0, -6.5, 1.3],
+            [8.5, 0, -6.8, 1.25],
+            [-9.5, 0, 5.2, 1.2],
+            [9.2, 0, 5.8, 1.25],
+            [0, 0, -10.5, 1.35],
+          ].map(([x, y, z, s], i) => (
+            <GlbModel key={i} path="/assets/3d/props/fantasy-tree.glb" position={[x, y, z]} scale={s} />
+          ))}
+          {[
+            [-3.8, 0, 4.8, 0.3],
+            [3.8, 0, 4.8, -2.7],
+            [-5.6, 0, -2.4, 0.8],
+            [5.6, 0, -2.4, -2.2],
+            [0, 0, -6.5, 1.5],
+          ].map(([x, y, z, r], i) => (
+            <GlbModel
+              key={i}
+              path="/assets/3d/props/wooden-lantern.glb"
+              position={[x, y, z]}
+              rotation={[0, r, 0]}
+            />
+          ))}
+        </group>
+      );
+
+    case 'z4-kastel-harapan':
+      return (
+        <group name="GLB_SET_KASTEL">
+          <GlbModel path="/assets/3d/props/fantasy-castle.glb" position={[0, 0, -9.8]} scale={1.12} />
+          <GlbModel path="/assets/3d/props/stone-bridge.glb" position={[0, 0.08, 4.2]} rotation={[0, Math.PI / 2, 0]} scale={1.1} />
+          <GlbModel path="/assets/3d/props/wooden-lantern.glb" position={[-4.5, 0, 0.5]} rotation={[0, 0.2, 0]} />
+          <GlbModel path="/assets/3d/props/wooden-lantern.glb" position={[4.5, 0, 0.5]} rotation={[0, -2.9, 0]} />
+          <GlbModel path="/assets/3d/props/fantasy-tree.glb" position={[-10.5, 0, -3.5]} scale={1.2} />
+          <GlbModel path="/assets/3d/props/fantasy-tree.glb" position={[10.5, 0, -3.5]} scale={1.2} />
+          <GlbModel path="/assets/3d/props/flower-cluster.glb" position={[-5.2, 0, 5.2]} scale={1.45} />
+          <GlbModel path="/assets/3d/props/flower-cluster.glb" position={[5.2, 0, 5.2]} scale={1.45} />
+        </group>
+      );
+
+    case 'z5-puncak-rahasia':
+      return (
+        <group name="GLB_SET_PUNCAK">
+          <GlbModel path="/assets/3d/props/gazebo-pink.glb" position={[0, 0, -4.5]} scale={1.22} />
+          <GlbModel path="/assets/3d/props/wooden-lantern.glb" position={[-4.8, 0, 1.8]} rotation={[0, 0.4, 0]} />
+          <GlbModel path="/assets/3d/props/wooden-lantern.glb" position={[4.8, 0, 1.8]} rotation={[0, -2.6, 0]} />
+          <GlbModel path="/assets/3d/props/flower-cluster.glb" position={[-3.4, 0, -1.2]} scale={1.6} />
+          <GlbModel path="/assets/3d/props/flower-cluster.glb" position={[3.4, 0, -1.2]} scale={1.6} />
+          <GlbModel path="/assets/3d/props/flower-cluster.glb" position={[0, 0, 3.8]} scale={1.5} />
+        </group>
+      );
+  }
 }
