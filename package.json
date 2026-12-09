@@ -13,7 +13,8 @@
     "test:watch": "vitest",
     "validate:content": "node scripts/validate-content.mjs content/manifest/content.template.json",
     "validate:content:prod": "node scripts/validate-content.mjs content/manifest/content.json --production",
-    "generate:glb": "node scripts/generate-glb-assets.mjs"
+    "generate:glb": "node scripts/generate-glb-assets.mjs",
+    "import:glb": "node scripts/import-glb.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

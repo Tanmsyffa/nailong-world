@@ -2,6 +2,7 @@ import type { ZoneId } from '../../content/types';
 
 export type TextScale = 'sm' | 'md' | 'lg';
 export type RenderMode = '3d' | '2d';
+export type CitizenVisualStyle = 'hd-25d' | '3d-glb';
 
 export interface PersistedProgress {
   schemaVersion: 1;
@@ -15,6 +16,7 @@ export interface PersistedProgress {
     highContrast: boolean;
     textScale: TextScale;
     renderMode: RenderMode;
+    citizenVisualStyle: CitizenVisualStyle;
     audioEnabled: boolean;
   };
 }
@@ -34,6 +36,7 @@ export function createDefaultProgress(prefersReducedMotion: boolean, webglSuppor
       highContrast: false,
       textScale: 'sm',
       renderMode: webglSupported ? '3d' : '2d',
+      citizenVisualStyle: 'hd-25d',
       // ADR-007: Audio ALWAYS defaults to OFF
       audioEnabled: false,
     },
@@ -98,6 +101,7 @@ export function loadProgress(
           highContrast: Boolean(prefs.highContrast ?? false),
           textScale: prefs.textScale === 'md' || prefs.textScale === 'lg' ? prefs.textScale : 'sm',
           renderMode: !webglSupported ? '2d' : prefs.renderMode === '2d' ? '2d' : '3d',
+          citizenVisualStyle: prefs.citizenVisualStyle === '3d-glb' ? '3d-glb' : 'hd-25d',
           // Always restore audio as OFF on fresh load to guarantee zero unexpected autoplay (ADR-007)
           audioEnabled: false,
         },

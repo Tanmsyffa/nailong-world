@@ -242,7 +242,7 @@ export function CharacterController({
   return (
     <group ref={charRef} name="PLAYER_NAILONG">
       <group ref={bodyRef}>
-        <GlbModel path="/assets/3d/citizens/nailong-player.glb" scale={1.06} />
+        <GlbModel path="/assets/3d/citizens/nailong-player.glb" targetHeight={1.35} />
       </group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]}>
         <circleGeometry args={[0.56, 20]} />

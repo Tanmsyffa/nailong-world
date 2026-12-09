@@ -4,6 +4,7 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { InteractionManifestItem, ZoneId, ZoneManifestItem } from '../../content/types';
 import { ZONE_LAYOUTS } from '../../content/zoneLayouts';
+import type { CitizenVisualStyle } from '../../services/persistence/storage';
 import { GlbModel } from './GlbModel';
 import { NailongCitizenNpc } from './NailongCitizenNpc';
 import { createWaterTexture } from './proceduralTextures';
@@ -14,6 +15,7 @@ interface ZoneEnvironmentProps {
   completedIds: readonly string[];
   nearbyInteractionId: string | null;
   reducedMotion: boolean;
+  citizenVisualStyle: CitizenVisualStyle;
   onSelectHotspot: (interactionId: string) => void;
 }
 
@@ -30,6 +32,7 @@ export function ZoneEnvironment({
   completedIds,
   nearbyInteractionId,
   reducedMotion,
+  citizenVisualStyle,
   onSelectHotspot,
 }: ZoneEnvironmentProps) {
   const terrainRef = useRef<THREE.Group>(null);
@@ -290,7 +293,7 @@ export function ZoneEnvironment({
         </group>
       ))}
 
-      {/* Interactive Nailong Citizen NPCs (.glb) */}
+      {/* Interactive Nailong Citizen NPCs (.glb or HD 2.5D) */}
       {interactions.map((item, idx) => (
         <NailongCitizenNpc
           key={item.id}
@@ -299,6 +302,7 @@ export function ZoneEnvironment({
           isDone={completedIds.includes(item.id)}
           isNear={nearbyInteractionId === item.id}
           reducedMotion={reducedMotion}
+          visualStyle={citizenVisualStyle}
           onSelect={onSelectHotspot}
         />
       ))}

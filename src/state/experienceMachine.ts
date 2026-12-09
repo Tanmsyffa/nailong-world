@@ -1,6 +1,11 @@
 import { getZoneById, isZoneUnlocked, SPIKE_MANIFEST } from '../content/spike-manifest';
 import type { ZoneId } from '../content/types';
-import type { PersistedProgress, RenderMode, TextScale } from '../services/persistence/storage';
+import type {
+  CitizenVisualStyle,
+  PersistedProgress,
+  RenderMode,
+  TextScale,
+} from '../services/persistence/storage';
 
 export type ExperienceScreen =
   | 'booting'
@@ -70,6 +75,7 @@ export type ExperienceAction =
   | { type: 'OPEN_FINALE' }
   | { type: 'OPEN_LETTER' }
   | { type: 'SWITCH_RENDER_MODE'; mode: RenderMode }
+  | { type: 'SET_CITIZEN_VISUAL_STYLE'; style: CitizenVisualStyle }
   | { type: 'SET_REDUCED_MOTION'; enabled: boolean }
   | { type: 'SET_HIGH_CONTRAST'; enabled: boolean }
   | { type: 'SET_TEXT_SCALE'; scale: TextScale }
@@ -450,6 +456,15 @@ export function experienceReducer(
         screen: onWorldScreen ? getWorldHomeScreen(updatedState) : state.screen,
       };
     }
+
+    case 'SET_CITIZEN_VISUAL_STYLE':
+      return {
+        ...state,
+        progress: {
+          ...state.progress,
+          preferences: { ...state.progress.preferences, citizenVisualStyle: action.style },
+        },
+      };
 
     case 'SET_REDUCED_MOTION':
       return {

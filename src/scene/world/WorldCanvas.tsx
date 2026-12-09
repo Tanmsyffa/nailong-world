@@ -1,6 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode, Suspense, useEffect, useRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import type { InteractionManifestItem, ZoneId, ZoneManifestItem } from '../../content/types';
+import type { CitizenVisualStyle } from '../../services/persistence/storage';
 import { spikeTelemetry, worldInput } from '../controller/inputStore';
 import { CharacterController } from './CharacterStandIn';
 import { SunsetSkyDome } from './SunsetSkyDome';
@@ -14,6 +15,7 @@ interface WorldCanvasProps {
   paused: boolean;
   inputEnabled: boolean;
   reducedMotion: boolean;
+  citizenVisualStyle: CitizenVisualStyle;
   onNearbyChange: (id: string | null) => void;
   onSelectHotspot: (id: string) => void;
   onPortalEnter: (targetZoneId: ZoneId) => void;
@@ -125,6 +127,7 @@ export function WorldCanvas({
   paused,
   inputEnabled,
   reducedMotion,
+  citizenVisualStyle,
   onNearbyChange,
   onSelectHotspot,
   onPortalEnter,
@@ -209,6 +212,7 @@ export function WorldCanvas({
               completedIds={completedIds}
               nearbyInteractionId={nearbyInteractionId}
               reducedMotion={reducedMotion}
+              citizenVisualStyle={citizenVisualStyle}
               onSelectHotspot={onSelectHotspot}
             />
 

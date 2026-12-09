@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../../components/Icon';
 import type { ZoneManifestItem } from '../../content/types';
 import { useGsapEntrance } from '../../motion/gsapReveal';
-import type { RenderMode, TextScale } from '../../services/persistence/storage';
+import type { CitizenVisualStyle, RenderMode, TextScale } from '../../services/persistence/storage';
 
 interface LoadingZoneScreenProps {
   zone: ZoneManifestItem;
@@ -187,6 +187,7 @@ interface SettingsScreenProps {
   highContrast: boolean;
   textScale: TextScale;
   renderMode: RenderMode;
+  citizenVisualStyle: CitizenVisualStyle;
   audioEnabled: boolean;
   webglSupported: boolean;
   storageAvailable: boolean;
@@ -194,6 +195,7 @@ interface SettingsScreenProps {
   onToggleHighContrast: (v: boolean) => void;
   onChangeTextScale: (scale: TextScale) => void;
   onChangeRenderMode: (mode: RenderMode) => void;
+  onChangeCitizenVisualStyle: (style: CitizenVisualStyle) => void;
   onToggleAudio: (v: boolean) => void;
   onClose: () => void;
 }
@@ -203,6 +205,7 @@ export function SettingsScreen({
   highContrast,
   textScale,
   renderMode,
+  citizenVisualStyle,
   audioEnabled,
   webglSupported,
   storageAvailable,
@@ -210,6 +213,7 @@ export function SettingsScreen({
   onToggleHighContrast,
   onChangeTextScale,
   onChangeRenderMode,
+  onChangeCitizenVisualStyle,
   onToggleAudio,
   onClose,
 }: SettingsScreenProps) {
@@ -264,6 +268,31 @@ export function SettingsScreen({
             >
               {renderMode === '2d' ? 'ON' : 'OFF'}
             </button>
+          </div>
+
+          <div className="setting-row">
+            <div>
+              <strong>Tampilan warga Nailong</strong>
+              <small>Pilih HD 2.5D Pixar atau model 3D (.glb) hasil Tripo3D/Meshy</small>
+            </div>
+            <div className="segmented-control" role="group" aria-label="Pilih gaya tampilan warga Nailong">
+              <button
+                type="button"
+                className={citizenVisualStyle === 'hd-25d' ? 'is-active' : ''}
+                aria-pressed={citizenVisualStyle === 'hd-25d'}
+                onClick={() => onChangeCitizenVisualStyle('hd-25d')}
+              >
+                HD 2.5D
+              </button>
+              <button
+                type="button"
+                className={citizenVisualStyle === '3d-glb' ? 'is-active' : ''}
+                aria-pressed={citizenVisualStyle === '3d-glb'}
+                onClick={() => onChangeCitizenVisualStyle('3d-glb')}
+              >
+                3D GLB
+              </button>
+            </div>
           </div>
 
           <div className="setting-row">

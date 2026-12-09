@@ -4,6 +4,7 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { InteractionManifestItem } from '../../content/types';
 import { getWalkableElevation } from '../../content/zoneLayouts';
+import type { CitizenVisualStyle } from '../../services/persistence/storage';
 import { worldInput } from '../controller/inputStore';
 import { GlbModel } from './GlbModel';
 import { loadKeyedSpriteTexture } from './hdSpriteTexture';
@@ -14,6 +15,7 @@ interface NailongCitizenNpcProps {
   isDone: boolean;
   isNear: boolean;
   reducedMotion: boolean;
+  visualStyle: CitizenVisualStyle;
   onSelect: (id: string) => void;
 }
 
@@ -31,6 +33,7 @@ export function NailongCitizenNpc({
   isDone,
   isNear,
   reducedMotion,
+  visualStyle,
   onSelect,
 }: NailongCitizenNpcProps) {
   const rootRef = useRef<THREE.Group>(null);
@@ -47,7 +50,7 @@ export function NailongCitizenNpc({
 
   useEffect(() => {
     let active = true;
-    if (!portraitPath) {
+    if (visualStyle === '3d-glb' || !portraitPath) {
       setSpriteTex(null);
       return;
     }
@@ -61,7 +64,7 @@ export function NailongCitizenNpc({
     return () => {
       active = false;
     };
-  }, [portraitPath]);
+  }, [portraitPath, visualStyle]);
 
   useFrame((state, rawDelta) => {
     const dt = Math.min(rawDelta, 0.05);
@@ -136,7 +139,7 @@ export function NailongCitizenNpc({
             </mesh>
           </Billboard>
         ) : (
-          <GlbModel path={modelPath} scale={1.08} />
+          <GlbModel path={modelPath} targetHeight={1.38} />
         )}
       </group>
 

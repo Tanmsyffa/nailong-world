@@ -307,6 +307,7 @@ export function App() {
             paused={isScenePaused}
             inputEnabled={isExploring3D}
             reducedMotion={state.progress.preferences.reducedMotion}
+            citizenVisualStyle={state.progress.preferences.citizenVisualStyle}
             onNearbyChange={handleNearbyChange}
             onSelectHotspot={handleSelectHotspot}
             onPortalEnter={handlePortalEnter}
@@ -510,6 +511,7 @@ export function App() {
           highContrast={state.progress.preferences.highContrast}
           textScale={state.progress.preferences.textScale}
           renderMode={state.progress.preferences.renderMode}
+          citizenVisualStyle={state.progress.preferences.citizenVisualStyle}
           audioEnabled={state.progress.preferences.audioEnabled}
           webglSupported={state.webglSupported}
           storageAvailable={state.storageAvailable}
@@ -517,6 +519,9 @@ export function App() {
           onToggleHighContrast={(enabled) => dispatch({ type: 'SET_HIGH_CONTRAST', enabled })}
           onChangeTextScale={(scale) => dispatch({ type: 'SET_TEXT_SCALE', scale })}
           onChangeRenderMode={(mode) => dispatch({ type: 'SWITCH_RENDER_MODE', mode })}
+          onChangeCitizenVisualStyle={(style) =>
+            dispatch({ type: 'SET_CITIZEN_VISUAL_STYLE', style })
+          }
           onToggleAudio={handleToggleAudio}
           onClose={() => dispatch({ type: 'CLOSE_OVERLAY' })}
         />
