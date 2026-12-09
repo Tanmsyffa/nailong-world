@@ -79,6 +79,43 @@ function TelemetryProbe() {
   return null;
 }
 
+/**
+ * Attaches WebGL context lost/restored listeners with proper React effect cleanup
+ * so React StrictMode dev double-mount teardown never triggers a false context-lost alert.
+ */
+function WebGLContextGuard({
+  onContextLost,
+  onContextRestored,
+}: {
+  onContextLost: () => void;
+  onContextRestored: () => void;
+}) {
+  const { gl } = useThree();
+
+  useEffect(() => {
+    const canvas = gl.domElement;
+    let active = true;
+    const handleLost = (ev: Event) => {
+      if (!active) return;
+      ev.preventDefault();
+      onContextLost();
+    };
+    const handleRestored = () => {
+      if (!active) return;
+      onContextRestored();
+    };
+    canvas.addEventListener('webglcontextlost', handleLost, false);
+    canvas.addEventListener('webglcontextrestored', handleRestored, false);
+    return () => {
+      active = false;
+      canvas.removeEventListener('webglcontextlost', handleLost, false);
+      canvas.removeEventListener('webglcontextrestored', handleRestored, false);
+    };
+  }, [gl, onContextLost, onContextRestored]);
+
+  return null;
+}
+
 export function WorldCanvas({
   zone,
   interactions,
@@ -144,19 +181,11 @@ export function WorldCanvas({
           frameloop={paused ? 'never' : 'always'}
           camera={{ fov: 48, near: 0.2, far: 120, position: [0, 6, 13] }}
           gl={{ antialias: true, powerPreference: 'high-performance' }}
-          onCreated={({ gl }) => {
-            const canvas = gl.domElement;
-            const handleLost = (ev: Event) => {
-              ev.preventDefault();
-              onContextLost();
-            };
-            const handleRestored = () => {
-              onContextRestored();
-            };
-            canvas.addEventListener('webglcontextlost', handleLost, false);
-            canvas.addEventListener('webglcontextrestored', handleRestored, false);
-          }}
         >
+          <WebGLContextGuard
+            onContextLost={onContextLost}
+            onContextRestored={onContextRestored}
+          />
           <color attach="background" args={[skyColor]} />
           <fog attach="fog" args={[skyColor, 20, 48]} />
 

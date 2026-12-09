@@ -233,6 +233,18 @@ export function App() {
     dispatch({ type: 'SET_TEXT_SCALE', scale: order[(idx + 1) % order.length] });
   }, [state.progress.preferences.textScale]);
 
+  const handleContextLost = useCallback(() => {
+    dispatch({ type: 'WEBGL_CONTEXT_LOST' });
+  }, []);
+
+  const handleContextRestored = useCallback(() => {
+    dispatch({ type: 'WEBGL_CONTEXT_RESTORED' });
+  }, []);
+
+  const handleFatalSceneError = useCallback((msg: string) => {
+    dispatch({ type: 'ZONE_LOAD_FAILED', error: msg });
+  }, []);
+
   const handleResetProgress = useCallback(() => {
     clearProgress();
     audioService.setEnabled(false);
@@ -299,9 +311,9 @@ export function App() {
             onSelectHotspot={handleSelectHotspot}
             onPortalEnter={handlePortalEnter}
             onStuckChange={setIsStuck}
-            onContextLost={() => dispatch({ type: 'WEBGL_CONTEXT_LOST' })}
-            onContextRestored={() => dispatch({ type: 'WEBGL_CONTEXT_RESTORED' })}
-            onFatalError={(msg) => dispatch({ type: 'ZONE_LOAD_FAILED', error: msg })}
+            onContextLost={handleContextLost}
+            onContextRestored={handleContextRestored}
+            onFatalError={handleFatalSceneError}
           />
         </Suspense>
       )}
