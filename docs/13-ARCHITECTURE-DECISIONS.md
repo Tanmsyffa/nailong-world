@@ -52,13 +52,13 @@
 ---
 ## Addendum v1.2
 ## ADR-010 — Semi-open world dengan zona sebagai unit rilis
-**Status:** Proposed (menunggu persetujuan owner) · **Decision:** satu peta kontinu, 6 zona, free-walk dalam zona; tiap zona dirilis independen. **Alasan:** terasa luas tanpa beban map raksasa; mengurangi risiko jadwal. **Revisit:** jika spike menunjukkan satu zona saja sudah melebihi kemampuan perangkat target.
+**Status:** Accepted (9 Des 2026 — OD-21, OD-25) · **Decision:** satu peta kontinu, 6 zona final (Pelataran, Taman Bunga, Danau Awan, Hutan Lentera, Kastel Harapan, Puncak Rahasia), free-walk dalam zona; 5 zona jelajah terbuka dari awal, hanya Puncak Rahasia terkunci hingga progres finale; tiap zona dirilis independen. **Alasan:** terasa luas tanpa beban map raksasa; eksplorasi bebas; mengurangi risiko jadwal. **Revisit:** jika spike menunjukkan satu zona saja sudah melebihi kemampuan perangkat target.
 
-## ADR-011 — Kontroler kinematik, tanpa physics engine
-**Status:** Proposed · **Decision:** gerak karakter dengan integrasi kinematik + collider sederhana. **Alasan:** non-goal PRD, ukuran bundle, determinisme. **Revisit:** jika kebutuhan interaksi fisik baru muncul.
+## ADR-011 — Kontroler kinematik, tanpa physics engine & tanpa tap-to-move
+**Status:** Accepted (9 Des 2026 — OD-22) · **Decision:** gerak karakter dengan integrasi kinematik + collider sederhana menggunakan joystick virtual (mobile) dan WASD/panah (desktop); tanpa physics engine dan tanpa tap-to-move/navmesh. **Alasan:** non-goal PRD, ukuran bundle lebih kecil, tidak perlu navmesh (`A3D-05`) / `three-pathfinding`. **Revisit:** jika UAT menunjukkan kontrol joystick sulit atau muncul kebutuhan interaksi fisik baru.
 
 ## ADR-012 — GSAP sebagai satu-satunya library motion
-**Status:** Proposed · **Decision:** `gsap` + `@gsap/react` untuk UI dan sinematik; tanpa Motion/Framer Motion. **Alasan:** satu alat, timeline kuat, integrasi ref dengan Three.js; lisensi gratis termasuk komersial (diperiksa 9 Des 2026; catat versi saat lock-in). **Revisit:** jika transisi komponen React terbukti jauh lebih sederhana dengan library deklaratif.
+**Status:** Accepted baseline (9 Des 2026 — OD-30; validasi di spike) · **Decision:** `gsap` + `@gsap/react` untuk UI dan sinematik; tanpa Motion/Framer Motion. **Alasan:** satu alat, timeline kuat, integrasi ref dengan Three.js; lisensi gratis termasuk komersial (diperiksa 9 Des 2026; catat versi saat lock-in). **Revisit:** jika transisi komponen React terbukti jauh lebih sederhana dengan library deklaratif.
 
 ## ADR-013 — Streaming zona: aktif + tetangga, dispose lainnya
 **Status:** Proposed · **Alasan:** batas memori HP. **Konsekuensi:** perlu hitung referensi aset bersama dan uji kebocoran (QA-W07).

@@ -18,11 +18,11 @@ Lisensi: `owned | licensed | permission-granted | not-cleared` (lihat doc 06).
 ## 2. Dibutuhkan — 3D (bottleneck jadwal)
 | ID | Aset | Format | Sumber | Status |
 |---|---|---|---|---|
-| A3D-01 | Karakter Nailong (model/rig/animasi idle, walk, interaksi) | GLB (+ animasi) | **Belum diputuskan** — aset resmi berlisensi / komisi / desain orisinal (OD-24) | Dibutuhkan |
-| A3D-02 | Environment kit per zona (6 zona) | GLB modular + tekstur | Dibuat/komisi | Dibutuhkan |
-| A3D-03 | Props hotspot (per zona) | GLB | Dibuat/komisi | Dibutuhkan; jumlah menunggu OD-26 |
+| A3D-01 | Karakter Nailong (model/rig/animasi idle, walk, interaksi) | GLB (+ animasi) | **Arah owner (OD-24, 9 Des 2026):** cari aset 3D gratis dulu; verifikasi lisensi & optimasi sebelum Fase 2 (stand-in hanya untuk spike) | Dibutuhkan |
+| A3D-02 | Environment kit per zona (6 zona) | GLB modular + tekstur | Cari aset 3D gratis / buat / komisi (lisensi wajib dicatat) | Dibutuhkan |
+| A3D-03 | Props hotspot (per zona) | GLB | Cari aset 3D gratis / buat / komisi | Dibutuhkan; jumlah menunggu OD-26 |
 | A3D-04 | Collider kasar per zona (`COL_*`) | GLB | Dibuat | Dibutuhkan |
-| A3D-05 | Navmesh kasar per zona (untuk tap-to-move) | JSON/GLB | Dibuat | Dibutuhkan |
+| A3D-05 | ~~Navmesh kasar per zona (untuk tap-to-move)~~ | — | — | **Tidak dibutuhkan** (OD-22: tanpa tap-to-move) |
 | A3D-06 | Skybox/lighting bake per zona | KTX2 / HDR | Dibuat | Dibutuhkan |
 | A3D-07 | Efek (partikel konfeti/sparkle/kunang-kunang) | Tekstur kecil | Dibuat | Dibutuhkan |
 
@@ -34,8 +34,8 @@ Konvensi: nama objek `SM_` (static mesh), `COL_` (collider), `HS_` (hotspot), `S
 | A2D-01 | Ilustrasi latar per zona untuk mode 2D (6) | Dibuat/komisi | Dibutuhkan |
 | A2D-02 | Ilustrasi objek hotspot untuk dialog | Dibuat/komisi | Dibutuhkan |
 | A2D-03 | Karakter 2D (fallback + dialog) | Sama dengan OD-24 | Dibutuhkan |
-| AUD-01 | Musik/ambient per zona (opsional) | OD-08/OD-28 | Keputusan terbuka |
-| AUD-02 | SFX UI (tap, unlock, langkah) (opsional) | — | Keputusan terbuka |
+| AUD-01 | Musik/ambient per zona (opsional, default mati) | **Disertakan (OD-08/28)** — menunggu file berlisensi | Dibutuhkan |
+| AUD-02 | SFX UI (tap, unlock, langkah) (opsional, default mati) | **Disertakan (OD-08/28)** — menunggu file berlisensi | Dibutuhkan |
 | CON-01 | Foto kenangan asli + alt text + izin publikasi | **Owner** | Menunggu; owner menyatakan konten ada |
 | CON-02 | Judul/tanggal/cerita per memori | **Owner** | Menunggu |
 | CON-03 | Teks finale | **Owner** | Menunggu |

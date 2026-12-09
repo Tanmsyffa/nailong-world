@@ -32,7 +32,7 @@ Requirements:
 - HTML revalidation to discover new versions;
 - deploy atomicity where supported.
 
-Hosting provider, domain, and DNS owner remain open decisions.
+Hosting provider: **Vercel** (disetujui owner, OD-13, 9 Des 2026) — menyediakan static HTTPS, preview deployments, dan rollback instan. Domain custom tetap opsional.
 
 ## 5. Release procedure
 1. Freeze content and asset manifest.
@@ -54,4 +54,6 @@ No third-party analytics by default. Use hosting availability logs only if priva
 
 ---
 ## Addendum v1.2
-Paket menyertakan `assets/pwa/` (ikon 192/512/maskable, apple-touch 180, favicon 32) dan `manifest.webmanifest` template (nama, `lang: id`, `display: standalone`, warna dari token). Sesuaikan `src`/`start_url` dengan struktur deploy; validasi manifest dan installability di browser target. Instalasi tetap opsional. Cakupan offline dunia 3D besar mungkin tidak realistis: klaim offline hanya untuk apa yang benar-benar di-cache dan diuji (SRS-FR-013); zona yang belum di-cache menampilkan layar `17-offline-missing`.
+Paket menyertakan `assets/pwa/` (ikon 192/512/maskable, apple-touch 180, favicon 32) dan `manifest.webmanifest` template (nama, `lang: id`, `display: standalone`, warna dari token). Sesuaikan `src`/`start_url` dengan struktur deploy; validasi manifest dan installability di browser target. Instalasi tetap opsional.
+
+**Cakupan offline (disetujui OD-10, 9 Des 2026):** cache offline PWA difokuskan pada **app shell + halaman galeri/surat** (aset inti ringan yang teruji). Zona 3D besar yang belum di-cache tidak diklaim offline penuh dan menampilkan layar `17-offline-missing` (SRS-FR-013).

@@ -13,16 +13,16 @@
 | Topik | Usulan | Alasan |
 |---|---|---|
 | Bentuk dunia | **Semi-open world**: satu peta kontinu, 6 zona, free-walk di dalam zona | Terasa luas tanpa map raksasa yang berat di HP |
-| Jumlah zona | 1 hub + 4 zona tematik + 1 zona rahasia/finale | Cukup untuk "dunia", masih realistis untuk jadwal |
+| Jumlah zona | **Disetujui (OD-21):** 1 hub + 4 zona tematik + 1 zona rahasia/finale | Cukup untuk "dunia", masih realistis untuk jadwal |
 | Unit rilis | **Satu zona = satu unit rilis** | Jika waktu mepet, rilis tetap utuh |
-| Gerak | Joystick virtual (mobile), WASD/panah (desktop), **tap-to-move sebagai opsi** | Aksesibilitas dan preferensi |
+| Gerak | **Disetujui (OD-22):** Joystick virtual (mobile) + WASD/panah (desktop); **tanpa tap-to-move**. Jalur DOM (peta & daftar objek) tetap wajib | Sederhana, ringan, tanpa navmesh |
 | Kamera | Third-person follow, orbit terbatas, tanpa gerak kamera presisi tinggi untuk fungsi esensial | Selaras dengan SRS-FR-003 |
 | Fisika | **Tanpa physics engine.** Kontroler kinematik + collider sederhana | Non-goal PRD tetap berlaku |
 | Streaming | Muat hub + zona tetangga; bongkar zona lain | Batas memori HP |
-| Unlock | Zona terbuka bertahap via interaksi; peta mengizinkan fast travel ke zona terbuka | Tidak ada soft-lock |
+| Unlock | **Disetujui (OD-25):** 5 zona jelajah terbuka dari awal; hanya **Puncak Rahasia** (finale) terkunci sampai syarat progres terpenuhi; peta mengizinkan fast travel | Eksplorasi bebas tanpa soft-lock |
 
-## 3. Topologi dunia (nama kerja — OD-21)
-Nama di bawah adalah **nama kerja dari mockup**, bukan nama final.
+## 3. Topologi dunia (disetujui — OD-21 & OD-25)
+Nama dan jumlah 6 zona berikut telah **disetujui owner (9 Des 2026)**.
 
 ```mermaid
 graph TD
@@ -36,23 +36,21 @@ graph TD
 ```
 Diagram visual: `assets/diagrams/world-layout-concept.svg`. Mockup: `mockups/08-world-map.png`.
 
-| ID | Zona (kerja) | Peran | Unlock (usulan) |
+| ID | Zona (final) | Peran | Unlock (disetujui OD-25) |
 |---|---|---|---|
-| Z0 | Pelataran | Hub, titik mulai & kembali | Selalu terbuka |
-| Z1 | Taman Bunga | Zona tutorial alami; interaksi pertama | Terbuka dari awal |
+| Z0 | Pelataran | Hub, titik mulai & kembali | Terbuka dari awal |
+| Z1 | Taman Bunga | Zona jelajah & interaksi awal | Terbuka dari awal |
 | Z2 | Danau Awan | Zona jelajah | Terbuka dari awal |
-| Z3 | Hutan Lentera | Zona jelajah | Setelah interaksi tertentu di Z1/Z2 |
-| Z4 | Kastel Harapan | Zona klimaks naratif | Setelah progres jurnal tertentu |
-| Z5 | Puncak Rahasia | Finale + akses surat | Setelah syarat finale |
+| Z3 | Hutan Lentera | Zona jelajah | Terbuka dari awal |
+| Z4 | Kastel Harapan | Zona klimaks naratif | Terbuka dari awal |
+| Z5 | Puncak Rahasia | Finale + akses surat | Terkunci hingga syarat progres finale terpenuhi |
 
 Jumlah hotspot per zona dan jumlah memori per zona **ditentukan setelah owner menyerahkan konten** (OD-26). Jangan menetapkan angka sebelum itu.
 
 ## 4. Gerak dan kamera
 - **Kontroler:** kinematik (kecepatan, percepatan/perlambatan, gravitasi sederhana ke tanah). Nilai numerik di-tuning saat spike.
-- **Input:** joystick virtual (zona sentuh kiri), tombol aksi (kanan), seret layar untuk kamera; desktop WASD/panah + mouse + `E` interaksi, `M` peta, `J` jurnal, `Esc` jeda.
-- **Tap-to-move:** ketuk lantai → karakter berjalan ke titik valid terdekat (pathing sederhana pada navmesh kasar).
+- **Input (OD-22):** joystick virtual (zona sentuh kiri), tombol aksi (kanan), seret layar untuk kamera; desktop WASD/panah + mouse + `E` interaksi, `M` peta, `J` jurnal, `Esc` jeda. **Tap-to-move tidak digunakan**; akses alternatif tanpa berjalan disediakan lewat jalur DOM (peta + daftar objek per zona).
 - **Kamera:** follow dengan damping; batas sudut vertikal; menghindari tembus dinding dengan raycast sederhana; *reduced motion* menurunkan damping/bob dan menonaktifkan shake.
-- **Preferensi** gaya gerak dapat diganti di Pengaturan dan saat onboarding.
 
 ## 5. Collision dan batas
 - Collider = mesh sederhana terpisah dari mesh visual (`COL_*`), AABB/capsule.
@@ -73,10 +71,10 @@ Jumlah hotspot per zona dan jumlah memori per zona **ditentukan setelah owner me
 - Angka budget (ukuran aset/zona, draw calls, memori) **belum ditetapkan**; diukur di spike (lihat doc 26 §5).
 
 ## 8. Progres dan unlock
-- Progres sesi **wajib** (memori terbuka oleh interaksi). Persistensi lintas sesi = *Should* (SRS-FR-015).
+- Progres sesi **wajib** (memori terbuka oleh interaksi). Persistensi lintas sesi via `localStorage` **disetujui (OD-09, SRS-FR-015)**.
 - Jurnal: status `terkunci / ditemukan / sudah dibaca` ditampilkan dengan ikon + teks (bukan warna saja).
 - Tidak boleh ada soft-lock: dari kondisi apa pun pemain dapat membuka peta dan kembali ke hub.
-- Perilaku setelah finale (lanjut jelajah / replay / berhenti) = OD-16/OD-27.
+- Perilaku setelah finale/surat **disetujui (OD-16/OD-27):** kembali melanjutkan eksplorasi bebas di dunia dan dapat membuka ulang finale/surat kapan saja.
 
 ## 9. Tingkat kualitas
 | Tier | Pemicu | Isi |

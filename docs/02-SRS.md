@@ -203,10 +203,10 @@ Every FR/NFR must have a test case and release evidence. “Implemented” is no
 Berlaku bersama FR-001–017. Detail desain: doc 24. Angka ambang (kecepatan, radius, waktu) **ditentukan di spike** dan dicatat; tidak ditetapkan di sini.
 
 ### SRS-FR-018 — Penjelajahan karakter (MUST)
-- Karakter dapat digerakkan dengan joystick virtual (touch), WASD/panah (keyboard), dan tap-to-move (pointer/touch); pengguna dapat memilih gaya.
+- Karakter dapat digerakkan dengan **joystick virtual** (touch/mobile) dan **WASD/panah** (keyboard/desktop); tap-to-move tidak disertakan (OD-22, 9 Des 2026). Akses alternatif tanpa berjalan tetap tersedia lewat jalur DOM (peta & daftar objek, ADR-014).
 - Input berhenti sepenuhnya saat dialog/peta/jeda terbuka.
 - Rotasi perangkat dan resize tidak mengubah posisi logis karakter.
-**Acceptance:** karakter dapat mencapai setiap hotspot di zona yang terbuka dengan tiap skema input; tidak ada input "macet" setelah rotasi, kehilangan fokus tab, atau multi-touch.
+**Acceptance:** karakter dapat mencapai setiap hotspot di zona yang terbuka dengan skema input target (joystick di mobile, WASD/panah di desktop); tidak ada input "macet" setelah rotasi, kehilangan fokus tab, atau multi-touch.
 
 ### SRS-FR-019 — Kamera (MUST)
 - Kamera follow dengan batas sudut; tidak menembus geometri secara mengganggu.
