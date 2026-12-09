@@ -78,5 +78,16 @@ Scope dunia diperluas menjadi **semi-open world** (6 zona bersambung, karakter b
 
 Mockup adalah referensi visual statis, bukan UI yang diimplementasikan. Mulai agen implementasi dari `docs/23-AGENT-START-HERE.md`.
 
+### Menjalankan Fase 0–1 (Technical Spike & Vertical Slice)
+```bash
+npm install
+npm run dev              # Jalankan dev server Vite
+npm run typecheck        # Cek TypeScript strict
+npm run test             # Jalankan unit test (Vitest)
+npm run validate:content # Validasi template manifest
+npm run build            # Build produksi + PWA service worker
+```
+
 ### Status verifikasi
-Validator konten dan render mockup sudah dijalankan; **belum ada** implementasi, spike perangkat, atau QA. Tidak ada klaim lulus.
+- **Sudah ada & terverifikasi di lokal:** validator konten (mode template), scaffold React + TypeScript + Vite + R3F + GSAP + PWA, vertical slice 2 zona 3D (`Pelataran` & `Taman Bunga`) + 2D fallback setara, dan unit test state machine/collision/persistence.
+- **Belum dilakukan (tidak diklaim lulus):** pengujian & pengisian lembar ukur perangkat nyata (`docs/26-ASSET-REQUIREMENTS-LIST.md` §5), integrasi aset 3D berlisensi, konten personal final dari owner, dan QA/UAT lengkap.

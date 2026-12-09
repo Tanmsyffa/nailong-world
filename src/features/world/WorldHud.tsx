@@ -1,0 +1,325 @@
+import { useEffect, useState } from 'react';
+import { Icon } from '../../components/Icon';
+import type { InteractionManifestItem, ZoneManifestItem } from '../../content/types';
+import { spikeTelemetry, worldInput } from '../../scene/controller/inputStore';
+import { VirtualJoystick } from './VirtualJoystick';
+
+interface WorldHudProps {
+  zone: ZoneManifestItem;
+  interactions: InteractionManifestItem[];
+  completedIds: readonly string[];
+  nearbyInteraction: InteractionManifestItem | null;
+  journalUnreadCount: number;
+  isStuck: boolean;
+  inputDisabled: boolean;
+  showDiagnostics: boolean;
+  contextLost: boolean;
+  onActionPress: () => void;
+  onSelectHotspotFromDom: (interactionId: string) => void;
+  onOpenMap: () => void;
+  onOpenJournal: () => void;
+  onOpenPause: () => void;
+  onRespawnSafe: () => void;
+  onSwitchTo2D: () => void;
+  onToggleDiagnostics: () => void;
+  onSimulateLoadFailure: () => void;
+}
+
+export function WorldHud({
+  zone,
+  interactions,
+  completedIds,
+  nearbyInteraction,
+  journalUnreadCount,
+  isStuck,
+  inputDisabled,
+  showDiagnostics,
+  contextLost,
+  onActionPress,
+  onSelectHotspotFromDom,
+  onOpenMap,
+  onOpenJournal,
+  onOpenPause,
+  onRespawnSafe,
+  onSwitchTo2D,
+  onToggleDiagnostics,
+  onSimulateLoadFailure,
+}: WorldHudProps) {
+  const [showDomObjects, setShowDomObjects] = useState(false);
+  const [miniPos, setMiniPos] = useState({ x: 32, y: 32 });
+  const [diag, setDiag] = useState({ ...spikeTelemetry });
+
+  // Lightweight 6Hz minimap & spike telemetry poll (never touches 60fps render loop)
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      const [minX, maxX, minZ, maxZ] = zone.playableBounds;
+      const nx = (worldInput.playerX - minX) / (maxX - minX);
+      const nz = (worldInput.playerZ - minZ) / (maxZ - minZ);
+      setMiniPos({
+        x: 10 + Math.max(0, Math.min(1, nx)) * 44,
+        y: 10 + Math.max(0, Math.min(1, nz)) * 44,
+      });
+      if (showDiagnostics) {
+        setDiag({ ...spikeTelemetry });
+      }
+    }, 180);
+    return () => window.clearInterval(id);
+  }, [zone.playableBounds, showDiagnostics]);
+
+  return (
+    <div className="world-hud" aria-label="Kontrol dunia">
+      {/* Top HUD bar */}
+      <div className="hud-top">
+        <button
+          type="button"
+          className="zone-chip"
+          onClick={onOpenMap}
+          aria-label={`Kamu di ${zone.navigationLabel}. Buka peta dunia.`}
+        >
+          <span className="zone-chip-icon">
+            <Icon name="pin" size={16} strokeWidth={2} />
+          </span>
+          <span className="zone-chip-text">
+            <small>Kamu di</small>
+            <strong>{zone.navigationLabel}</strong>
+          </span>
+        </button>
+
+        <div className="hud-top-actions">
+          <button
+            type="button"
+            className="icon-pill"
+            onClick={() => setShowDomObjects((prev) => !prev)}
+            aria-expanded={showDomObjects}
+            aria-label="Daftar objek interaktif di zona ini (akses tanpa berjalan)"
+            title="Daftar objek di zona ini"
+          >
+            <Icon name="sparkle" size={18} />
+            <span className="icon-pill-label">Objek ({interactions.length})</span>
+          </button>
+
+          <button
+            type="button"
+            className="round-btn"
+            onClick={onOpenJournal}
+            aria-label={`Buka jurnal penemuan (${journalUnreadCount} belum dibaca)`}
+          >
+            <Icon name="book" size={20} />
+            {journalUnreadCount > 0 && <span className="badge-count">{journalUnreadCount}</span>}
+          </button>
+
+          <button
+            type="button"
+            className="round-btn"
+            onClick={onToggleDiagnostics}
+            aria-label="Tampilkan metrik performa spike"
+            aria-pressed={showDiagnostics}
+            title="Metrik Spike (doc 26 §5)"
+          >
+            <Icon name="info" size={20} />
+          </button>
+
+          <button
+            type="button"
+            className="round-btn"
+            onClick={onOpenPause}
+            aria-label="Jeda dan menu"
+          >
+            <Icon name="pause" size={20} strokeWidth={2.1} />
+          </button>
+        </div>
+      </div>
+
+      {/* Minimap (top right below buttons) */}
+      <button
+        type="button"
+        className="hud-minimap"
+        onClick={onOpenMap}
+        aria-label="Peta mini. Ketuk untuk membuka Peta Dunia."
+      >
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <circle cx="32" cy="32" r="30" fill="#F6EEDC" stroke="#E9E0DB" strokeWidth="2" />
+          <circle cx="32" cy="32" r="22" fill="#DDE9DB" />
+          {interactions.map((item) => {
+            const [minX, maxX, minZ, maxZ] = zone.playableBounds;
+            const ix = 10 + ((item.position[0] - minX) / (maxX - minX)) * 44;
+            const iz = 10 + ((item.position[2] - minZ) / (maxZ - minZ)) * 44;
+            const done = completedIds.includes(item.id);
+            return (
+              <circle
+                key={item.id}
+                cx={ix}
+                cy={iz}
+                r="3.2"
+                fill={done ? '#6F9F73' : '#E8A8B8'}
+                stroke="#342A3D"
+                strokeWidth="1"
+              />
+            );
+          })}
+          <circle cx={miniPos.x} cy={miniPos.y} r="4.5" fill="#9A4A66" stroke="#fff" strokeWidth="1.8" />
+        </svg>
+      </button>
+
+      {/* Equivalent DOM object list for accessibility & non-camera interaction (ADR-014, SRS-FR-022) */}
+      {showDomObjects && (
+        <aside className="dom-object-drawer" aria-label={`Objek di ${zone.navigationLabel}`}>
+          <div className="dom-drawer-head">
+            <strong>Objek di {zone.navigationLabel}</strong>
+            <button
+              type="button"
+              className="text-close-btn"
+              onClick={() => setShowDomObjects(false)}
+              aria-label="Tutup daftar objek"
+            >
+              <Icon name="close" size={18} />
+            </button>
+          </div>
+          <p className="dom-drawer-sub">
+            Semua titik interaksi dapat dibuka langsung dari sini tanpa harus berjalan.
+          </p>
+          <ul className="dom-object-list">
+            {interactions.map((item) => {
+              const done = completedIds.includes(item.id);
+              return (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    className="dom-object-item"
+                    onClick={() => {
+                      setShowDomObjects(false);
+                      onSelectHotspotFromDom(item.id);
+                    }}
+                  >
+                    <span className={`status-dot ${done ? 'is-done' : ''}`} aria-hidden="true">
+                      <Icon name={done ? 'check' : 'sparkle'} size={15} />
+                    </span>
+                    <span className="dom-object-meta">
+                      <strong>{item.title}</strong>
+                      <small>{done ? 'Sudah dibuka' : 'Tersedia untuk dibuka'}</small>
+                    </span>
+                    <Icon name="next" size={16} />
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          {zone.portals.length > 0 && (
+            <div className="dom-portal-hint">
+              <small>Jalur berjalan ke zona tetangga tersedia lewat portal merah muda atau Peta Dunia.</small>
+            </div>
+          )}
+        </aside>
+      )}
+
+      {/* Spike Telemetry Drawer (doc 26 §5 measurement sheet helper) */}
+      {showDiagnostics && (
+        <aside className="diag-panel" aria-label="Metrik performa spike">
+          <div className="diag-head">
+            <strong>Lembar Ukur Spike (v0.1)</strong>
+            <button type="button" onClick={onToggleDiagnostics} aria-label="Tutup metrik">
+              <Icon name="close" size={16} />
+            </button>
+          </div>
+          <dl className="diag-grid">
+            <div><dt>FPS</dt><dd>{diag.fps}</dd></div>
+            <div><dt>p95 frame</dt><dd>{diag.p95FrameMs} ms</dd></div>
+            <div><dt>Draw calls</dt><dd>{diag.drawCalls}</dd></div>
+            <div><dt>Geometries</dt><dd>{diag.geometries}</dd></div>
+            <div><dt>Textures</dt><dd>{diag.textures}</dd></div>
+            <div><dt>JS Heap</dt><dd>{diag.jsHeapMb !== null ? `${diag.jsHeapMb} MB` : 'N/A'}</dd></div>
+            <div><dt>Muat zona</dt><dd>{diag.lastZoneLoadMs} ms</dd></div>
+            <div><dt>Pindah zona</dt><dd>{diag.zoneTransitionsCount}×</dd></div>
+          </dl>
+          <div className="diag-actions">
+            <button type="button" className="btn-mini" onClick={onSimulateLoadFailure}>
+              Simulasi gagal muat (QA-W08)
+            </button>
+            <button type="button" className="btn-mini" onClick={onSwitchTo2D}>
+              Uji switch ke 2D (QA-W10)
+            </button>
+          </div>
+        </aside>
+      )}
+
+      {/* Context Lost recoverable banner (NFR-REL-W) */}
+      {contextLost && (
+        <div className="hud-alert" role="alert">
+          <p>Konteks WebGL 3D terputus sementara. Progres sesimu tetap aman.</p>
+          <button type="button" className="btn btn-primary btn-sm" onClick={onSwitchTo2D}>
+            Lanjut di Mode Ringan 2D
+          </button>
+        </div>
+      )}
+
+      {/* Anti-stuck safe respawn banner (SRS-FR-020) */}
+      {isStuck && (
+        <div className="hud-stuck-bar" role="status">
+          <span>Terlihat terhalang?</span>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={onRespawnSafe}>
+            <Icon name="refresh" size={16} />
+            Kembali ke titik aman
+          </button>
+        </div>
+      )}
+
+      {/* Proximity Prompt when near a hotspot (M06) */}
+      {nearbyInteraction && (
+        <div className="proximity-prompt" role="status" aria-live="polite">
+          <span className="prompt-icon">
+            <Icon name="sparkle" size={20} strokeWidth={2} />
+          </span>
+          <div>
+            <strong>{nearbyInteraction.title}</strong>
+            <small>Ketuk tombol aksi atau tekan E untuk membuka</small>
+          </div>
+        </div>
+      )}
+
+      {/* Bottom Controls: Virtual Joystick (mobile/touch) + Desktop KeyHints + Action + Map */}
+      <div className="hud-bottom">
+        <div className="hud-bottom-left">
+          <VirtualJoystick disabled={inputDisabled} />
+          <div className="desktop-key-hints" aria-hidden="true">
+            <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Jalan</span>
+            <span><kbd>E</kbd> Interaksi</span>
+            <span><kbd>M</kbd> Peta</span>
+            <span><kbd>J</kbd> Jurnal</span>
+            <span><kbd>Esc</kbd> Jeda</span>
+          </div>
+        </div>
+
+        <div className="hud-bottom-right">
+          <button
+            type="button"
+            className="round-btn map-shortcut-btn"
+            onClick={onOpenMap}
+            aria-label="Buka Peta Dunia"
+          >
+            <Icon name="map" size={20} />
+          </button>
+
+          <button
+            type="button"
+            className={`action-btn ${nearbyInteraction ? 'has-target' : ''}`}
+            disabled={!nearbyInteraction}
+            onClick={onActionPress}
+            aria-label={
+              nearbyInteraction
+                ? `Buka ${nearbyInteraction.title}`
+                : 'Dekati objek untuk berinteraksi'
+            }
+          >
+            <Icon name="hand" size={26} strokeWidth={1.9} />
+            <small>{nearbyInteraction ? 'Buka' : 'Ketuk'}</small>
+          </button>
+        </div>
+      </div>
+
+      {/* Explicit stand-in notice badge in spike build */}
+      <div className="spike-pill" aria-label="Status prototipe spike">
+        Spike v0.1 · Stand-in karakter (bukan aset final)
+      </div>
+    </div>
+  );
+}

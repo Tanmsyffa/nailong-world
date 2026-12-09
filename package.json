@@ -1,0 +1,37 @@
+{
+  "name": "nailongs-wonder-world",
+  "version": "0.1.0-spike",
+  "private": true,
+  "type": "module",
+  "description": "Nailong's Wonder World — Fase 0-1 Technical Spike & Vertical Slice (Semi-Open World 3D + 2D Fallback)",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "validate:content": "node scripts/validate-content.mjs content/manifest/content.template.json",
+    "validate:content:prod": "node scripts/validate-content.mjs content/manifest/content.json --production"
+  },
+  "dependencies": {
+    "@gsap/react": "^2.1.2",
+    "@react-three/drei": "^10.0.0",
+    "@react-three/fiber": "^9.8.0",
+    "gsap": "^3.12.7",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "three": "^0.175.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@types/three": "^0.175.0",
+    "@vitejs/plugin-react": "^4.4.0",
+    "jsdom": "^26.1.0",
+    "typescript": "^5.8.2",
+    "vite": "^6.3.2",
+    "vite-plugin-pwa": "^1.0.0",
+    "vitest": "^3.1.2"
+  }
+}

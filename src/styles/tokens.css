@@ -1,0 +1,149 @@
+/* Nailong's Wonder World — Design Tokens v2 (AA contrast verified, docs/27 §4) */
+@font-face {
+  font-family: 'Fraunces';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/fraunces-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Fraunces';
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+  src: url('/fonts/fraunces-latin-400-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Fraunces';
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/fraunces-latin-600-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Fraunces';
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/fraunces-latin-700-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Nunito Sans';
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/nunito-sans-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Nunito Sans';
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/nunito-sans-latin-600-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Nunito Sans';
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/nunito-sans-latin-700-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Nunito Sans';
+  font-weight: 800;
+  font-display: swap;
+  src: url('/fonts/nunito-sans-latin-800-normal.woff2') format('woff2');
+}
+
+:root {
+  /* surfaces */
+  --color-canvas: #fff9f2;
+  --color-surface: #fffdf9;
+  --color-border: #e9e0db;
+
+  /* text (ratios on canvas: ink 13.00, muted 5.61) */
+  --color-ink: #342a3d;
+  --color-muted: #6b6173;
+
+  /* action (white on action = 5.92 AA; ink on pink = 6.94) */
+  --color-action: #9a4a66;
+  --color-action-deep: #8e4560;
+  --color-primary: #e8a8b8;
+  --color-primary-strong: #b96f86;
+
+  /* accents */
+  --color-lavender: #e9e2f2;
+  --color-sage: #dde9db;
+  --color-butter: #f4e5b2;
+
+  /* system */
+  --color-focus: #342a3d;
+  --color-scrim: rgba(52, 42, 61, 0.58);
+  --color-scrim-strong: rgba(52, 42, 61, 0.78);
+
+  /* shape by role */
+  --radius-control: 16px;
+  --radius-card: 22px;
+  --radius-sheet: 28px;
+  --radius-pill: 999px;
+
+  /* spacing 4px rhythm */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* typography */
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-ui: 'Nunito Sans', system-ui, -apple-system, sans-serif;
+  --text-scale: 1;
+
+  /* motion (docs/25) */
+  --ease-soft: cubic-bezier(0.22, 0.8, 0.24, 1);
+  --dur-quick: 160ms;
+  --dur-base: 280ms;
+  --dur-scene: 900ms;
+
+  /* accessibility */
+  --tap-min: 44px;
+}
+
+:root[data-text-scale='md'] {
+  --text-scale: 1.12;
+}
+
+:root[data-text-scale='lg'] {
+  --text-scale: 1.24;
+}
+
+:root[data-high-contrast='true'] {
+  --color-canvas: #ffffff;
+  --color-surface: #ffffff;
+  --color-border: #342a3d;
+  --color-ink: #1a1221;
+  --color-muted: #342a3d;
+  --color-action: #7a2d49;
+  --color-action-deep: #5e2037;
+  --color-scrim: rgba(20, 14, 26, 0.8);
+}
+
+:root[data-reduced-motion='true'] {
+  --dur-quick: 0ms;
+  --dur-base: 0ms;
+  --dur-scene: 0ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-quick: 0ms;
+    --dur-base: 0ms;
+    --dur-scene: 0ms;
+  }
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
