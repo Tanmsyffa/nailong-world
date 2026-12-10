@@ -49,12 +49,12 @@ export function InvitationScreen({
           Wonder World
         </h1>
         <p className="lead-text" data-motion="enter">
-          Dunia kecil berisi enam tempat dan warga Nailong yang disiapkan khusus untuk hari
-          ulang tahunmu.
+          Ada hal-hal yang sengaja tidak kutulis di halaman mana pun, melainkan kubangun pelan-pelan
+          menjadi ruang kecil ini. Khusus untuk merayakan hari lahirmu.
         </p>
         <div className="entry-cta-group" data-motion="enter">
           <button type="button" className="btn btn-primary btn-block" onClick={onStart}>
-            Buka undangan
+            Masuk ke ruang ini
           </button>
           <p className="fine-print">Langsung terbuka di browser, tanpa login atau wajib pasang aplikasi</p>
         </div>
@@ -99,8 +99,9 @@ export function IntroScreen({ reducedMotion, onContinue, onSkip, onBack }: Intro
 
         <h2 className="section-title">Hai, Sayang.</h2>
         <p className="lead-text">
-          Di dalam ada enam tempat yang bisa kamu kelilingi santai. Sapa para Nailong yang kamu
-          temui di jalan, kumpulkan kenangan, lalu mampir ke Puncak Rahasia di akhir perjalanan.
+          Sebagian besar hal yang pernah kubuat lahir dari pikiran. Tapi dunia kecil yang satu ini
+          sengaja kubangun dengan perasaan. Jalanlah pelan-pelan, sapa para Nailong yang menunggumu,
+          dan temukan bagian paling akhir yang kusimpan di atas bukit.
         </p>
 
         <div className="button-stack">

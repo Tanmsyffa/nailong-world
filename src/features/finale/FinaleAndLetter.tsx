@@ -102,11 +102,17 @@ export function LetterScreen({
         <p className="letter-salutation">Untuk Sayang,</p>
 
         {paragraphs.length > 0 ? (
-          paragraphs.map((p, idx) => (
-            <p key={idx} className="letter-paragraph">
-              {p}
-            </p>
-          ))
+          paragraphs.map((p, idx) =>
+            p === '···' ? (
+              <p key={idx} className="letter-divider" aria-hidden="true">
+                ···
+              </p>
+            ) : (
+              <p key={idx} className="letter-paragraph">
+                {p}
+              </p>
+            ),
+          )
         ) : (
           <div className="neutral-slot-banner tall">
             <Icon name="text" size={26} />
@@ -115,7 +121,7 @@ export function LetterScreen({
           </div>
         )}
 
-        <p className="letter-closing">Dengan sayang, untuk hari spesialmu.</p>
+        <p className="letter-closing">Untuk satu nama yang paling ingin selalu kujaga.</p>
       </article>
 
       <footer className="letter-footer">

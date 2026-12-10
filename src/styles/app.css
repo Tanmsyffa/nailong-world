@@ -1302,6 +1302,13 @@ ul {
   line-height: 1.75;
 }
 
+.letter-divider {
+  text-align: center;
+  letter-spacing: 0.35em;
+  color: var(--color-muted);
+  margin: var(--space-1) 0;
+}
+
 .letter-closing {
   margin-top: var(--space-3);
   text-align: right;
