@@ -28,6 +28,9 @@ export function ObjectSheet({
       role="dialog"
       aria-modal="true"
       aria-labelledby="obj-sheet-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
       <div className="bottom-sheet" data-motion="enter">
         <div className="sheet-grab" aria-hidden="true" />

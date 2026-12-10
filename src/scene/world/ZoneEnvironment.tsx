@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { useTexture } from '@react-three/drei';
+import { Html, useTexture } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { InteractionManifestItem, ZoneId, ZoneManifestItem } from '../../content/types';
@@ -36,8 +36,9 @@ export function ZoneEnvironment({
   onSelectHotspot,
 }: ZoneEnvironmentProps) {
   const terrainRef = useRef<THREE.Group>(null);
-  const portalRefs = useRef<Array<THREE.Mesh | null>>([]);
+  const portalVeilRefs = useRef<Array<THREE.Mesh | null>>([]);
   const motesRef = useRef<THREE.Points>(null);
+  const celebrationRef = useRef<THREE.Group>(null);
 
   const layout = ZONE_LAYOUTS[zone.id];
 
@@ -130,8 +131,11 @@ export function ZoneEnvironment({
   useFrame((state, delta) => {
     if (reducedMotion) return;
     const t = state.clock.elapsedTime;
-    portalRefs.current.forEach((mesh) => {
-      if (mesh) mesh.rotation.z = t * 0.55;
+    portalVeilRefs.current.forEach((mesh, idx) => {
+      if (mesh) {
+        const s = 1 + Math.sin(t * 2.2 + idx) * 0.04;
+        mesh.scale.set(s, s, 1);
+      }
     });
     if (zone.id === 'z2-danau-awan') {
       textures.water.offset.x = (textures.water.offset.x + delta * 0.03) % 1;
@@ -140,6 +144,11 @@ export function ZoneEnvironment({
     if (motesRef.current) {
       motesRef.current.rotation.y = t * 0.05;
       motesRef.current.position.y = Math.sin(t * 0.8) * 0.25;
+    }
+    if (celebrationRef.current) {
+      celebrationRef.current.children.forEach((child, idx) => {
+        child.position.y += Math.sin(t * 1.4 + idx) * 0.0025;
+      });
     }
   });
 
@@ -262,36 +271,127 @@ export function ZoneEnvironment({
 
       {/* ALL Zone Props rendered directly from ZONE_LAYOUTS (1:1 synced with colliders!) */}
       <group name={`GLB_SET_${zone.id}`}>
-        {layout.props.map((p) => (
-          <GlbModel
-            key={p.id}
-            path={`/assets/3d/props/${p.kind}.glb`}
-            position={p.position}
-            rotation={p.rotationY ? [0, p.rotationY, 0] : undefined}
-            scale={p.scale ?? 1}
-            name={p.id}
-          />
-        ))}
+        {layout.props.map((p) => {
+          const rotY = p.rotationY ?? 0;
+          const sc = p.scale ?? 1;
+          // Position warm lantern glow halo directly at the hanging lantern bulb
+          const lanternGlowPos: [number, number, number] | null =
+            p.kind === 'wooden-lantern'
+              ? [
+                  p.position[0] + Math.cos(rotY) * 0.88 * sc,
+                  p.position[1] + 2.34 * sc,
+                  p.position[2] - Math.sin(rotY) * 0.88 * sc,
+                ]
+              : null;
+
+          return (
+            <group key={p.id}>
+              <GlbModel
+                path={`/assets/3d/props/${p.kind}.glb`}
+                position={p.position}
+                rotation={rotY ? [0, rotY, 0] : undefined}
+                scale={sc}
+                name={p.id}
+              />
+              {lanternGlowPos && (
+                <mesh position={lanternGlowPos}>
+                  <sphereGeometry args={[0.52 * sc, 12, 10]} />
+                  <meshBasicMaterial
+                    color="#FFD97D"
+                    transparent
+                    opacity={zone.id === 'z3-hutan-lentera' ? 0.36 : 0.24}
+                    depthWrite={false}
+                  />
+                </mesh>
+              )}
+            </group>
+          );
+        })}
       </group>
 
-      {/* Walkable Zone Transition Portals */}
-      {zone.portals.map((portal, idx) => (
-        <group key={portal.id} position={portal.position} name={`PORTAL_${portal.id}`}>
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.06, 0]}>
-            <ringGeometry args={[1.25, 1.8, 32]} />
-            <meshBasicMaterial color="#9A4A66" side={THREE.DoubleSide} transparent opacity={0.85} />
-          </mesh>
-          <mesh
-            ref={(el) => {
-              portalRefs.current[idx] = el;
-            }}
-            position={[0, 1.65, 0]}
-          >
-            <torusGeometry args={[1.25, 0.12, 12, 32]} />
-            <meshStandardMaterial color="#E8A8B8" emissive="#9A4A66" emissiveIntensity={0.45} />
-          </mesh>
+      {/* Celebratory floating pastel balloons in Puncak Rahasia (Z5 Finale Terrace) */}
+      {zone.id === 'z5-puncak-rahasia' && (
+        <group ref={celebrationRef} name="CELEBRATION_BALLOONS">
+          {[
+            [-3.8, 3.2, -3.2, '#E8A8B8'],
+            [3.8, 3.5, -3.2, '#F4E5B2'],
+            [-4.6, 2.9, 1.4, '#E9E2F2'],
+            [4.6, 3.1, 1.4, '#DDE9DB'],
+            [0, 4.4, -7.2, '#FFD23F'],
+          ].map(([bx, by, bz, col], idx) => (
+            <group key={idx} position={[bx as number, by as number, bz as number]}>
+              <mesh scale={[1, 1.18, 1]}>
+                <sphereGeometry args={[0.42, 14, 12]} />
+                <meshStandardMaterial color={col as string} roughness={0.32} metalness={0.08} />
+              </mesh>
+              <mesh position={[0, -0.78, 0]}>
+                <cylinderGeometry args={[0.01, 0.01, 0.95, 6]} />
+                <meshBasicMaterial color="#FFFDF9" transparent opacity={0.7} />
+              </mesh>
+            </group>
+          ))}
         </group>
-      ))}
+      )}
+
+      {/* Fairytale Wooden & Floral Portal Archways */}
+      {zone.portals.map((portal, idx) => {
+        const angleToCenter = Math.atan2(-portal.position[0], -portal.position[2]);
+        return (
+          <group
+            key={portal.id}
+            position={portal.position}
+            rotation={[0, angleToCenter, 0]}
+            name={`PORTAL_${portal.id}`}
+          >
+            {/* Glowing cobblestone stepping pad */}
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.05, 0]}>
+              <ringGeometry args={[1.15, 1.68, 32]} />
+              <meshBasicMaterial color="#9A4A66" side={THREE.DoubleSide} transparent opacity={0.82} />
+            </mesh>
+            {/* Warm wooden arch posts */}
+            <mesh position={[-1.15, 1.25, 0]}>
+              <cylinderGeometry args={[0.13, 0.16, 2.5, 10]} />
+              <meshStandardMaterial color="#8B5E43" roughness={0.85} />
+            </mesh>
+            <mesh position={[1.15, 1.25, 0]}>
+              <cylinderGeometry args={[0.13, 0.16, 2.5, 10]} />
+              <meshStandardMaterial color="#8B5E43" roughness={0.85} />
+            </mesh>
+            {/* Curved pastel arch lintel */}
+            <mesh position={[0, 2.45, 0]}>
+              <torusGeometry args={[1.15, 0.14, 10, 24, Math.PI]} />
+              <meshStandardMaterial color="#A87454" roughness={0.82} />
+            </mesh>
+            {/* Floral blossom accents on arch */}
+            {[-0.85, 0, 0.85].map((fx, fi) => (
+              <mesh key={fi} position={[fx, 2.52 + (fi === 1 ? 0.98 : 0.65), 0.12]}>
+                <dodecahedronGeometry args={[0.18, 0]} />
+                <meshStandardMaterial color={fi === 1 ? '#F4E5B2' : '#E8A8B8'} roughness={0.55} />
+              </mesh>
+            ))}
+            {/* Soft golden shimmer curtain inside arch */}
+            <mesh
+              ref={(el) => {
+                portalVeilRefs.current[idx] = el;
+              }}
+              position={[0, 1.45, 0]}
+            >
+              <circleGeometry args={[1.04, 24]} />
+              <meshBasicMaterial
+                color="#FFE8C2"
+                transparent
+                opacity={0.34}
+                side={THREE.DoubleSide}
+                depthWrite={false}
+              />
+            </mesh>
+            {/* Floating wooden signpost label */}
+            <Html position={[0, 3.85, 0]} center distanceFactor={14} style={{ pointerEvents: 'none' }}>
+              <div className="portal-signpost">{portal.label}</div>
+            </Html>
+          </group>
+        );
+      })}
 
       {/* Interactive Nailong Citizen NPCs (.glb or HD 2.5D) */}
       {interactions.map((item, idx) => (

@@ -103,12 +103,20 @@ export function Fallback2DView({
                     className="dom-object-item"
                     onClick={() => onSelectInteraction(item.id)}
                   >
-                    <span className={`status-dot ${done ? 'is-done' : ''}`}>
-                      <Icon name={done ? 'check' : 'sparkle'} size={16} />
-                    </span>
+                    {item.citizenPortraitPath ? (
+                      <img
+                        src={item.citizenPortraitPath}
+                        alt=""
+                        className="citizen-list-thumb"
+                      />
+                    ) : (
+                      <span className={`status-dot ${done ? 'is-done' : ''}`}>
+                        <Icon name={done ? 'check' : 'sparkle'} size={16} />
+                      </span>
+                    )}
                     <span className="dom-object-meta">
                       <strong>{item.title}</strong>
-                      <small>{done ? 'Sudah dibuka' : 'Ketuk untuk membuka'}</small>
+                      <small>{done ? 'Sudah disapa' : item.citizenRole ?? 'Ketuk untuk menyapa'}</small>
                     </span>
                     <Icon name="next" size={18} />
                   </button>

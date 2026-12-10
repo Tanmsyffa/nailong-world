@@ -1639,3 +1639,26 @@ ul {
 .npc-bubble-compact span {
   color: #f4e5b2;
 }
+
+.portal-signpost {
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 253, 249, 0.94);
+  border: 1.5px solid var(--color-action);
+  color: var(--color-ink);
+  font-size: 0.72rem;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(52, 42, 61, 0.18);
+  font-family: var(--font-ui);
+}
+
+.citizen-list-thumb {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  object-fit: cover;
+  border: 1.5px solid var(--color-border);
+  background: #fffdf9;
+  flex-shrink: 0;
+}

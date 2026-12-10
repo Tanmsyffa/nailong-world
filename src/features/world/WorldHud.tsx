@@ -163,20 +163,20 @@ export function WorldHud({
 
       {/* Equivalent DOM object list for accessibility & non-camera interaction (ADR-014, SRS-FR-022) */}
       {showDomObjects && (
-        <aside className="dom-object-drawer" aria-label={`Objek di ${zone.navigationLabel}`}>
+        <aside className="dom-object-drawer" aria-label={`Warga di ${zone.navigationLabel}`}>
           <div className="dom-drawer-head">
-            <strong>Objek di {zone.navigationLabel}</strong>
+            <strong>Warga di {zone.navigationLabel}</strong>
             <button
               type="button"
               className="text-close-btn"
               onClick={() => setShowDomObjects(false)}
-              aria-label="Tutup daftar objek"
+              aria-label="Tutup daftar warga"
             >
               <Icon name="close" size={18} />
             </button>
           </div>
           <p className="dom-drawer-sub">
-            Semua titik interaksi dapat dibuka langsung dari sini tanpa harus berjalan.
+            Semua warga Nailong dapat diajak bicara langsung dari sini tanpa harus berjalan.
           </p>
           <ul className="dom-object-list">
             {interactions.map((item) => {
@@ -191,12 +191,16 @@ export function WorldHud({
                       onSelectHotspotFromDom(item.id);
                     }}
                   >
-                    <span className={`status-dot ${done ? 'is-done' : ''}`} aria-hidden="true">
-                      <Icon name={done ? 'check' : 'sparkle'} size={15} />
-                    </span>
+                    {item.citizenPortraitPath ? (
+                      <img src={item.citizenPortraitPath} alt="" className="citizen-list-thumb" />
+                    ) : (
+                      <span className={`status-dot ${done ? 'is-done' : ''}`} aria-hidden="true">
+                        <Icon name={done ? 'check' : 'sparkle'} size={15} />
+                      </span>
+                    )}
                     <span className="dom-object-meta">
                       <strong>{item.title}</strong>
-                      <small>{done ? 'Sudah dibuka' : 'Tersedia untuk dibuka'}</small>
+                      <small>{done ? 'Sudah disapa' : item.citizenRole ?? 'Tersedia untuk disapa'}</small>
                     </span>
                     <Icon name="next" size={16} />
                   </button>
@@ -206,7 +210,7 @@ export function WorldHud({
           </ul>
           {zone.portals.length > 0 && (
             <div className="dom-portal-hint">
-              <small>Jalur berjalan ke zona tetangga tersedia lewat portal merah muda atau Peta Dunia.</small>
+              <small>Jalur berjalan ke zona tetangga tersedia lewat gerbang kayu berbunga atau Peta Dunia.</small>
             </div>
           )}
         </aside>
