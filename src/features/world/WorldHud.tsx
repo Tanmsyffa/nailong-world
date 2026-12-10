@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../../components/Icon';
 import type { InteractionManifestItem, ZoneManifestItem } from '../../content/types';
 import { spikeTelemetry, worldInput } from '../../scene/controller/inputStore';
+import { useDialogFocus } from '../../utils/useDialogFocus';
 import { VirtualJoystick } from './VirtualJoystick';
 
 interface WorldHudProps {
@@ -48,6 +49,20 @@ export function WorldHud({
   const [showDomObjects, setShowDomObjects] = useState(false);
   const [miniPos, setMiniPos] = useState({ x: 32, y: 32 });
   const [diag, setDiag] = useState({ ...spikeTelemetry });
+  const drawerRef = useRef<HTMLElement>(null);
+  useDialogFocus(drawerRef, showDomObjects);
+
+  useEffect(() => {
+    if (!showDomObjects) return;
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        setShowDomObjects(false);
+      }
+    };
+    window.addEventListener('keydown', onEsc, true);
+    return () => window.removeEventListener('keydown', onEsc, true);
+  }, [showDomObjects]);
 
   // Lightweight 6Hz minimap & spike telemetry poll (never touches 60fps render loop)
   useEffect(() => {
@@ -163,7 +178,13 @@ export function WorldHud({
 
       {/* Equivalent DOM object list for accessibility & non-camera interaction (ADR-014, SRS-FR-022) */}
       {showDomObjects && (
-        <aside className="dom-object-drawer" aria-label={`Warga di ${zone.navigationLabel}`}>
+        <aside
+          ref={drawerRef}
+          tabIndex={-1}
+          className="dom-object-drawer"
+          role="dialog"
+          aria-label={`Warga di ${zone.navigationLabel}`}
+        >
           <div className="dom-drawer-head">
             <strong>Warga di {zone.navigationLabel}</strong>
             <button
@@ -192,7 +213,13 @@ export function WorldHud({
                     }}
                   >
                     {item.citizenPortraitPath ? (
-                      <img src={item.citizenPortraitPath} alt="" className="citizen-list-thumb" />
+                      <img
+                        src={item.citizenPortraitPath}
+                        alt=""
+                        width={40}
+                        height={40}
+                        className="citizen-list-thumb"
+                      />
                     ) : (
                       <span className={`status-dot ${done ? 'is-done' : ''}`} aria-hidden="true">
                         <Icon name={done ? 'check' : 'sparkle'} size={15} />
@@ -311,18 +338,13 @@ export function WorldHud({
             aria-label={
               nearbyInteraction
                 ? `Buka ${nearbyInteraction.title}`
-                : 'Dekati objek untuk berinteraksi'
+                : 'Dekati warga untuk menyapa'
             }
           >
             <Icon name="hand" size={26} strokeWidth={1.9} />
-            <small>{nearbyInteraction ? 'Buka' : 'Ketuk'}</small>
+            <small>{nearbyInteraction ? 'Buka' : 'Dekati'}</small>
           </button>
         </div>
-      </div>
-
-      {/* Explicit prototype status badge */}
-      <div className="spike-pill" aria-label="Status prototipe">
-        Wonder World · 12 Warga Nailong GLB · 6 Zona 3D
       </div>
     </div>
   );

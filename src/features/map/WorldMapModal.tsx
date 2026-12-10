@@ -3,6 +3,7 @@ import { Icon } from '../../components/Icon';
 import { isZoneUnlocked, SPIKE_MANIFEST } from '../../content/spike-manifest';
 import type { ZoneId } from '../../content/types';
 import { useGsapEntrance } from '../../motion/gsapReveal';
+import { useDialogFocus } from '../../utils/useDialogFocus';
 
 interface WorldMapModalProps {
   currentZoneId: ZoneId;
@@ -24,6 +25,7 @@ export function WorldMapModal({
   const [selectedZoneId, setSelectedZoneId] = useState<ZoneId>(currentZoneId);
   const wrapRef = useRef<HTMLDivElement>(null);
   useGsapEntrance(wrapRef, reducedMotion);
+  useDialogFocus(wrapRef);
 
   const selectedZone =
     SPIKE_MANIFEST.zones.find((z) => z.id === selectedZoneId) ?? SPIKE_MANIFEST.zones[0];
@@ -33,6 +35,7 @@ export function WorldMapModal({
   return (
     <div
       ref={wrapRef}
+      tabIndex={-1}
       className="screen-surface map-screen"
       role="dialog"
       aria-modal="true"
@@ -197,12 +200,10 @@ export function WorldMapModal({
                       <strong>{z.navigationLabel}</strong>
                       <small>
                         {isCurrent
-                          ? 'Sedang berada di sini'
+                          ? 'Sedang di sini'
                           : !unlocked
                             ? 'Belum terbuka'
-                            : z.has3DScene
-                              ? 'Siap jelajah 3D & 2D'
-                              : 'Mode 2D (3D di Fase 2)'}
+                            : 'Siap dijelajahi'}
                       </small>
                     </span>
                   </button>
@@ -225,7 +226,6 @@ export function WorldMapModal({
                 : selectedUnlocked
                   ? `Pergi ke ${selectedZone.navigationLabel}`
                   : 'Zona masih terkunci'}
-              {selectedUnlocked && <Icon name="arrow" size={18} />}
             </button>
           </div>
         </div>

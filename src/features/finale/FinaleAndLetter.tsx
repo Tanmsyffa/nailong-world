@@ -36,16 +36,15 @@ export function FinaleScreen({
           ))
         ) : (
           <div className="neutral-slot-banner on-dark">
-            <Icon name="sparkle" size={22} />
-            <strong>Slot teks ucapan ulang tahun (diisi pemilik project)</strong>
-            <small>Tidak ada teks personal yang dikarang pada build spike ini.</small>
+            <Icon name="heart" size={22} />
+            <strong>Ucapan ulang tahun belum diisi pemilik</strong>
+            <small>Bagian ini akan terisi saat pemilik melengkapi ucapan final.</small>
           </div>
         )}
 
         <div className="button-stack">
           <button type="button" className="btn btn-primary btn-block" onClick={onOpenLetter}>
-            Buka suratmu
-            <Icon name="arrow" size={18} />
+            Buka surat untukmu
           </button>
           <button type="button" className="btn btn-secondary btn-block" onClick={onBackToWorld}>
             Kembali menjelajah
@@ -95,7 +94,7 @@ export function LetterScreen({
         </button>
         <div>
           <h1>Surat untukmu</h1>
-          <p>Dibaca dengan tenang · tanpa audio paksa</p>
+          <p>Baca dengan tenang, tanpa suara otomatis</p>
         </div>
       </header>
 
@@ -111,15 +110,12 @@ export function LetterScreen({
         ) : (
           <div className="neutral-slot-banner tall">
             <Icon name="text" size={26} />
-            <strong>Slot isi surat personal (diisi &amp; disetujui pemilik project)</strong>
-            <small>
-              Sesuai aturan integritas konten (SRS-FR-009), surat tidak pernah dikarang secara
-              otomatis. Konten final akan dipasang sebelum content freeze (11 Apr 2027).
-            </small>
+            <strong>Surat personal belum diisi pemilik</strong>
+            <small>Isi surat akan ditambahkan langsung oleh pemilik sebelum rilis.</small>
           </div>
         )}
 
-        <p className="letter-closing">— Penutup dari pemilik project —</p>
+        <p className="letter-closing">Dengan sayang, untuk hari spesialmu.</p>
       </article>
 
       <footer className="letter-footer">
@@ -128,10 +124,10 @@ export function LetterScreen({
           Ukuran teks: {scaleLabel}
         </button>
         <button type="button" className="btn btn-secondary" onClick={onReplayFinale}>
-          Ulangi perayaan
+          Lihat ulang perayaan
         </button>
         <button type="button" className="btn btn-primary" onClick={onCloseToWorld}>
-          Lanjut jelajah dunia
+          Kembali ke dunia
         </button>
       </footer>
     </main>

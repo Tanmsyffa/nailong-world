@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { Icon } from '../../components/Icon';
 import type { InteractionManifestItem } from '../../content/types';
 import { useGsapEntrance } from '../../motion/gsapReveal';
+import { useDialogFocus } from '../../utils/useDialogFocus';
 
 interface ObjectSheetProps {
   interaction: InteractionManifestItem;
@@ -20,10 +21,12 @@ export function ObjectSheet({
 }: ObjectSheetProps) {
   const ref = useRef<HTMLDivElement>(null);
   useGsapEntrance(ref, reducedMotion);
+  useDialogFocus(ref);
 
   return (
     <div
       ref={ref}
+      tabIndex={-1}
       className="modal-backdrop"
       role="dialog"
       aria-modal="true"
@@ -39,15 +42,18 @@ export function ObjectSheet({
             <img
               src={interaction.citizenPortraitPath}
               alt={`Potret ${interaction.title}`}
+              width={170}
+              height={170}
               className="citizen-portrait-img"
             />
             <span className="citizen-role-pill">{interaction.citizenRole ?? 'Warga Wonder World'}</span>
           </div>
         ) : (
-          <div className="neutral-slot-banner">
-            <Icon name="sparkle" size={24} />
-            <strong>{interaction.citizenRole ?? 'Warga Wonder World'}</strong>
-            <small>Dialog personal/foto dapat disesuaikan oleh pemilik project</small>
+          <div className="citizen-portrait-frame compact">
+            <span className="citizen-avatar-badge" aria-hidden="true">
+              <Icon name="heart" size={26} />
+            </span>
+            <span className="citizen-role-pill">{interaction.citizenRole ?? 'Warga Wonder World'}</span>
           </div>
         )}
 
@@ -66,11 +72,10 @@ export function ObjectSheet({
         <div className="button-stack">
           <button type="button" className="btn btn-primary btn-block" onClick={onConfirm}>
             {interaction.action === 'unlock-memory'
-              ? 'Lihat slot kenangan'
+              ? 'Buka kenangan'
               : interaction.action === 'unlock-journal-entry'
-                ? 'Catat ke jurnal'
-                : 'Sapa & lanjut jelajah'}
-            <Icon name="arrow" size={18} />
+                ? 'Catat di jurnal'
+                : 'Lanjut jalan'}
           </button>
           <button type="button" className="btn btn-secondary btn-block" onClick={onClose}>
             Tutup

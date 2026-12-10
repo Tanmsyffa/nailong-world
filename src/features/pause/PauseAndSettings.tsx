@@ -3,6 +3,7 @@ import { Icon } from '../../components/Icon';
 import type { ZoneManifestItem } from '../../content/types';
 import { useGsapEntrance } from '../../motion/gsapReveal';
 import type { CitizenVisualStyle, RenderMode, TextScale } from '../../services/persistence/storage';
+import { useDialogFocus } from '../../utils/useDialogFocus';
 
 interface LoadingZoneScreenProps {
   zone: ZoneManifestItem;
@@ -120,9 +121,18 @@ export function PauseMenu({
   onResetConfirm,
 }: PauseMenuProps) {
   const [confirmingReset, setConfirmingReset] = useState(false);
+  const pauseRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(pauseRef);
 
   return (
-    <div className="modal-backdrop dark" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+    <div
+      ref={pauseRef}
+      tabIndex={-1}
+      className="modal-backdrop dark"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="pause-title"
+    >
       <div className="pause-card">
         <h1 id="pause-title" className="display-title light">Dijeda</h1>
         <p className="pause-sub">Gerak dan animasi berhenti sementara.</p>
@@ -130,7 +140,6 @@ export function PauseMenu({
         {!confirmingReset ? (
           <div className="button-stack">
             <button type="button" className="btn btn-primary btn-block" onClick={onResume}>
-              <Icon name="arrow" size={18} />
               Lanjutkan
             </button>
             <button type="button" className="btn btn-surface btn-block" onClick={onOpenMap}>
@@ -217,8 +226,18 @@ export function SettingsScreen({
   onToggleAudio,
   onClose,
 }: SettingsScreenProps) {
+  const settingsRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(settingsRef);
+
   return (
-    <div className="screen-surface" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div
+      ref={settingsRef}
+      tabIndex={-1}
+      className="screen-surface"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="settings-title"
+    >
       <header className="screen-header">
         <button type="button" className="icon-btn" onClick={onClose} aria-label="Tutup pengaturan">
           <Icon name="back" size={20} />
@@ -273,7 +292,7 @@ export function SettingsScreen({
           <div className="setting-row">
             <div>
               <strong>Tampilan warga Nailong</strong>
-              <small>Pilih HD 2.5D Pixar atau model 3D (.glb) hasil Tripo3D/Meshy</small>
+              <small>Pilih tampilan 2.5D halus atau model 3D (.glb)</small>
             </div>
             <div className="segmented-control" role="group" aria-label="Pilih gaya tampilan warga Nailong">
               <button
@@ -337,8 +356,8 @@ export function SettingsScreen({
 
           <div className="setting-row">
             <div>
-              <strong>Suara &amp; efek</strong>
-              <small>Default mati; hanya menyala saat kamu aktifkan (ADR-007)</small>
+              <strong>Suara dan efek</strong>
+              <small>Mati secara bawaan, hanya menyala saat kamu aktifkan</small>
             </div>
             <button
               type="button"
@@ -353,8 +372,8 @@ export function SettingsScreen({
 
           <div className="setting-row static">
             <div>
-              <strong>Gaya gerak (OD-22)</strong>
-              <small>Joystick virtual (mobile) + WASD/panah (desktop) + Daftar Objek DOM</small>
+              <strong>Cara menggerakkan karakter</strong>
+              <small>Joystick di layar sentuh, W A S D / panah di keyboard, serta daftar warga langsung</small>
             </div>
             <span className="status-badge">Aktif</span>
           </div>

@@ -24,13 +24,12 @@ export function InvitationScreen({
         <img
           src="/assets/2d/cover-wonder-world.jpg"
           alt=""
+          width={1376}
+          height={768}
+          fetchPriority="high"
           className="entry-art-img"
         />
         <div className="entry-art-scrim" />
-        <div className="entry-art-badge">
-          <Icon name="sparkle" size={18} />
-          <span>Dunia fantasi interaktif · 6 Zona &amp; 12 Warga Nailong</span>
-        </div>
       </div>
 
       <button
@@ -50,14 +49,14 @@ export function InvitationScreen({
           Wonder World
         </h1>
         <p className="lead-text" data-motion="enter">
-          Sebuah dunia kecil yang dibuat khusus untuk merayakan hari spesialmu.
+          Dunia kecil berisi enam tempat dan warga Nailong yang disiapkan khusus untuk hari
+          ulang tahunmu.
         </p>
         <div className="entry-cta-group" data-motion="enter">
           <button type="button" className="btn btn-primary btn-block" onClick={onStart}>
-            Masuk ke dunia kita
-            <Icon name="arrow" size={18} />
+            Buka undangan
           </button>
-          <p className="fine-print">Dibuka langsung di browser · tanpa login · tanpa wajib instal</p>
+          <p className="fine-print">Langsung terbuka di browser, tanpa login atau wajib pasang aplikasi</p>
         </div>
       </section>
     </main>
@@ -91,24 +90,25 @@ export function IntroScreen({ reducedMotion, onContinue, onSkip, onBack }: Intro
         <div className="intro-hero-frame">
           <img
             src="/assets/2d/cover-wonder-world.jpg"
-            alt="Warga Nailong menyambut di Nailong's Wonder World"
+            alt="Warga Nailong menyambut di gerbang Pelataran"
+            width={1376}
+            height={768}
             className="intro-hero-img"
           />
         </div>
 
         <h2 className="section-title">Hai, Sayang.</h2>
         <p className="lead-text">
-          Ada dunia kecil berisi enam zona yang menunggumu. Jalan-jalanlah sesukamu, buka objek
-          yang menarik, dan temukan kejutannya satu per satu.
+          Di dalam ada enam tempat yang bisa kamu kelilingi santai. Sapa para Nailong yang kamu
+          temui di jalan, kumpulkan kenangan, lalu mampir ke Puncak Rahasia di akhir perjalanan.
         </p>
 
         <div className="button-stack">
           <button type="button" className="btn btn-primary btn-block" onClick={onContinue}>
-            Mulai petualangan
-            <Icon name="arrow" size={18} />
+            Lihat cara berkeliling
           </button>
           <button type="button" className="btn-link" onClick={onSkip}>
-            Lewati pengantar
+            Langsung masuk ke Pelataran
           </button>
         </div>
       </div>
@@ -123,8 +123,8 @@ interface OnboardingScreenProps {
 }
 
 /**
- * Onboarding Controls (M03) updated per OD-22 (9 Des 2026):
- * Mobile uses virtual joystick + Desktop uses WASD/Arrow keys (no tap-to-move).
+ * Onboarding Controls (M03) updated per OD-22:
+ * Mobile uses virtual joystick + Desktop uses WASD/Arrow keys.
  */
 export function OnboardingScreen({ reducedMotion, onDone, onSkip }: OnboardingScreenProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -135,7 +135,7 @@ export function OnboardingScreen({ reducedMotion, onDone, onSkip }: OnboardingSc
       <header className="screen-header">
         <div>
           <h1>Cara berkeliling</h1>
-          <p>Langkah 2 dari 2 · Ringkas &amp; bisa dilewati</p>
+          <p>Langkah 2 dari 2, singkat dan bisa dilewati</p>
         </div>
       </header>
 
@@ -146,10 +146,10 @@ export function OnboardingScreen({ reducedMotion, onDone, onSkip }: OnboardingSc
               <Icon name="joystick" size={24} />
             </span>
             <div>
-              <strong>Berjalan bebas</strong>
+              <strong>Berjalan santai</strong>
               <p>
-                Di ponsel/tablet, geser <strong>joystick virtual</strong> di kiri bawah. Di
-                komputer, gunakan tombol <strong>W A S D</strong> atau panah.
+                Di ponsel atau tablet, geser <strong>joystick</strong> di kiri bawah. Di komputer,
+                tekan <strong>W A S D</strong> atau tombol panah.
               </p>
             </div>
           </article>
@@ -159,11 +159,11 @@ export function OnboardingScreen({ reducedMotion, onDone, onSkip }: OnboardingSc
               <Icon name="hand" size={24} />
             </span>
             <div>
-              <strong>Buka objek interaktif</strong>
+              <strong>Menyapa warga Nailong</strong>
               <p>
-                Dekati objek berkilau lalu ketuk tombol <strong>Buka</strong> (atau tekan{' '}
-                <strong>E</strong>). Kamu juga bisa membuka semua objek lewat menu{' '}
-                <strong>Objek</strong> tanpa berjalan.
+                Dekati Nailong yang kamu temui lalu ketuk tombol <strong>Buka</strong> (atau tekan{' '}
+                <strong>E</strong>). Kamu juga bisa langsung menyapa mereka lewat tombol{' '}
+                <strong>Warga</strong> di kanan atas tanpa berjalan.
               </p>
             </div>
           </article>
@@ -173,11 +173,11 @@ export function OnboardingScreen({ reducedMotion, onDone, onSkip }: OnboardingSc
               <Icon name="map" size={24} />
             </span>
             <div>
-              <strong>Peta &amp; Mode Ringan 2D</strong>
+              <strong>Peta Dunia dan Mode Ringan 2D</strong>
               <p>
-                Gunakan <strong>Peta Dunia</strong> (<strong>M</strong>) untuk berpindah cepat ke
-                lima zona yang terbuka. Kapan saja bisa beralih ke <strong>Mode Ringan 2D</strong>{' '}
-                tanpa kehilangan progres.
+                Buka <strong>Peta</strong> (<strong>M</strong>) untuk berpindah cepat ke zona mana
+                saja. Kapan pun terasa berat, aktifkan <strong>Mode Ringan 2D</strong> tanpa
+                kehilangan progres.
               </p>
             </div>
           </article>
@@ -185,8 +185,7 @@ export function OnboardingScreen({ reducedMotion, onDone, onSkip }: OnboardingSc
 
         <div className="button-stack">
           <button type="button" className="btn btn-primary btn-block" onClick={onDone}>
-            Paham, ayo jalan
-            <Icon name="arrow" size={18} />
+            Masuk ke Pelataran
           </button>
           <button type="button" className="btn-link" onClick={onSkip}>
             Lewati panduan

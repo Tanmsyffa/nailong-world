@@ -82,17 +82,12 @@ export function Fallback2DView({
             </span>
             <h2>{zone.navigationLabel}</h2>
             <p>{zone.subtitle}</p>
-            {!zone.has3DScene && (
-              <small className="fase-note">
-                Scene 3D zona ini dijadwalkan di Fase 2; seluruh interaksi sudah bisa diuji di mode 2D.
-              </small>
-            )}
           </div>
         </section>
 
         {/* Interactions in Current Zone */}
         <section className="fallback-section" aria-labelledby="fb-obj-heading">
-          <h3 id="fb-obj-heading">Objek di {zone.navigationLabel}</h3>
+          <h3 id="fb-obj-heading">Warga di {zone.navigationLabel}</h3>
           <ul className="dom-object-list">
             {interactions.map((item) => {
               const done = completedInteractions.includes(item.id);
@@ -107,6 +102,8 @@ export function Fallback2DView({
                       <img
                         src={item.citizenPortraitPath}
                         alt=""
+                        width={40}
+                        height={40}
                         className="citizen-list-thumb"
                       />
                     ) : (
@@ -151,9 +148,7 @@ export function Fallback2DView({
                           ? z.unlock?.lockedHint ?? 'Terkunci'
                           : active
                             ? 'Sedang dibuka'
-                            : z.has3DScene
-                              ? 'Tersedia (3D & 2D)'
-                              : 'Tersedia (Mode 2D)'}
+                            : 'Siap dijelajahi'}
                       </small>
                     </span>
                     <Icon name={unlocked ? 'next' : 'lock'} size={16} />

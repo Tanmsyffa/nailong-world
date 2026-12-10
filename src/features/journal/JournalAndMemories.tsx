@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { Icon } from '../../components/Icon';
 import { getZoneById, SPIKE_MANIFEST } from '../../content/spike-manifest';
 import { useGsapEntrance } from '../../motion/gsapReveal';
+import { useDialogFocus } from '../../utils/useDialogFocus';
 
 interface JournalScreenProps {
   completedInteractions: readonly string[];
@@ -22,6 +23,7 @@ export function JournalScreen({
 }: JournalScreenProps) {
   const ref = useRef<HTMLDivElement>(null);
   useGsapEntrance(ref, reducedMotion);
+  useDialogFocus(ref);
 
   const total = SPIKE_MANIFEST.journalEntries.length;
   const discoveredCount = SPIKE_MANIFEST.journalEntries.filter((entry) =>
@@ -32,6 +34,7 @@ export function JournalScreen({
   return (
     <div
       ref={ref}
+      tabIndex={-1}
       className="screen-surface"
       role="dialog"
       aria-modal="true"
@@ -124,10 +127,12 @@ export function MemoriesGalleryScreen({
 }: MemoriesGalleryScreenProps) {
   const ref = useRef<HTMLDivElement>(null);
   useGsapEntrance(ref, reducedMotion);
+  useDialogFocus(ref);
 
   return (
     <div
       ref={ref}
+      tabIndex={-1}
       className="screen-surface"
       role="dialog"
       aria-modal="true"
@@ -139,7 +144,7 @@ export function MemoriesGalleryScreen({
         </button>
         <div>
           <h1 id="gallery-title">Galeri kenangan</h1>
-          <p>Terbuka seiring kamu menjelajah (slot netral — diisi pemilik project)</p>
+          <p>Terbuka seiring kamu menjelajah (slot foto disiapkan untuk pemilik)</p>
         </div>
       </header>
 
@@ -193,6 +198,7 @@ export function MemoryDetailScreen({
 }: MemoryDetailScreenProps) {
   const ref = useRef<HTMLDivElement>(null);
   useGsapEntrance(ref, reducedMotion, [memoryId]);
+  useDialogFocus(ref);
 
   const unlockedList = SPIKE_MANIFEST.memories.filter((m) => unlockedMemoryIds.includes(m.id));
   const currentIndex = unlockedList.findIndex((m) => m.id === memoryId);
@@ -207,6 +213,7 @@ export function MemoryDetailScreen({
   return (
     <div
       ref={ref}
+      tabIndex={-1}
       className="screen-surface"
       role="dialog"
       aria-modal="true"
@@ -229,8 +236,8 @@ export function MemoryDetailScreen({
           ) : (
             <div className="neutral-slot-banner tall">
               <Icon name="image" size={30} />
-              <strong>Foto asli dari pemilik project</strong>
-              <small>Belum diisi pada tahap spike (bebas EXIF sebelum rilis)</small>
+              <strong>Slot foto kenangan dari pemilik</strong>
+              <small>Menunggu foto asli pilihanmu sebelum dirilis</small>
             </div>
           )}
         </div>
@@ -238,15 +245,15 @@ export function MemoryDetailScreen({
         <div className="memory-meta-card">
           <div className="meta-field">
             <small>Judul</small>
-            <p>{memory.title ?? '— diisi pemilik —'}</p>
+            <p>{memory.title ?? 'Belum diisi pemilik'}</p>
           </div>
           <div className="meta-field">
             <small>Tanggal (opsional)</small>
-            <p>{memory.date ?? '— diisi pemilik —'}</p>
+            <p>{memory.date ?? 'Belum diisi pemilik'}</p>
           </div>
           <div className="meta-field">
             <small>Cerita</small>
-            <p>{memory.body ?? '— diisi pemilik —'}</p>
+            <p>{memory.body ?? 'Belum diisi pemilik'}</p>
           </div>
         </div>
 
