@@ -42,7 +42,9 @@ export function InvitationScreen({
       </button>
 
       <section className="entry-content">
-        <p className="eyebrow-note" data-motion="enter">{releaseDateLabel}</p>
+        <p className="eyebrow-note" data-motion="enter">
+          {releaseDateLabel} · Untuk Najwa Asyifatuzakia
+        </p>
         <h1 className="display-title" data-motion="enter">
           Nailong&apos;s
           <br />
@@ -50,7 +52,7 @@ export function InvitationScreen({
         </h1>
         <p className="lead-text" data-motion="enter">
           Ada hal-hal yang sengaja tidak kutulis di halaman mana pun, melainkan kubangun pelan-pelan
-          menjadi ruang kecil ini. Khusus untuk merayakan hari lahirmu.
+          menjadi ruang kecil ini. Khusus untuk merayakan hari lahirmu, Kia.
         </p>
         <div className="entry-cta-group" data-motion="enter">
           <button type="button" className="btn btn-primary btn-block" onClick={onStart}>
@@ -85,7 +87,7 @@ export function IntroScreen({ reducedMotion, onContinue, onSkip, onBack }: Intro
 
       <div className="editorial-flow-body" data-motion="enter">
         <p className="eyebrow-note">Sebelum kita mulai</p>
-        <h1 className="display-title">Hai, Sayang.</h1>
+        <h1 className="display-title">Hai, Kia.</h1>
         <div className="editorial-rule" aria-hidden="true" />
         <p className="editorial-prose">
           Sebagian besar hal yang pernah kubuat lahir dari pikiran. Tapi dunia kecil yang satu ini

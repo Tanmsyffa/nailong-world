@@ -87,7 +87,7 @@ export function downloadKeepsakeCardPng(params: KeepsakeCardParams): boolean {
     // Subtitle
     ctx.fillStyle = '#706179';
     ctx.font = 'italic 28px Georgia, "Times New Roman", serif';
-    ctx.fillText('Harapan yang disimpan di umur barumu:', width / 2, pad + 296);
+    ctx.fillText('Harapan Kia yang disimpan di umur barumu:', width / 2, pad + 296);
 
     // Wish quote box
     const boxX = pad + 78;
@@ -135,8 +135,8 @@ export function downloadKeepsakeCardPng(params: KeepsakeCardParams): boolean {
     ctx.fillRect(width / 2 - 32, height - pad - 190, 64, 2);
 
     ctx.fillStyle = '#342A3D';
-    ctx.font = 'italic 30px Georgia, "Times New Roman", serif';
-    ctx.fillText('Untuk satu nama yang paling ingin selalu kujaga.', width / 2, height - pad - 130);
+    ctx.font = 'italic 26px Georgia, "Times New Roman", serif';
+    ctx.fillText('Untuk Najwa Asyifatuzakia, nama yang paling ingin selalu kujaga.', width / 2, height - pad - 130);
 
     ctx.fillStyle = '#867890';
     ctx.font = '500 22px system-ui, -apple-system, sans-serif';
@@ -145,7 +145,7 @@ export function downloadKeepsakeCardPng(params: KeepsakeCardParams): boolean {
     const dataUrl = canvas.toDataURL('image/png');
     const a = document.createElement('a');
     a.href = dataUrl;
-    a.download = 'kartu-kenangan-ulang-tahun.png';
+    a.download = 'kartu-kenangan-kia.png';
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);

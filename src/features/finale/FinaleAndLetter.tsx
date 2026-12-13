@@ -308,7 +308,7 @@ export function FinaleScreen({
         {act === 'candles' && (
           <div className="finale-act-panel">
             <h1 className="display-title">
-              {candlesOut ? 'Selamat ulang tahun, Sayang.' : 'Buat satu harapan dulu.'}
+              {candlesOut ? 'Selamat ulang tahun, Kia.' : 'Buat satu harapan dulu.'}
             </h1>
             <div className="editorial-rule" aria-hidden="true" />
             <p className="finale-body">
@@ -693,7 +693,7 @@ export function FinaleScreen({
                   <span className="envelope-flap" aria-hidden="true" />
                   <span className="envelope-address">
                     <small>{SPIKE_MANIFEST.releaseDateLabel}</small>
-                    <strong>Untuk Sayang</strong>
+                    <strong>Untuk Najwa Asyifatuzakia</strong>
                   </span>
                   <span className="wax-seal-crest" aria-hidden="true">
                     <Icon name="heart" size={22} />
@@ -703,7 +703,7 @@ export function FinaleScreen({
               </>
             ) : (
               <>
-                <h1 className="display-title">Selamat ulang tahun, Sayang.</h1>
+                <h1 className="display-title">Selamat ulang tahun, Kia.</h1>
                 <div className="editorial-rule" aria-hidden="true" />
 
                 {paragraphs.length > 0 ? (
@@ -844,7 +844,7 @@ export function LetterScreen({
       <article className="letter-stationary" data-motion="enter">
         <header className="letter-head">
           <p className="eyebrow-note">{SPIKE_MANIFEST.releaseDateLabel}</p>
-          <h1 className="letter-title">Untuk Sayang,</h1>
+          <h1 className="letter-title">Untuk Najwa Asyifatuzakia,</h1>
         </header>
 
         {paragraphs.length > 0 ? (
@@ -869,7 +869,7 @@ export function LetterScreen({
 
         <footer className="letter-signoff">
           <div className="editorial-rule" aria-hidden="true" />
-          <p className="letter-closing">Untuk satu nama yang paling ingin selalu kujaga.</p>
+          <p className="letter-closing">Untuk satu nama yang paling ingin selalu kujaga, Kia.</p>
         </footer>
       </article>
 
@@ -971,7 +971,7 @@ export function LetterScreen({
             <span>
               {claimedVouchers.length} / {PROMISE_VOUCHERS.length} janji kecil diklaim
             </span>
-            <span>Untuk satu nama</span>
+            <span>Untuk Najwa Asyifatuzakia</span>
           </div>
         </div>
       </section>

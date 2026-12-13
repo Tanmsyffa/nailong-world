@@ -111,5 +111,5 @@ export const SECRET_POSTSCRIPT: SecretPostscript = {
     'Di luar layar ini, semua janjiku dan pelukanku selalu berlaku tanpa perlu kupon. Semoga tahun barumu dipenuhi hari-hari yang lembut, dan semoga aku masih selalu boleh ikut menemani langkahmu dari dekat.',
   ],
   closingHint:
-    'Sekarang boleh tutup layar pelan-pelan, tarik napas, dan biarkan hari ini jadi milikmu sepenuhnya.',
+    'Sekarang boleh tutup layar pelan-pelan, tarik napas, dan biarkan hari ini jadi milikmu sepenuhnya, Kia.',
 };

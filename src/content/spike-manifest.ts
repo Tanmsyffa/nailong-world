@@ -260,7 +260,7 @@ export const SPIKE_MANIFEST: ExperienceManifest = {
       citizenModelPath: '/assets/3d/citizens/nailong-ceria.glb',
       citizenPortraitPath: '/assets/2d/citizens/nailong-ceria.jpg',
       summary:
-        '"Akhirnya kamu datang juga. Pelataran ini sengaja dibuat tenang supaya kamu bisa memulai langkah tanpa tergesa, ditemani satu kenangan paling awal."',
+        '"Akhirnya kamu datang juga, Kia. Pelataran ini sengaja dibuat tenang supaya kamu bisa memulai langkah tanpa tergesa, ditemani satu kenangan paling awal."',
       action: 'unlock-memory',
       targetId: 'mem-slot-01',
       position: [-3.2, 0, 1.8],
@@ -530,7 +530,7 @@ export const SPIKE_MANIFEST: ExperienceManifest = {
       citizenModelPath: '/assets/3d/citizens/nailong-ceria.glb',
       citizenPortraitPath: '/assets/2d/citizens/nailong-ceria.jpg',
       summary:
-        'Semua jalan kecil hari ini bermuara di sini. Saat kamu siap, buka ucapan dan surat yang sengaja ditulis hanya untuk namamu.',
+        'Semua jalan kecil hari ini bermuara di sini, Kia. Saat kamu siap, buka ucapan dan surat yang sengaja ditulis hanya untuk namamu.',
       action: 'open-finale',
       position: [0, 0, -1.5],
       triggerRadius: 3.4,
@@ -544,7 +544,7 @@ export const SPIKE_MANIFEST: ExperienceManifest = {
       citizenRole: 'Panitia Perayaan',
       citizenModelPath: '/assets/3d/citizens/nailong-pesta.glb',
       summary:
-        '"Selamat ulang tahun! Aku dan teman-teman dari semua zona sudah berkumpul di atas puncak ini. Kalau sudah siap, sapa Tuan Rumah di tengah untuk memulai kejutanmu."',
+        '"Selamat ulang tahun, Kia! Aku dan teman-teman dari semua zona sudah berkumpul di atas puncak ini. Kalau sudah siap, sapa Tuan Rumah di tengah untuk memulai kejutanmu."',
       action: 'open-dialog',
       position: [2.2, 0, 0.8],
       triggerRadius: 3.0,
@@ -705,7 +705,7 @@ export const SPIKE_MANIFEST: ExperienceManifest = {
     approvedByOwner: true,
     paragraphs: [
       'Hari ini bukan tentang sesuatu yang harus dirayakan dengan suara paling ramai. Cukup berhenti sebentar, lihat sekeliling ruang kecil yang kubuat khusus untukmu, dan ingat bahwa kamu selalu pantas dirayakan dengan cara yang paling tenang sekalipun.',
-      'Selamat ulang tahun, Sayang. Terima kasih sudah melangkah sejauh ini, dan sudah membuat hari-hari yang terlihat biasa saja terasa layak untuk selalu kujaga.',
+      'Selamat ulang tahun, Kia. Terima kasih sudah melangkah sejauh ini, dan sudah membuat hari-hari yang terlihat biasa saja terasa layak untuk selalu kujaga.',
       'Di balik semua ini, ada satu surat yang kutulis pelan-pelan untuk kamu baca sampai baris terakhir.',
     ],
   },
@@ -714,7 +714,7 @@ export const SPIKE_MANIFEST: ExperienceManifest = {
     approvedByOwner: true,
     paragraphs: [
       'Kalau dipikir-pikir, selama ini aku lebih terbiasa menyusun banyak hal dengan logika. Hal yang bisa diukur, baris kode yang harus berjalan rapi, atau rencana yang disusun berurutan agar semuanya masuk akal.',
-      'Tapi khusus dunia kecil ini, aku sengaja tidak membangunnya hanya dengan pikiran. Setiap jalan batu, cahaya sore, dan para Nailong yang kamu temui tadi kubuat dengan perasaan, sebagai satu ruang yang hanya ditujukan untuk satu nama.',
+      'Tapi khusus dunia kecil ini, aku sengaja tidak membangunnya hanya dengan pikiran. Setiap jalan batu, cahaya sore, dan para Nailong yang kamu temui tadi kubuat dengan perasaan, sebagai satu ruang yang hanya ditujukan untuk satu nama: Najwa Asyifatuzakia.',
       '···',
       'Hari ini kamu bertambah usia lagi. Entah kenapa, makin ke sini aku justru makin menyadari bahwa hal-hal yang paling ingin kujaga bukanlah sesuatu yang tampak megah di luar sana.',
       'Melainkan hal-hal kecil yang pelan-pelan mengubah caraku melihat waktu. Cara kita memulai hari dengan obrolan ringan, cara sore yang melelahkan masih terasa sanggup dijalani setelah mendengar ceritamu, dan cara bersamamu, diam pun tidak pernah terasa canggung.',
@@ -723,7 +723,7 @@ export const SPIKE_MANIFEST: ExperienceManifest = {
       'Aku tidak tahu seberapa banyak hal besar yang nanti akan kita lewati, tapi di ulang tahunmu ini, doaku selalu sederhana dan utuh.',
       'Semoga kamu selalu diberi tubuh yang sehat, kepala yang lebih sering terasa ringan saat malam mulai sunyi, dan langkah yang dimudahkan untuk setiap hal baik yang sedang kamu tuju. Semoga hal-hal yang kamu doakan dalam diam, satu per satu menemukan jalannya pulang kepadamu.',
       'Kamu mungkin tidak pernah meminta dibuatkan ruang seperti ini, dan mungkin tidak pernah meminta dituliskan di mana pun. Tapi biarkan tempat kecil ini jadi satu tanda yang sengaja kutinggalkan, supaya kamu selalu tahu bahwa di antara banyak hal yang datang dan pergi, kamu punya tempat yang tetap di sini.',
-      'Selamat ulang tahun, Sayang. Terima kasih sudah hadir, sudah mau berbagi cerita dan waktu, serta membuat banyak hari biasa terasa terlalu berharga untuk sekadar dilewatkan.',
+      'Selamat ulang tahun, Kia. Terima kasih sudah hadir, sudah mau berbagi cerita dan waktu, serta membuat banyak hari biasa terasa terlalu berharga untuk sekadar dilewatkan.',
     ],
   },
 };

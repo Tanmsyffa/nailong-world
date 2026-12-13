@@ -18,7 +18,7 @@ export const CITIZEN_BEHAVIORS: Record<string, CitizenBehaviorSpec> = {
   // Z0 Pelataran
   'hs-hub-signpost': {
     mode: 'greet',
-    greetLine: 'Hai! Sini, aku sudah menunggumu!',
+    greetLine: 'Hai Kia! Sini, aku sudah menunggumu!',
   },
   'hs-hub-lantern': {
     mode: 'greet',
@@ -130,7 +130,7 @@ export const CITIZEN_BEHAVIORS: Record<string, CitizenBehaviorSpec> = {
   },
   'hs-z5-reuni-bunga': {
     mode: 'greet',
-    greetLine: 'Akhirnya kamu sampai di puncak! Selamat ulang tahun!',
+    greetLine: 'Akhirnya kamu sampai di puncak, Kia! Selamat ulang tahun!',
   },
   'hs-z5-reuni-koki': {
     mode: 'idle',

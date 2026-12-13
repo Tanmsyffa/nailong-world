@@ -1,87 +1,52 @@
 # Nailong's Wonder World
-## Product, UX, engineering, content, QA, and release documentation
 
-**Dokumentasi:** v1.2 — Semi-open world (9 Des 2026)  
-**Status:** Detailed planning baseline; belum merupakan bukti implementasi atau hasil QA  
-**Target rilis:** 17 Mei 2027  
-**Bahasa:** Indonesia
+**Nailong's Wonder World** adalah website hadiah ulang tahun interaktif berbasis web (3D + mode ringan 2D / PWA) yang dibuat khusus untuk **Najwa Asyifatuzakia (Kia)**. Pengguna dapat menjelajahi dunia kecil berisi enam zona, menyapa para warga Nailong, mengumpulkan catatan jurnal serta kenangan, hingga membuka rangkaian kejutan dan surat personal di Puncak Rahasia.
 
-### Ringkasan
-Nailong's Wonder World adalah hadiah ulang tahun digital berbentuk website responsif/PWA yang dibuka melalui tautan. Pengalaman menggabungkan eksplorasi dunia fantasi, lingkungan 3D, elemen ilustrasi 2D, interaksi, konten kenangan yang disediakan pemilik project, momen perayaan, dan surat personal untuk Sayang.
+## Fitur Utama
 
-### Fakta produk yang sudah dikonfirmasi
-- Nama produk: **Nailong's Wonder World**
-- Penerima: **Sayang**
-- Target hari ulang tahun dan rilis: **17 Mei 2027**
-- Platform: web responsif dan PWA; mobile serta desktop
-- Akses: melalui tautan, tanpa akun untuk MVP
-- Arah karakter: Nailong; penerima menyukai semua versi Nailong
-- Gaya visual: hybrid 2D + 3D, **semi-open world** yang dapat dijelajahi (v1.2)
-- Motion: GSAP; dunia 3D: React Three Fiber (stack provisional sampai spike)
-- Tema naratif: perpaduan petualangan, magis, dan romantis
-- Bahasa pengalaman: Bahasa Indonesia sebagai baseline
+- **6 Zona 3D yang Terhubung**: *Pelataran*, *Taman Bunga*, *Danau Awan*, *Hutan Lentera*, *Kastel Harapan*, dan zona penutup *Puncak Rahasia*. Setiap zona memiliki latar langit panorama tersendiri, properti 3D `.glb`, gerbang portal antar-zona, dan Peta Dunia interaktif.
+- **19 Warga Nailong yang Hidup**: warga Nailong di setiap zona dapat disapa untuk membuka cerita, jurnal, atau kenangan. Mereka juga berjalan santai di sekitar zona, mendekat untuk menyambut, saling berbincang, dan tampil dalam pilihan mode **HD 2.5D** atau **3D GLB**.
+- **Babak Akhir Multi-Tahap di Puncak Rahasia**:
+  - Reuni kecil warga Nailong dari berbagai zona di puncak bukit.
+  - Momen **Tiup Lilin & Buat Harapan** (tekan & tahan tombol atau tiup lewat mikrofon opsional).
+  - **Langit Lentera** berisi catatan-catatan kecil personal.
+  - **Tumpukan Foto Polaroid** yang bisa dibalik untuk membaca cerita di sisi belakang.
+  - **Amplop Bersegel Lilin** yang membuka ucapan dan **Surat Personal**.
+  - **Kartu Janji Kecil** (kupon dunia nyata yang bisa diklaim dan tersimpan otomatis).
+  - **Kapsul Harapan** lengkap dengan pratinjau dan unduh **Kartu Kenangan (`.png`)**, plus **P.S. Rahasia** di bagian akhir.
+- **Responsif, Aksesibel, & Ramah Perangkat**:
+  - Kontrol sentuh (joystick + tombol aksi) untuk ponsel/tablet dan keyboard (`WASD`/panah, `E`, `Space`, `M`, `J`, `Esc`) untuk desktop.
+  - **Mode Ringan 2D** yang setara bila perangkat tidak mendukung WebGL atau pengguna memilih mode hemat performa.
+  - **Mode Foto** untuk menyembunyikan HUD, **musik kotak musik** per zona (mati secara bawaan), pengaturan ukuran teks, kontras tinggi, kurangi gerak (`reduced-motion`), serta penyimpanan progres lokal (`localStorage`) agar halaman tidak mengulang dari awal saat di-refresh.
+  - Dukungan PWA (offline shell) dan header keamanan HTTP + CSP siap pakai di `vercel.json`.
 
-### Aturan integritas konten
-Tidak ada foto, kenangan, tanggal hubungan, pesan, surat, dialog, daftar varian karakter, aset resmi, lisensi, hasil tes, skor performa, atau URL deployment yang direkayasa. Materi yang belum diberikan dicatat sebagai **belum tersedia / keputusan terbuka**. Konten placeholder tidak boleh lolos ke production build.
+## Teknologi
 
-### Status keputusan
-Dokumen ini merapikan requirement yang sudah diketahui dan menambahkan acceptance criteria, traceability, edge cases, security, QA, release gates, dan backlog. “Final” di sini berarti **baseline kebutuhan terperinci**. Beberapa keputusan personal dan operasional tetap memerlukan konfirmasi pemilik project sebelum scope freeze dan sebelum rilis.
+- **Frontend & UI:** React 19, TypeScript, Vite 6, GSAP
+- **Dunia 3D:** Three.js, React Three Fiber (`@react-three/fiber`), `@react-three/drei`
+- **PWA & Pengujian:** `vite-plugin-pwa`, Vitest, jsdom
+- **Deployment:** Vercel (`vercel.json` dengan rewrite SPA, cache aset, dan CSP)
 
-### Daftar dokumen
-| File | Tujuan |
+## Struktur Folder
+
+| Path | Penjelasan |
 |---|---|
-| `docs/01-PRD.md` | Product vision, goals, scope, personas, journeys, features, metrics, decisions |
-| `docs/02-SRS.md` | Functional/non-functional requirements dan acceptance criteria |
-| `docs/03-USER-FLOW.md` | Journey, navigation, states, alternate flows |
-| `docs/04-UI-UX-DESIGN-SYSTEM.md` | Design principles, tokens, responsive, accessibility |
-| `docs/05-TECHNICAL-ARCHITECTURE.md` | Architecture, modules, runtime, loading, errors |
-| `docs/06-CONTENT-DATA-MODEL.md` | Static content schema, validation, local progress, no ERD rationale |
-| `docs/07-QA-TEST-PLAN.md` | Test strategy, cases, matrix, release evidence |
-| `docs/08-DEVELOPMENT-ROADMAP.md` | Timeline, phase gates, dependencies, contingency |
-| `docs/09-PRODUCT-BACKLOG.md` | Epics, stories, acceptance, definition of done |
-| `docs/10-ASSET-PRODUCTION-GUIDE.md` | 2D/3D/audio/photo pipeline and optimization |
-| `docs/11-PWA-DEPLOYMENT.md` | Manifest, caching, hosting, deployment, rollback |
-| `docs/12-SECURITY-PRIVACY.md` | Link exposure, personal content, threat model |
-| `docs/13-ARCHITECTURE-DECISIONS.md` | ADRs and rationale |
-| `docs/14-REQUIREMENTS-TRACEABILITY.md` | Requirement-to-backlog-to-test mapping |
-| `docs/15-CONTENT-COLLECTION-CHECKLIST.md` | Actual inputs needed from project owner |
-| `docs/16-RISK-REGISTER.md` | Risks, mitigations, triggers |
-| `docs/17-RELEASE-ACCEPTANCE.md` | Go/no-go criteria and release checklist |
-| `docs/18-OPEN-DECISIONS.md` | Decisions still requiring owner input |
+| `src/` | Kode utama aplikasi: state machine, dunia 3D, HUD, peta, jurnal, kenangan, Babak Akhir, dan styling |
+| `public/assets/` | Aset produksi: model 3D `.glb`, potret warga Nailong HD, 6 skybox panorama, dan tekstur permukaan |
+| `public/fonts/` & `public/icons/` | Font lokal (`Fraunces` & `Nunito Sans` beserta lisensi OFL) dan ikon PWA |
+| `content/` & `scripts/` | Skema validasi konten serta skrip utilitas generator dan impor aset `.glb` |
+| `docs/` | Dokumentasi perencanaan produk, arsitektur, UX, keamanan, dan pengujian |
+| `vercel.json` | Konfigurasi hosting Vercel, header keamanan (CSP, HSTS, Permissions-Policy), dan cache |
 
-Index lengkap: [DOCUMENT-INDEX.md](docs/DOCUMENT-INDEX.md).
+## Menjalankan Secara Lokal
 
-### Cara memakai
-1. Setujui PRD dan keputusan terbuka.
-2. Bekukan Must-have scope.
-3. Finalisasi flow dan design system melalui prototype.
-4. Lakukan technical spike 3D pada perangkat target.
-5. Siapkan konten/aset asli; jalankan validasi manifest.
-6. Implementasikan dengan traceability ke SRS dan test case.
-7. Jalankan UAT dan release gate; jangan menyatakan lulus tanpa bukti.
+Prasyarat: Node.js 18+.
 
-
-## Struktur Proyek Saat Ini
-| Folder / File | Fungsi |
-|---|---|
-| `src/` | Aplikasi React + TypeScript + Three.js (R3F) + GSAP (6 zona 3D, 19 warga Nailong, mode 2D fallback, dan Babak Akhir 4 tahap) |
-| `public/assets/` | Aset produksi aktif: model `.glb`, potret warga HD `.jpg`, 6 skybox zona HD `.jpg`, dan tekstur tanah/jalan |
-| `public/fonts/` & `public/icons/` | Font lokal (`Fraunces` & `Nunito Sans` + lisensi OFL) serta ikon PWA |
-| `content/` & `scripts/` | Skema konten, validator manifest, serta skrip generator/impor aset `.glb` |
-| `docs/` | Dokumentasi produk, UX, arsitektur, keamanan, dan rencana QA |
-| `vercel.json` | Konfigurasi rewrite SPA, cache aset, serta header keamanan HTTP & CSP |
-
-### Menjalankan Secara Lokal
 ```bash
 npm install
-npm run dev              # Jalankan dev server Vite
-npm run typecheck        # Cek TypeScript strict
-npm run test             # Jalankan unit test (Vitest)
-npm run validate:content # Validasi template manifest
+npm run dev              # Jalankan dev server lokal (Vite)
+npm run typecheck        # Pemeriksaan TypeScript strict
+npm run test             # Jalankan seluruh unit test (Vitest)
+npm run validate:content # Validasi manifest konten
 npm run build            # Build produksi + PWA service worker
 ```
-
-### Catatan Sebelum Rilis Final
-- Lengkapi 4 foto & cerita pribadi (`mem-slot-01` s.d. `mem-slot-04`) di `src/content/spike-manifest.ts`.
-- Review teks kejutan Babak Akhir (lentera, kartu janji kecil, P.S. rahasia) di `src/content/finaleSurprises.ts`.
-- Lakukan uji perangkat nyata (mobile portrait/landscape, tablet, desktop) pada deployment HTTPS.
