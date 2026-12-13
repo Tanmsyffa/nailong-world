@@ -234,6 +234,7 @@ export function WorldCanvas({
     >
       <SceneErrorBoundary onError={onFatalError}>
         <Canvas
+          shadows
           dpr={[1, 1.75]}
           frameloop={paused ? 'never' : 'always'}
           camera={{ fov: 48, near: 0.2, far: 170, position: [0, 4.2, 16.5] }}
@@ -250,10 +251,23 @@ export function WorldCanvas({
           />
           <fog attach="fog" args={[lit.fog, 30, 82]} />
 
-          {/* Per-zone storybook lighting */}
+          {/* Per-zone storybook lighting with soft real-time directional shadows */}
           <ambientLight intensity={lit.ambientInt} color={lit.ambient} />
           <hemisphereLight args={[lit.hemiSky, lit.hemiGround, 0.72]} />
-          <directionalLight position={[10, 16, -14]} intensity={1.05} color={lit.sun} />
+          <directionalLight
+            position={[12, 18, -12]}
+            intensity={1.08}
+            color={lit.sun}
+            castShadow
+            shadow-mapSize={[1024, 1024]}
+            shadow-camera-left={-20}
+            shadow-camera-right={20}
+            shadow-camera-top={20}
+            shadow-camera-bottom={-20}
+            shadow-camera-near={2}
+            shadow-camera-far={54}
+            shadow-bias={-0.0005}
+          />
           <directionalLight position={[-10, 8, 12]} intensity={0.42} color="#F7C8D8" />
 
           <Suspense fallback={null}>

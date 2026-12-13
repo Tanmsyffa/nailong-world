@@ -13,9 +13,15 @@ interface WorldHudProps {
   journalUnreadCount: number;
   isStuck: boolean;
   inputDisabled: boolean;
+  audioEnabled: boolean;
+  photoMode: boolean;
+  debugMode: boolean;
   showDiagnostics: boolean;
   contextLost: boolean;
   onActionPress: () => void;
+  onCheerPress: () => void;
+  onToggleAudio: () => void;
+  onTogglePhotoMode: () => void;
   onSelectHotspotFromDom: (interactionId: string) => void;
   onOpenMap: () => void;
   onOpenJournal: () => void;
@@ -34,9 +40,15 @@ export function WorldHud({
   journalUnreadCount,
   isStuck,
   inputDisabled,
+  audioEnabled,
+  photoMode,
+  debugMode,
   showDiagnostics,
   contextLost,
   onActionPress,
+  onCheerPress,
+  onToggleAudio,
+  onTogglePhotoMode,
   onSelectHotspotFromDom,
   onOpenMap,
   onOpenJournal,
@@ -64,8 +76,9 @@ export function WorldHud({
     return () => window.removeEventListener('keydown', onEsc, true);
   }, [showDomObjects]);
 
-  // Lightweight 6Hz minimap & spike telemetry poll (never touches 60fps render loop)
+  // Lightweight 6Hz minimap & debug telemetry poll (never touches 60fps render loop)
   useEffect(() => {
+    if (photoMode) return;
     const id = window.setInterval(() => {
       const [minX, maxX, minZ, maxZ] = zone.playableBounds;
       const nx = (worldInput.playerX - minX) / (maxX - minX);
@@ -79,7 +92,21 @@ export function WorldHud({
       }
     }, 180);
     return () => window.clearInterval(id);
-  }, [zone.playableBounds, showDiagnostics]);
+  }, [zone.playableBounds, showDiagnostics, photoMode]);
+
+  // Clean unobstructed Photo Mode for taking screenshots with Nailong
+  if (photoMode) {
+    return (
+      <div className="world-hud" aria-label="Mode foto">
+        <div className="photo-mode-exit">
+          <button type="button" className="icon-pill" onClick={onTogglePhotoMode}>
+            <Icon name="close" size={16} />
+            <span>Keluar mode foto</span>
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="world-hud" aria-label="Kontrol dunia">
@@ -106,8 +133,8 @@ export function WorldHud({
             className="icon-pill"
             onClick={() => setShowDomObjects((prev) => !prev)}
             aria-expanded={showDomObjects}
-            aria-label="Daftar objek interaktif di zona ini (akses tanpa berjalan)"
-            title="Daftar objek di zona ini"
+            aria-label="Daftar warga di zona ini (akses tanpa berjalan)"
+            title="Daftar warga di zona ini"
           >
             <Icon name="users" size={18} />
             <span className="icon-pill-label">Warga ({interactions.length})</span>
@@ -118,6 +145,7 @@ export function WorldHud({
             className="round-btn"
             onClick={onOpenJournal}
             aria-label={`Buka jurnal penemuan (${journalUnreadCount} belum dibaca)`}
+            title="Jurnal perjalanan"
           >
             <Icon name="book" size={20} />
             {journalUnreadCount > 0 && <span className="badge-count">{journalUnreadCount}</span>}
@@ -125,20 +153,44 @@ export function WorldHud({
 
           <button
             type="button"
-            className="round-btn"
-            onClick={onToggleDiagnostics}
-            aria-label="Tampilkan metrik performa spike"
-            aria-pressed={showDiagnostics}
-            title="Info performa"
+            className={`round-btn ${audioEnabled ? 'is-active' : ''}`}
+            onClick={onToggleAudio}
+            aria-pressed={audioEnabled}
+            aria-label={audioEnabled ? 'Matikan musik latar' : 'Nyalakan musik latar'}
+            title={audioEnabled ? 'Musik menyala' : 'Nyalakan musik'}
           >
-            <Icon name="info" size={20} />
+            <Icon name={audioEnabled ? 'volume' : 'volumeOff'} size={20} />
           </button>
+
+          <button
+            type="button"
+            className="round-btn"
+            onClick={onTogglePhotoMode}
+            aria-label="Mode foto (sembunyikan tombol untuk mengambil gambar)"
+            title="Mode foto"
+          >
+            <Icon name="camera" size={20} />
+          </button>
+
+          {debugMode && (
+            <button
+              type="button"
+              className="round-btn"
+              onClick={onToggleDiagnostics}
+              aria-label="Tampilkan info performa"
+              aria-pressed={showDiagnostics}
+              title="Info performa"
+            >
+              <Icon name="info" size={20} />
+            </button>
+          )}
 
           <button
             type="button"
             className="round-btn"
             onClick={onOpenPause}
             aria-label="Jeda dan menu"
+            title="Menu jeda"
           >
             <Icon name="pause" size={20} strokeWidth={2.1} />
           </button>
@@ -176,7 +228,7 @@ export function WorldHud({
         </svg>
       </button>
 
-      {/* Equivalent DOM object list for accessibility & non-camera interaction (ADR-014, SRS-FR-022) */}
+      {/* Equivalent DOM object list for accessibility & non-camera interaction */}
       {showDomObjects && (
         <aside
           ref={drawerRef}
@@ -243,9 +295,9 @@ export function WorldHud({
         </aside>
       )}
 
-      {/* Spike Telemetry Drawer (doc 26 §5 measurement sheet helper) */}
-      {showDiagnostics && (
-        <aside className="diag-panel" aria-label="Metrik performa spike">
+      {/* Developer Telemetry Drawer (strictly gated behind ?debug=1) */}
+      {debugMode && showDiagnostics && (
+        <aside className="diag-panel" aria-label="Info performa">
           <div className="diag-head">
             <strong>Info performa</strong>
             <button type="button" className="text-close-btn" onClick={onToggleDiagnostics} aria-label="Tutup info performa">
@@ -264,16 +316,16 @@ export function WorldHud({
           </dl>
           <div className="diag-actions">
             <button type="button" className="btn-mini" onClick={onSimulateLoadFailure}>
-              Simulasi gagal muat (QA-W08)
+              Simulasi gagal muat
             </button>
             <button type="button" className="btn-mini" onClick={onSwitchTo2D}>
-              Uji switch ke 2D (QA-W10)
+              Beralih ke Mode 2D
             </button>
           </div>
         </aside>
       )}
 
-      {/* Context Lost recoverable banner (NFR-REL-W) */}
+      {/* Context Lost recoverable banner */}
       {contextLost && (
         <div className="hud-alert" role="alert">
           <p>Konteks WebGL 3D terputus sementara. Progres sesimu tetap aman.</p>
@@ -283,7 +335,7 @@ export function WorldHud({
         </div>
       )}
 
-      {/* Anti-stuck safe respawn banner (SRS-FR-020) */}
+      {/* Anti-stuck safe respawn banner */}
       {isStuck && (
         <div className="hud-stuck-bar" role="status">
           <span>Terlihat terhalang?</span>
@@ -294,7 +346,7 @@ export function WorldHud({
         </div>
       )}
 
-      {/* Proximity Prompt when near a hotspot (M06) */}
+      {/* Proximity Prompt when near a citizen */}
       {nearbyInteraction && (
         <div className="proximity-prompt" role="status" aria-live="polite">
           {nearbyInteraction.citizenPortraitPath ? (
@@ -317,13 +369,14 @@ export function WorldHud({
         </div>
       )}
 
-      {/* Bottom Controls: Virtual Joystick (mobile/touch) + Desktop KeyHints + Action + Map */}
+      {/* Bottom Controls: Virtual Joystick + Desktop KeyHints + Cheer + Map + Action */}
       <div className="hud-bottom">
         <div className="hud-bottom-left">
           <VirtualJoystick disabled={inputDisabled} />
           <div className="desktop-key-hints" aria-hidden="true">
             <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Jalan</span>
-            <span><kbd>E</kbd> Interaksi</span>
+            <span><kbd>E</kbd> Sapa</span>
+            <span><kbd>Space</kbd> Lompat</span>
             <span><kbd>M</kbd> Peta</span>
             <span><kbd>J</kbd> Jurnal</span>
             <span><kbd>Esc</kbd> Jeda</span>
@@ -334,8 +387,19 @@ export function WorldHud({
           <button
             type="button"
             className="round-btn map-shortcut-btn"
+            onClick={onCheerPress}
+            aria-label="Lompat ceria dan sapa"
+            title="Lompat ceria (Space)"
+          >
+            <Icon name="heart" size={20} />
+          </button>
+
+          <button
+            type="button"
+            className="round-btn map-shortcut-btn"
             onClick={onOpenMap}
             aria-label="Buka Peta Dunia"
+            title="Peta Dunia (M)"
           >
             <Icon name="map" size={20} />
           </button>

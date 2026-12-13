@@ -30,7 +30,10 @@ export type IconName =
   | 'refresh'
   | 'joystick'
   | 'users'
-  | 'mountain';
+  | 'mountain'
+  | 'camera'
+  | 'volumeOff'
+  | 'printer';
 
 interface IconProps extends SVGProps<SVGSVGElement> {
   name: IconName;
@@ -219,6 +222,28 @@ function renderPaths(name: IconName) {
           <path d="M4 19a5.5 5.5 0 0 1 11 0" />
           <circle cx="16.5" cy="9.5" r="2.2" />
           <path d="M16.5 14a4 4 0 0 1 4 4" />
+        </>
+      );
+    case 'camera':
+      return (
+        <>
+          <path d="M4 8.5A2.5 2.5 0 0 1 6.5 6H8l1.4-2h5.2L16 6h1.5A2.5 2.5 0 0 1 20 8.5v9A2.5 2.5 0 0 1 17.5 20h-11A2.5 2.5 0 0 1 4 17.5z" />
+          <circle cx="12" cy="13" r="3.2" />
+        </>
+      );
+    case 'volumeOff':
+      return (
+        <>
+          <path d="M4 10v4h4l5 4V6L8 10z" />
+          <path d="M16 9l5 6M21 9l-5 6" />
+        </>
+      );
+    case 'printer':
+      return (
+        <>
+          <path d="M7 9V4h10v5" />
+          <rect x="4" y="9" width="16" height="7" rx="2" />
+          <path d="M7 14h10v6H7z" />
         </>
       );
   }

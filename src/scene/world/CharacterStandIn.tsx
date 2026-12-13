@@ -3,6 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { InteractionManifestItem, ZoneId, ZoneManifestItem } from '../../content/types';
 import { getDerivedZoneColliders, getWalkableElevation } from '../../content/zoneLayouts';
+import { audioService } from '../../services/audio/audioService';
 import {
   findEnteredPortal,
   findNearestHotspot,
@@ -25,13 +26,23 @@ interface CharacterControllerProps {
 
 const MOVE_SPEED = 6.4;
 const STUCK_THRESHOLD_SECONDS = 2.2;
+const DUST_POOL = 6;
+const HEART_POOL = 3;
+
+interface PuffSlot {
+  x: number;
+  y: number;
+  z: number;
+  age: number;
+  life: number;
+  active: boolean;
+}
 
 /**
- * Kinematic Character Controller + Player Nailong (.glb) + Third-Person Follow Camera.
- * - Full unified collision against EVERY solid prop, bridge balustrade, circular fence,
- *   AND every Nailong citizen NPC (zero clipping!).
- * - Smooth walkable elevation Y on arched stone bridges (getWalkableElevation).
- * - Zero physics engine (ADR-011).
+ * Kinematic Character Controller + Player Nailong (.glb) + Third-Person Follow Camera:
+ * - Unified collision against solid props, bridge rails, perimeter fence, and Nailong citizens.
+ * - Smooth walkable elevation Y on arched stone bridges.
+ * - Pooled footstep dust puffs, soft footstep audio, and Space/button joyful jump + floating hearts.
  */
 export function CharacterController({
   zone,
@@ -44,9 +55,20 @@ export function CharacterController({
 }: CharacterControllerProps) {
   const charRef = useRef<THREE.Group>(null);
   const bodyRef = useRef<THREE.Group>(null);
+  const dustRefs = useRef<Array<THREE.Mesh | null>>([]);
+  const heartRefs = useRef<Array<THREE.Mesh | null>>([]);
   const { camera } = useThree();
 
-  // Derive ALL solid colliders (props + bridge rails + citizen NPC bodies + circular perimeter)
+  const dustSlots = useRef<PuffSlot[]>(
+    Array.from({ length: DUST_POOL }, () => ({ x: 0, y: -10, z: 0, age: 1, life: 0.48, active: false })),
+  );
+  const heartSlots = useRef<PuffSlot[]>(
+    Array.from({ length: HEART_POOL }, () => ({ x: 0, y: -10, z: 0, age: 1, life: 1.15, active: false })),
+  );
+  const dustCursorRef = useRef(0);
+  const dustCooldownRef = useRef(0);
+  const cheerTimerRef = useRef(0);
+
   const collisionConfig = useMemo(() => {
     const derived = getDerivedZoneColliders(zone.id);
     const npcCircles = interactions.map((item) => ({
@@ -72,7 +94,7 @@ export function CharacterController({
   const portalCooldownRef = useRef(1.4);
   const camTargetRef = useRef(new THREE.Vector3(zone.spawnPoint[0], initialGroundY + 1.25, zone.spawnPoint[2]));
 
-  // Reset character & camera cleanly on zone change
+  // Reset character, particles & camera cleanly on zone change
   useEffect(() => {
     const startY = getWalkableElevation(zone.spawnPoint[0], zone.spawnPoint[2], zone.id);
     posRef.current.set(zone.spawnPoint[0], startY, zone.spawnPoint[2]);
@@ -82,8 +104,16 @@ export function CharacterController({
     worldInput.playerX = zone.spawnPoint[0];
     worldInput.playerZ = zone.spawnPoint[2];
     worldInput.playerFacing = Math.PI;
+    worldInput.cheerRequested = false;
+    cheerTimerRef.current = 0;
     stuckTimeRef.current = 0;
     portalCooldownRef.current = 1.4;
+    dustSlots.current.forEach((s) => {
+      s.active = false;
+    });
+    heartSlots.current.forEach((s) => {
+      s.active = false;
+    });
     if (wasStuckRef.current) {
       wasStuckRef.current = false;
       onStuckChange(false);
@@ -119,8 +149,26 @@ export function CharacterController({
       }
     }
 
+    // Trigger joyful jump + floating pastel hearts on Space / HUD heart press
+    if (worldInput.cheerRequested) {
+      worldInput.cheerRequested = false;
+      cheerTimerRef.current = 0.68;
+      if (!reducedMotion) {
+        heartSlots.current.forEach((slot, idx) => {
+          const spreadAngle = (idx - 1) * 0.7;
+          slot.x = posRef.current.x + Math.sin(spreadAngle) * 0.45;
+          slot.y = posRef.current.y + 1.45 + idx * 0.12;
+          slot.z = posRef.current.z + Math.cos(spreadAngle) * 0.25;
+          slot.age = 0;
+          slot.life = 1.05 + idx * 0.14;
+          slot.active = true;
+        });
+      }
+    }
+
     const intent = inputEnabled ? getIntentVector() : { x: 0, z: 0 };
     const intentMag = Math.hypot(intent.x, intent.z);
+    let movedDist = 0;
 
     if (intentMag > 0.06) {
       const yaw = worldInput.cameraYaw;
@@ -141,7 +189,7 @@ export function CharacterController({
         collisionConfig,
       );
 
-      const movedDist = Math.hypot(resolved.x - prevX, resolved.z - prevZ);
+      movedDist = Math.hypot(resolved.x - prevX, resolved.z - prevZ);
       const targetGroundY = getWalkableElevation(resolved.x, resolved.z, zone.id);
       const nextY = THREE.MathUtils.lerp(posRef.current.y, targetGroundY, Math.min(1, dt * 16));
       posRef.current.set(resolved.x, nextY, resolved.z);
@@ -151,6 +199,24 @@ export function CharacterController({
       while (diff > Math.PI) diff -= Math.PI * 2;
       while (diff < -Math.PI) diff += Math.PI * 2;
       facingRef.current += diff * Math.min(1, dt * 12);
+
+      if (movedDist > 0.015) {
+        audioService.playFootstep();
+        if (!reducedMotion) {
+          dustCooldownRef.current -= dt;
+          if (dustCooldownRef.current <= 0) {
+            dustCooldownRef.current = 0.16;
+            const slot = dustSlots.current[dustCursorRef.current % DUST_POOL];
+            dustCursorRef.current += 1;
+            slot.x = prevX + (Math.random() - 0.5) * 0.24;
+            slot.y = nextY + 0.1;
+            slot.z = prevZ + (Math.random() - 0.5) * 0.24;
+            slot.age = 0;
+            slot.life = 0.45;
+            slot.active = true;
+          }
+        }
+      }
 
       if (movedDist < 0.012 * dt * 60 && intentMag > 0.5) {
         stuckTimeRef.current += dt;
@@ -185,19 +251,76 @@ export function CharacterController({
       charRef.current.rotation.y = facingRef.current;
     }
 
+    // Body bounce: joyful cheer jump takes priority over walk bounce
     if (bodyRef.current) {
       const t = state.clock.elapsedTime;
-      if (!reducedMotion && intentMag > 0.08) {
-        bodyRef.current.position.y = Math.abs(Math.sin(t * 9.5)) * 0.14;
-        bodyRef.current.rotation.z = Math.sin(t * 9.5) * 0.08;
-      } else if (!reducedMotion) {
-        bodyRef.current.position.y = Math.sin(t * 2.2) * 0.025;
+      if (cheerTimerRef.current > 0) {
+        cheerTimerRef.current = Math.max(0, cheerTimerRef.current - dt);
+        const p = 1 - cheerTimerRef.current / 0.68;
+        const arc = Math.sin(p * Math.PI);
+        bodyRef.current.position.y = reducedMotion ? 0 : arc * 0.72;
+        bodyRef.current.rotation.y = reducedMotion ? 0 : p * Math.PI * 2;
         bodyRef.current.rotation.z = 0;
       } else {
-        bodyRef.current.position.y = 0;
-        bodyRef.current.rotation.z = 0;
+        bodyRef.current.rotation.y = 0;
+        if (!reducedMotion && intentMag > 0.08 && movedDist > 0.005) {
+          bodyRef.current.position.y = Math.abs(Math.sin(t * 9.5)) * 0.14;
+          bodyRef.current.rotation.z = Math.sin(t * 9.5) * 0.08;
+        } else if (!reducedMotion) {
+          bodyRef.current.position.y = Math.sin(t * 2.2) * 0.025;
+          bodyRef.current.rotation.z = 0;
+        } else {
+          bodyRef.current.position.y = 0;
+          bodyRef.current.rotation.z = 0;
+        }
       }
     }
+
+    // Animate pooled footstep dust puffs
+    dustSlots.current.forEach((slot, i) => {
+      const mesh = dustRefs.current[i];
+      if (!mesh) return;
+      if (!slot.active) {
+        mesh.visible = false;
+        return;
+      }
+      slot.age += dt;
+      if (slot.age >= slot.life) {
+        slot.active = false;
+        mesh.visible = false;
+        return;
+      }
+      const p = slot.age / slot.life;
+      mesh.visible = true;
+      mesh.position.set(slot.x, slot.y + p * 0.25, slot.z);
+      const s = 0.08 + p * 0.16;
+      mesh.scale.setScalar(s);
+      const mat = mesh.material as THREE.MeshBasicMaterial;
+      mat.opacity = (1 - p) * 0.45;
+    });
+
+    // Animate pooled floating cheer hearts
+    heartSlots.current.forEach((slot, i) => {
+      const mesh = heartRefs.current[i];
+      if (!mesh) return;
+      if (!slot.active) {
+        mesh.visible = false;
+        return;
+      }
+      slot.age += dt;
+      if (slot.age >= slot.life) {
+        slot.active = false;
+        mesh.visible = false;
+        return;
+      }
+      const p = slot.age / slot.life;
+      mesh.visible = true;
+      mesh.position.set(slot.x + Math.sin(p * 5 + i) * 0.12, slot.y + p * 1.2, slot.z);
+      const s = (1 - Math.abs(p - 0.3) * 0.6) * 0.22;
+      mesh.scale.set(s, s * 1.15, s);
+      const mat = mesh.material as THREE.MeshBasicMaterial;
+      mat.opacity = (1 - p) * 0.9;
+    });
 
     const nearest = findNearestHotspot(
       { x: posRef.current.x, z: posRef.current.z },
@@ -240,14 +363,49 @@ export function CharacterController({
   });
 
   return (
-    <group ref={charRef} name="PLAYER_NAILONG">
-      <group ref={bodyRef}>
-        <GlbModel path="/assets/3d/citizens/nailong-player.glb" targetHeight={1.35} />
+    <group>
+      <group ref={charRef} name="PLAYER_NAILONG">
+        <group ref={bodyRef}>
+          <GlbModel path="/assets/3d/citizens/nailong-player.glb" targetHeight={1.35} />
+        </group>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]}>
+          <circleGeometry args={[0.56, 20]} />
+          <meshBasicMaterial color="#342A3D" transparent opacity={0.22} />
+        </mesh>
       </group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]}>
-        <circleGeometry args={[0.56, 20]} />
-        <meshBasicMaterial color="#342A3D" transparent opacity={0.25} />
-      </mesh>
+
+      {/* Pooled footstep dust puffs */}
+      {Array.from({ length: DUST_POOL }).map((_, i) => (
+        <mesh
+          key={`dust-${i}`}
+          ref={(el) => {
+            dustRefs.current[i] = el;
+          }}
+          visible={false}
+        >
+          <sphereGeometry args={[1, 8, 8]} />
+          <meshBasicMaterial color="#FFF6E8" transparent opacity={0.4} depthWrite={false} />
+        </mesh>
+      ))}
+
+      {/* Pooled joyful cheer hearts */}
+      {Array.from({ length: HEART_POOL }).map((_, i) => (
+        <mesh
+          key={`heart-${i}`}
+          ref={(el) => {
+            heartRefs.current[i] = el;
+          }}
+          visible={false}
+        >
+          <dodecahedronGeometry args={[1, 0]} />
+          <meshBasicMaterial
+            color={i === 1 ? '#F4E5B2' : '#E8859A'}
+            transparent
+            opacity={0.85}
+            depthWrite={false}
+          />
+        </mesh>
+      ))}
     </group>
   );
 }

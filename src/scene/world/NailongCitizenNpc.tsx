@@ -105,8 +105,15 @@ export function NailongCitizenNpc({
         const hopSpeed = isNear ? 7.2 : isSpeaking ? 5.2 : 2.3;
         const hopAmp = isNear ? 0.14 : isSpeaking ? 0.08 : 0.04;
         modelWrapRef.current.position.y = Math.abs(Math.sin(t * hopSpeed + index * 1.3)) * hopAmp;
+        // Gentle idle head/body sway so citizens feel relaxed and alive
+        modelWrapRef.current.rotation.z = Math.sin(t * 1.4 + index * 1.7) * (isSpeaking ? 0.05 : 0.025);
+        // Subtle local pacing offset when not on bridge & player is not right next to them
+        const allowIdleStep = !isNear && groundY < 0.05;
+        modelWrapRef.current.position.x = allowIdleStep ? Math.sin(t * 0.55 + index * 2.1) * 0.16 : 0;
       } else {
         modelWrapRef.current.position.y = 0;
+        modelWrapRef.current.position.x = 0;
+        modelWrapRef.current.rotation.z = 0;
       }
     }
 

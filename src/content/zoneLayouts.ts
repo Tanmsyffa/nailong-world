@@ -200,7 +200,7 @@ export const ZONE_LAYOUTS: Record<ZoneId, ZonePhysicalLayout> = {
       { id: 'z2-lan-3', kind: 'wooden-lantern', position: [-6.8, 0, -3.6], rotationY: 0.9 },
       { id: 'z2-lan-4', kind: 'wooden-lantern', position: [6.8, 0, -3.6], rotationY: -2.1 },
       { id: 'z2-tree-1', kind: 'fantasy-tree', position: [-10.8, 0, 7.8], scale: 1.25 },
-      { id: 'z2-tree-2', kind: 'fantasy-tree', position: [10.8, 0, 7.8], scale: 1.22 },
+      { id: 'z2-tree-2', kind: 'fantasy-tree', position: [11.4, 0, 6.4], scale: 1.22 },
       // Lakeside boulders & shrubs framing the cloud shoreline
       { id: 'z2-boulder-1', kind: 'mossy-boulder', position: [-10.6, 0, -2.6], scale: 1.2 },
       { id: 'z2-boulder-2', kind: 'mossy-boulder', position: [10.6, 0, -2.8], scale: 1.15 },

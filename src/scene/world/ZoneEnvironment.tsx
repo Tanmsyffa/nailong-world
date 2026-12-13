@@ -3,6 +3,7 @@ import { Html, useTexture } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { ZONE_BANTER_SCRIPTS } from '../../content/citizenBanter';
+import { isZoneUnlocked } from '../../content/spike-manifest';
 import type { InteractionManifestItem, ZoneId, ZoneManifestItem } from '../../content/types';
 import { ZONE_LAYOUTS } from '../../content/zoneLayouts';
 import type { CitizenVisualStyle } from '../../services/persistence/storage';
@@ -230,7 +231,7 @@ export function ZoneEnvironment({
     <group name={`ZONE_${zone.id}`}>
       {/* Per-Zone Ground Surface, Pathways, Moat Water & Horizon Hills */}
       <group ref={terrainRef}>
-        <mesh rotation={[-Math.PI / 2, 0, 0]} name="SM_GROUND">
+        <mesh rotation={[-Math.PI / 2, 0, 0]} name="SM_GROUND" receiveShadow>
           <circleGeometry args={[18.5, 48]} />
           <meshStandardMaterial
             map={textures.meadow}
@@ -254,32 +255,38 @@ export function ZoneEnvironment({
           </mesh>
         ))}
 
-        {/* Z0 Pelataran: Grand hub plaza + radial walkways to West & North portals */}
+        {/* Z0 Pelataran: Grand hub plaza + radial walkways to West, North & East portals */}
         {zone.id === 'z0-pelataran' && (
           <group position={[0, 0.025, 0]}>
-            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 1]}>
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 1]} receiveShadow>
               <circleGeometry args={[4.6, 36]} />
               <meshStandardMaterial map={textures.cobbleRound} roughness={0.86} />
             </mesh>
-            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.005, 7]}>
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.005, 7]} receiveShadow>
               <planeGeometry args={[3.4, 13.5]} />
               <meshStandardMaterial map={textures.cobble} roughness={0.86} />
             </mesh>
-            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-6.5, 0.005, 2.4]}>
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-6.5, 0.005, 2.4]} receiveShadow>
               <planeGeometry args={[11.5, 2.8]} />
               <meshStandardMaterial map={textures.cobble} roughness={0.86} />
             </mesh>
-            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.005, -6.5]}>
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[6.5, 0.005, 2.4]} receiveShadow>
+              <planeGeometry args={[11.5, 2.8]} />
+              <meshStandardMaterial map={textures.cobble} roughness={0.86} />
+            </mesh>
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.005, -6.5]} receiveShadow>
               <planeGeometry args={[2.8, 12.2]} />
               <meshStandardMaterial map={textures.cobble} roughness={0.86} />
             </mesh>
-            {/* Eastern courtyard stepping stones toward Gazebo */}
+            {/* Stepping stones toward Gazebo & Kastel Harapan */}
             {[
               [4.2, -0.4],
               [5.8, -1.6],
               [7.2, -2.6],
+              [3.0, 6.2],
+              [4.8, 8.2],
             ].map(([sx, sz], i) => (
-              <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[sx, 0.008, sz]}>
+              <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[sx, 0.008, sz]} receiveShadow>
                 <circleGeometry args={[0.92, 16]} />
                 <meshStandardMaterial map={textures.cobbleRound} roughness={0.86} />
               </mesh>
@@ -534,6 +541,7 @@ export function ZoneEnvironment({
       {/* Fairytale Wooden & Floral Portal Archways */}
       {zone.portals.map((portal, idx) => {
         const angleToCenter = Math.atan2(-portal.position[0], -portal.position[2]);
+        const targetUnlocked = isZoneUnlocked(portal.targetZoneId, completedIds);
         return (
           <group
             key={portal.id}
@@ -543,24 +551,32 @@ export function ZoneEnvironment({
           >
             <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.06, 0]}>
               <ringGeometry args={[1.15, 1.68, 32]} />
-              <meshBasicMaterial color="#9A4A66" side={THREE.DoubleSide} transparent opacity={0.82} />
+              <meshBasicMaterial
+                color={targetUnlocked ? '#9A4A66' : '#8C8394'}
+                side={THREE.DoubleSide}
+                transparent
+                opacity={0.82}
+              />
             </mesh>
-            <mesh position={[-1.15, 1.25, 0]}>
+            <mesh position={[-1.15, 1.25, 0]} castShadow>
               <cylinderGeometry args={[0.13, 0.16, 2.5, 10]} />
               <meshStandardMaterial color="#8B5E43" roughness={0.85} />
             </mesh>
-            <mesh position={[1.15, 1.25, 0]}>
+            <mesh position={[1.15, 1.25, 0]} castShadow>
               <cylinderGeometry args={[0.13, 0.16, 2.5, 10]} />
               <meshStandardMaterial color="#8B5E43" roughness={0.85} />
             </mesh>
-            <mesh position={[0, 2.45, 0]}>
+            <mesh position={[0, 2.45, 0]} castShadow>
               <torusGeometry args={[1.15, 0.14, 10, 24, Math.PI]} />
               <meshStandardMaterial color="#A87454" roughness={0.82} />
             </mesh>
             {[-0.85, 0, 0.85].map((fx, fi) => (
               <mesh key={fi} position={[fx, 2.52 + (fi === 1 ? 0.98 : 0.65), 0.12]}>
                 <dodecahedronGeometry args={[0.18, 0]} />
-                <meshStandardMaterial color={fi === 1 ? '#F4E5B2' : '#E8A8B8'} roughness={0.55} />
+                <meshStandardMaterial
+                  color={!targetUnlocked ? '#C8C0C6' : fi === 1 ? '#F4E5B2' : '#E8A8B8'}
+                  roughness={0.55}
+                />
               </mesh>
             ))}
             <mesh
@@ -571,15 +587,17 @@ export function ZoneEnvironment({
             >
               <circleGeometry args={[1.04, 24]} />
               <meshBasicMaterial
-                color="#FFE8C2"
+                color={targetUnlocked ? '#FFE8C2' : '#C7C1CC'}
                 transparent
-                opacity={0.34}
+                opacity={targetUnlocked ? 0.34 : 0.22}
                 side={THREE.DoubleSide}
                 depthWrite={false}
               />
             </mesh>
             <Html position={[0, 3.85, 0]} center distanceFactor={14} style={{ pointerEvents: 'none' }}>
-              <div className="portal-signpost">{portal.label}</div>
+              <div className="portal-signpost">
+                {targetUnlocked ? portal.label : `Terkunci · ${portal.label.replace(/^Menuju\s+/i, '')}`}
+              </div>
             </Html>
           </group>
         );

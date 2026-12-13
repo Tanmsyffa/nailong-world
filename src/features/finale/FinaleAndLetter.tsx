@@ -32,6 +32,21 @@ export function FinaleScreen({
         aria-hidden="true"
       />
       <div className="finale-scrim" aria-hidden="true" />
+      {!reducedMotion && !skipped && (
+        <div className="finale-petals" aria-hidden="true">
+          {Array.from({ length: 14 }).map((_, i) => (
+            <span
+              key={i}
+              className="finale-petal"
+              style={{
+                left: `${6 + ((i * 7) % 88)}%`,
+                animationDelay: `${(i * 0.55) % 4.5}s`,
+                animationDuration: `${6.5 + (i % 4) * 1.4}s`,
+              }}
+            />
+          ))}
+        </div>
+      )}
 
       <section className="finale-paper-sheet" data-motion="enter">
         <p className="eyebrow-note">{SPIKE_MANIFEST.releaseDateLabel}</p>
@@ -150,6 +165,14 @@ export function LetterScreen({
       </article>
 
       <footer className="letter-footer">
+        <button
+          type="button"
+          className="btn btn-secondary"
+          onClick={() => window.print()}
+        >
+          <Icon name="printer" size={16} />
+          Simpan / cetak surat
+        </button>
         <button type="button" className="btn btn-secondary" onClick={onReplayFinale}>
           Lihat ulang perayaan
         </button>

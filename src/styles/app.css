@@ -1929,3 +1929,86 @@ ol {
   background: var(--color-surface);
   flex-shrink: 0;
 }
+
+.round-btn.is-active {
+  background: var(--color-action);
+  border-color: var(--color-action);
+  color: #ffffff;
+}
+
+.photo-mode-exit {
+  position: absolute;
+  top: max(var(--space-3), env(safe-area-inset-top));
+  right: max(var(--space-3), env(safe-area-inset-right));
+}
+
+/* Gentle floating celebration petals on Finale screen */
+.finale-petals {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.finale-petal {
+  position: absolute;
+  top: -20px;
+  width: 11px;
+  height: 15px;
+  border-radius: 65% 35% 65% 35%;
+  background: rgba(232, 168, 184, 0.72);
+  animation-name: petal-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.finale-petal:nth-child(3n) {
+  background: rgba(244, 229, 178, 0.78);
+  width: 9px;
+  height: 12px;
+}
+
+@keyframes petal-fall {
+  0% {
+    transform: translate3d(0, -10px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.85;
+  }
+  88% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate3d(38px, 102dvh, 0) rotate(260deg);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .finale-petals {
+    display: none;
+  }
+}
+
+@media print {
+  .letter-topbar,
+  .letter-footer,
+  .offline-banner,
+  .toast-banner {
+    display: none !important;
+  }
+
+  .screen-surface.letter-screen {
+    position: static;
+    background: #ffffff;
+    overflow: visible;
+  }
+
+  .letter-stationary {
+    margin: 0 auto;
+    padding: 0;
+    max-width: 100%;
+  }
+}

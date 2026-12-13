@@ -62,18 +62,43 @@ export function WorldMapModal({
             aria-label="Diagram peta enam zona Nailong's Wonder World"
           >
             <rect width="400" height="340" fill="#F8F1E5" />
+            {/* Soft watercolor sea & island silhouette */}
             <path
               d="M40 150C20 90 70 40 130 50 170 8 250 6 290 40 350 40 392 100 372 160 392 230 350 300 290 306 240 332 160 330 120 304 60 304 30 240 40 150Z"
               fill="#E5EDE1"
               stroke="#BFCFBA"
               strokeWidth="2"
             />
+            {/* Summit contour & ridges around Puncak Rahasia */}
+            <path
+              d="M150 62Q204 16 258 62Q232 82 204 76Q176 82 150 62Z"
+              fill="#EFE6D8"
+              stroke="#D3C4B0"
+              strokeWidth="1.5"
+            />
+            {/* Cloud-lake bay */}
             <path
               d="M60 92C80 66 130 70 142 98 150 124 118 142 88 138 62 132 48 112 60 92Z"
               fill="#DCE6EE"
               stroke="#BCCBD8"
               strokeWidth="2"
             />
+            {/* Storybook illustrated map vignettes: pine clusters, flower dots, & compass rose */}
+            <g fill="#B6CBB1" opacity="0.85">
+              <path d="M276 238l7-14 7 14zM290 226l6-12 6 12zM330 236l6-12 6 12z" />
+              <path d="M62 216l5-10 5 10zM122 268l5-10 5 10z" />
+            </g>
+            <g fill="#E8A8B8" opacity="0.75">
+              <circle cx="72" cy="256" r="3" />
+              <circle cx="114" cy="222" r="2.6" />
+              <circle cx="80" cy="218" r="2.2" />
+            </g>
+            <g transform="translate(356 44)" stroke="#8B7E91" strokeWidth="1.3" fill="none">
+              <circle r="15" opacity="0.45" />
+              <path d="M0-11L3 0 0 11-3 0Z" fill="#9A4A66" stroke="none" />
+              <path d="M-11 0L0-2.5 11 0 0 2.5Z" fill="#C9BFA8" stroke="none" />
+              <text y="-18" textAnchor="middle" fontSize="8" fontWeight="700" fill="#6B6173" stroke="none">U</text>
+            </g>
             {/* Connecting trails */}
             <g fill="none" stroke="#B6A58A" strokeWidth="3" strokeDasharray="2 7" strokeLinecap="round">
               <path d="M200 192C170 205 130 222 92 240" />
@@ -176,6 +201,9 @@ export function WorldMapModal({
               const unlocked = isZoneUnlocked(z.id, completedInteractions);
               const isCurrent = z.id === currentZoneId;
               const isSelected = z.id === selectedZoneId;
+              const doneInZone = z.interactionIds.filter((id) =>
+                completedInteractions.includes(id),
+              ).length;
               return (
                 <li key={z.id}>
                   <button
@@ -190,11 +218,11 @@ export function WorldMapModal({
                     <span className="zone-list-meta">
                       <strong>{z.navigationLabel}</strong>
                       <small>
-                        {isCurrent
-                          ? 'Sedang di sini'
-                          : !unlocked
-                            ? 'Belum terbuka'
-                            : 'Siap dijelajahi'}
+                        {!unlocked
+                          ? 'Belum terbuka'
+                          : isCurrent
+                            ? `Sedang di sini · ${doneInZone}/${z.interactionIds.length} disapa`
+                            : `${doneInZone}/${z.interactionIds.length} warga disapa`}
                       </small>
                     </span>
                   </button>

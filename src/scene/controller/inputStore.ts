@@ -17,6 +17,8 @@ export interface WorldInputState {
   cameraPitch: number;
   /** Request an immediate safe respawn to zone spawnPoint */
   respawnRequested: boolean;
+  /** Request a joyful jump + heart emote from player Nailong */
+  cheerRequested: boolean;
   /** Latest character logical XZ for minimap without React state per frame */
   playerX: number;
   playerZ: number;
@@ -45,6 +47,7 @@ export const worldInput: WorldInputState = {
   cameraYaw: 0,
   cameraPitch: 0.42,
   respawnRequested: false,
+  cheerRequested: false,
   playerX: 0,
   playerZ: 5,
   playerFacing: 0,

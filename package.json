@@ -1,9 +1,9 @@
 {
   "name": "nailongs-wonder-world",
-  "version": "0.1.0-spike",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Nailong's Wonder World — Fase 0-1 Technical Spike & Vertical Slice (Semi-Open World 3D + 2D Fallback)",
+  "description": "Nailong's Wonder World - Interactive 3D & 2D Birthday Storybook World",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

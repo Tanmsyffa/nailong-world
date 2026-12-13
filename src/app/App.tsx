@@ -58,6 +58,12 @@ export function App() {
 
   const [tabHidden, setTabHidden] = useState(false);
   const [isStuck, setIsStuck] = useState(false);
+  const [photoMode, setPhotoMode] = useState(false);
+
+  const debugMode = useMemo(
+    () => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('debug') === '1',
+    [],
+  );
 
   const currentZone = getZoneById(state.currentZoneId);
   const zoneInteractions = useMemo(
@@ -131,8 +137,17 @@ export function App() {
     currentZone.has3DScene;
 
   useEffect(() => {
+    audioService.setZone(state.currentZoneId);
+  }, [state.currentZoneId]);
+
+  useEffect(() => {
+    audioService.setPaused(tabHidden || state.screen === 'paused');
+  }, [tabHidden, state.screen]);
+
+  useEffect(() => {
     if (!isExploring3D) {
       resetMovementInputs();
+      setPhotoMode(false);
     }
   }, [isExploring3D]);
 
@@ -161,6 +176,10 @@ export function App() {
       const k = e.key.toLowerCase();
 
       if (k === 'escape') {
+        if (photoMode) {
+          setPhotoMode(false);
+          return;
+        }
         if (
           state.screen === 'map' ||
           state.screen === 'journal' ||
@@ -183,7 +202,11 @@ export function App() {
       else if (k === 's' || k === 'arrowdown') worldInput.down = true;
       else if (k === 'a' || k === 'arrowleft') worldInput.left = true;
       else if (k === 'd' || k === 'arrowright') worldInput.right = true;
-      else if (k === 'm') dispatch({ type: 'OPEN_MAP' });
+      else if (k === ' ') {
+        e.preventDefault();
+        worldInput.cheerRequested = true;
+        audioService.playEmote();
+      } else if (k === 'm') dispatch({ type: 'OPEN_MAP' });
       else if (k === 'j') dispatch({ type: 'OPEN_JOURNAL' });
       else if (k === 'e' && state.nearbyInteractionId) {
         dispatch({ type: 'OPEN_INTERACTION', interactionId: state.nearbyInteractionId });
@@ -208,7 +231,7 @@ export function App() {
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('blur', onBlur);
     };
-  }, [isExploring3D, state.screen, state.nearbyInteractionId]);
+  }, [isExploring3D, photoMode, state.screen, state.nearbyInteractionId]);
 
   const handleNearbyChange = useCallback((id: string | null) => {
     dispatch({ type: 'SET_NEARBY_INTERACTION', interactionId: id });
@@ -329,13 +352,22 @@ export function App() {
           journalUnreadCount={journalUnreadCount}
           isStuck={isStuck}
           inputDisabled={!isExploring3D}
-          showDiagnostics={state.showDiagnostics}
+          audioEnabled={state.progress.preferences.audioEnabled}
+          photoMode={photoMode}
+          debugMode={debugMode}
+          showDiagnostics={debugMode && state.showDiagnostics}
           contextLost={state.contextLost}
           onActionPress={() => {
             if (state.nearbyInteractionId) {
               dispatch({ type: 'OPEN_INTERACTION', interactionId: state.nearbyInteractionId });
             }
           }}
+          onCheerPress={() => {
+            worldInput.cheerRequested = true;
+            audioService.playEmote();
+          }}
+          onToggleAudio={() => handleToggleAudio(!state.progress.preferences.audioEnabled)}
+          onTogglePhotoMode={() => setPhotoMode((prev) => !prev)}
           onSelectHotspotFromDom={handleSelectHotspot}
           onOpenMap={() => dispatch({ type: 'OPEN_MAP' })}
           onOpenJournal={() => dispatch({ type: 'OPEN_JOURNAL' })}

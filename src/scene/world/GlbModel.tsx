@@ -32,6 +32,12 @@ function GlbInner({
 
   const normalized = useMemo(() => {
     const cloned = scene.clone(true);
+    cloned.traverse((child) => {
+      if (child instanceof THREE.Mesh) {
+        child.castShadow = true;
+        child.receiveShadow = true;
+      }
+    });
 
     if (targetHeight && targetHeight > 0) {
       cloned.updateMatrixWorld(true);
