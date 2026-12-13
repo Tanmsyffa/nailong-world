@@ -92,10 +92,33 @@ export function createInitialExperienceState(params: {
   storageAvailable: boolean;
   progress: PersistedProgress;
 }): ExperienceState {
+  const { progress, webglSupported } = params;
+  const candidateZone = progress.lastZoneId ?? 'z0-pelataran';
+  const restoredZoneId: ZoneId = isZoneUnlocked(candidateZone, progress.completedInteractions)
+    ? candidateZone
+    : 'z0-pelataran';
+  const restoredZone = getZoneById(restoredZoneId);
+  const worldScreen: ExperienceScreen =
+    progress.preferences.renderMode === '2d' || !webglSupported || !restoredZone.has3DScene
+      ? 'fallback-2d'
+      : 'exploring';
+
+  let initialScreen: ExperienceScreen = 'invitation';
+  if (progress.onboardingDismissed) {
+    const finaleUnlocked = isZoneUnlocked('z5-puncak-rahasia', progress.completedInteractions);
+    if (progress.lastScreen === 'letter' && finaleUnlocked) {
+      initialScreen = 'letter';
+    } else if (progress.lastScreen === 'finale' && finaleUnlocked) {
+      initialScreen = 'finale';
+    } else {
+      initialScreen = worldScreen;
+    }
+  }
+
   return {
-    screen: 'invitation',
-    previousScreen: 'invitation',
-    currentZoneId: 'z0-pelataran',
+    screen: initialScreen,
+    previousScreen: initialScreen === 'invitation' ? 'invitation' : worldScreen,
+    currentZoneId: progress.onboardingDismissed ? restoredZoneId : 'z0-pelataran',
     pendingZoneId: null,
     zoneLoadProgress: 0,
     zoneLoadRetries: 0,
@@ -105,12 +128,12 @@ export function createInitialExperienceState(params: {
     nearbyInteractionId: null,
     toastMessage: null,
     startPending: false,
-    webglSupported: params.webglSupported,
+    webglSupported,
     contextLost: false,
     storageAvailable: params.storageAvailable,
     isOffline: typeof navigator !== 'undefined' ? !navigator.onLine : false,
     showDiagnostics: false,
-    progress: params.progress,
+    progress,
   };
 }
 
@@ -151,7 +174,12 @@ export function experienceReducer(
           ...state,
           previousScreen: state.screen,
           screen: 'fallback-2d',
-          progress: { ...state.progress, onboardingDismissed: true },
+          progress: {
+            ...state.progress,
+            onboardingDismissed: true,
+            lastZoneId: state.currentZoneId,
+            lastScreen: 'fallback-2d',
+          },
         };
       }
       return {
@@ -163,13 +191,17 @@ export function experienceReducer(
 
     case 'SKIP_INTRO':
     case 'COMPLETE_ONBOARDING': {
+      const zone = getZoneById(state.currentZoneId);
+      const is2D =
+        state.progress.preferences.renderMode === '2d' || !state.webglSupported || !zone.has3DScene;
       const nextProgress: PersistedProgress = {
         ...state.progress,
         onboardingDismissed: true,
         visitedZones: addUnique(state.progress.visitedZones, state.currentZoneId),
+        lastZoneId: state.currentZoneId,
+        lastScreen: is2D ? 'fallback-2d' : 'exploring',
       };
-      const zone = getZoneById(state.currentZoneId);
-      if (nextProgress.preferences.renderMode === '2d' || !state.webglSupported || !zone.has3DScene) {
+      if (is2D) {
         return {
           ...state,
           previousScreen: state.screen,
@@ -201,14 +233,19 @@ export function experienceReducer(
 
       const targetZone = getZoneById(action.zoneId);
       const visitedZones = addUnique(state.progress.visitedZones, action.zoneId);
-      const nextProgress = { ...state.progress, visitedZones };
+      const is2D =
+        state.progress.preferences.renderMode === '2d' ||
+        !state.webglSupported ||
+        !targetZone.has3DScene;
+      const nextProgress: PersistedProgress = {
+        ...state.progress,
+        visitedZones,
+        lastZoneId: action.zoneId,
+        lastScreen: is2D ? 'fallback-2d' : 'exploring',
+      };
 
       // Secret finale zone directly opens finale route or 2D zone view
-      if (
-        nextProgress.preferences.renderMode === '2d' ||
-        !state.webglSupported ||
-        !targetZone.has3DScene
-      ) {
+      if (is2D) {
         return {
           ...state,
           previousScreen: state.screen,
@@ -307,6 +344,7 @@ export function experienceReducer(
           ...state,
           previousScreen: state.screen,
           screen: 'finale',
+          progress: { ...state.progress, lastScreen: 'finale' },
         };
       }
       return {
@@ -389,10 +427,16 @@ export function experienceReducer(
       if (state.screen === 'settings' && state.previousScreen === 'paused') {
         return { ...state, screen: 'paused' };
       }
+      const home = getWorldHomeScreen(state);
       return {
         ...state,
         activeInteractionId: null,
-        screen: getWorldHomeScreen(state),
+        screen: home,
+        progress: {
+          ...state.progress,
+          lastZoneId: state.currentZoneId,
+          lastScreen: home === 'fallback-2d' ? 'fallback-2d' : 'exploring',
+        },
       };
     }
 
@@ -429,10 +473,20 @@ export function experienceReducer(
       return { ...state, previousScreen: state.screen, screen: 'settings' };
 
     case 'OPEN_FINALE':
-      return { ...state, previousScreen: state.screen, screen: 'finale' };
+      return {
+        ...state,
+        previousScreen: state.screen,
+        screen: 'finale',
+        progress: { ...state.progress, lastScreen: 'finale' },
+      };
 
     case 'OPEN_LETTER':
-      return { ...state, previousScreen: state.screen, screen: 'letter' };
+      return {
+        ...state,
+        previousScreen: state.screen,
+        screen: 'letter',
+        progress: { ...state.progress, lastScreen: 'letter' },
+      };
 
     case 'SWITCH_RENDER_MODE': {
       // SRS-FR-026: Switching 3D <-> 2D preserves zone, journal, and unlocked memories

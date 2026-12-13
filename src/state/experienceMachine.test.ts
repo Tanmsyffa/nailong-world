@@ -113,4 +113,32 @@ describe('experienceMachine (Fase 0-1 Spike)', () => {
     expect(lost.contextLost).toBe(true);
     expect(lost.progress.completedInteractions).toContain('hs-hub-signpost');
   });
+
+  it('resumes directly at last zone & screen on page refresh instead of restarting at invitation', () => {
+    let s = makeState(true);
+    s = experienceReducer(s, { type: 'COMPLETE_ONBOARDING' });
+    s = experienceReducer(s, { type: 'TRAVEL_TO_ZONE', zoneId: 'z2-danau-awan' });
+
+    const reloaded = createInitialExperienceState({
+      webglSupported: true,
+      storageAvailable: true,
+      progress: s.progress,
+    });
+    expect(reloaded.screen).toBe('exploring');
+    expect(reloaded.currentZoneId).toBe('z2-danau-awan');
+
+    // Reloading while on Letter after unlocking Puncak Rahasia restores Letter directly
+    let s2 = experienceReducer(s, { type: 'COMPLETE_INTERACTION', interactionId: 'hs-hub-signpost' });
+    s2 = experienceReducer(s2, { type: 'COMPLETE_INTERACTION', interactionId: 'hs-z1-memory-bench' });
+    s2 = experienceReducer(s2, { type: 'TRAVEL_TO_ZONE', zoneId: 'z5-puncak-rahasia' });
+    s2 = experienceReducer(s2, { type: 'OPEN_LETTER' });
+
+    const reloadedLetter = createInitialExperienceState({
+      webglSupported: true,
+      storageAvailable: true,
+      progress: s2.progress,
+    });
+    expect(reloadedLetter.screen).toBe('letter');
+    expect(reloadedLetter.currentZoneId).toBe('z5-puncak-rahasia');
+  });
 });

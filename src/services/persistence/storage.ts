@@ -3,6 +3,16 @@ import type { ZoneId } from '../../content/types';
 export type TextScale = 'sm' | 'md' | 'lg';
 export type RenderMode = '3d' | '2d';
 export type CitizenVisualStyle = 'hd-25d' | '3d-glb';
+export type RestorableScreen = 'exploring' | 'fallback-2d' | 'finale' | 'letter';
+
+const VALID_ZONE_IDS: readonly ZoneId[] = [
+  'z0-pelataran',
+  'z1-taman-bunga',
+  'z2-danau-awan',
+  'z3-hutan-lentera',
+  'z4-kastel-harapan',
+  'z5-puncak-rahasia',
+];
 
 export interface PersistedProgress {
   schemaVersion: 1;
@@ -11,6 +21,8 @@ export interface PersistedProgress {
   readJournalIds: string[];
   unlockedMemories: string[];
   onboardingDismissed: boolean;
+  lastZoneId?: ZoneId;
+  lastScreen?: RestorableScreen;
   preferences: {
     reducedMotion: boolean;
     highContrast: boolean;
@@ -96,6 +108,18 @@ export function loadProgress(
           ? parsed.unlockedMemories.filter((x): x is string => typeof x === 'string')
           : [],
         onboardingDismissed: Boolean(parsed.onboardingDismissed),
+        lastZoneId:
+          typeof parsed.lastZoneId === 'string' &&
+          VALID_ZONE_IDS.includes(parsed.lastZoneId as ZoneId)
+            ? (parsed.lastZoneId as ZoneId)
+            : undefined,
+        lastScreen:
+          parsed.lastScreen === 'exploring' ||
+          parsed.lastScreen === 'fallback-2d' ||
+          parsed.lastScreen === 'finale' ||
+          parsed.lastScreen === 'letter'
+            ? parsed.lastScreen
+            : undefined,
         preferences: {
           reducedMotion: Boolean(prefs.reducedMotion ?? prefersReducedMotion),
           highContrast: Boolean(prefs.highContrast ?? false),
