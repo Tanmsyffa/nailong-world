@@ -9,7 +9,7 @@ import { ZONE_LAYOUTS } from '../../content/zoneLayouts';
 import type { CitizenVisualStyle } from '../../services/persistence/storage';
 import { GlbModel } from './GlbModel';
 import { NailongCitizenNpc } from './NailongCitizenNpc';
-import { createWaterTexture } from './proceduralTextures';
+import { createSoftGlowTexture, createWaterTexture } from './proceduralTextures';
 
 interface ZoneEnvironmentProps {
   zone: ZoneManifestItem;
@@ -99,36 +99,58 @@ export function ZoneEnvironment({
     meadow.colorSpace = THREE.SRGBColorSpace;
     meadow.needsUpdate = true;
 
-    const cobble = cobbleRaw.clone();
-    cobble.wrapS = THREE.RepeatWrapping;
-    cobble.wrapT = THREE.RepeatWrapping;
-    cobble.repeat.set(2, 5);
-    cobble.anisotropy = 8;
-    cobble.colorSpace = THREE.SRGBColorSpace;
-    cobble.needsUpdate = true;
+    const cobbleVert = cobbleRaw.clone();
+    cobbleVert.wrapS = THREE.RepeatWrapping;
+    cobbleVert.wrapT = THREE.RepeatWrapping;
+    cobbleVert.repeat.set(1.5, 5.6);
+    cobbleVert.anisotropy = 8;
+    cobbleVert.colorSpace = THREE.SRGBColorSpace;
+    cobbleVert.needsUpdate = true;
+
+    const cobbleHoriz = cobbleRaw.clone();
+    cobbleHoriz.wrapS = THREE.RepeatWrapping;
+    cobbleHoriz.wrapT = THREE.RepeatWrapping;
+    cobbleHoriz.repeat.set(5.2, 1.3);
+    cobbleHoriz.anisotropy = 8;
+    cobbleHoriz.colorSpace = THREE.SRGBColorSpace;
+    cobbleHoriz.needsUpdate = true;
+
+    const cobbleCourt = cobbleRaw.clone();
+    cobbleCourt.wrapS = THREE.RepeatWrapping;
+    cobbleCourt.wrapT = THREE.RepeatWrapping;
+    cobbleCourt.repeat.set(4.5, 3.2);
+    cobbleCourt.anisotropy = 8;
+    cobbleCourt.colorSpace = THREE.SRGBColorSpace;
+    cobbleCourt.needsUpdate = true;
 
     const cobbleRound = cobbleRaw.clone();
     cobbleRound.wrapS = THREE.RepeatWrapping;
     cobbleRound.wrapT = THREE.RepeatWrapping;
-    cobbleRound.repeat.set(3, 3);
+    cobbleRound.repeat.set(3.2, 3.2);
     cobbleRound.anisotropy = 8;
     cobbleRound.colorSpace = THREE.SRGBColorSpace;
     cobbleRound.needsUpdate = true;
 
     return {
       meadow,
-      cobble,
+      cobbleVert,
+      cobbleHoriz,
+      cobbleCourt,
       cobbleRound,
       water: createWaterTexture(5),
+      glow: createSoftGlowTexture(),
     };
   }, [meadowRaw, cobbleRaw]);
 
   useEffect(() => {
     return () => {
       textures.meadow.dispose();
-      textures.cobble.dispose();
+      textures.cobbleVert.dispose();
+      textures.cobbleHoriz.dispose();
+      textures.cobbleCourt.dispose();
       textures.cobbleRound.dispose();
       textures.water.dispose();
+      textures.glow.dispose();
     };
   }, [textures]);
 
@@ -188,7 +210,7 @@ export function ZoneEnvironment({
     }
   });
 
-  // Per-zone outer foothills vs cloud banks
+  // Outer soft cloud pillows ONLY on sky-altitude zones (z0, z1, z3, z4 showcase their Nano Banana painted hills cleanly!)
   const valleyHills = useMemo(() => {
     if (zone.id === 'z2-danau-awan' || zone.id === 'z5-puncak-rahasia') {
       return [
@@ -199,15 +221,7 @@ export function ZoneEnvironment({
         { pos: [0, -0.6, -28] as [number, number, number], scale: [16, 4.2, 10] as [number, number, number], color: '#FFFDFB' },
       ];
     }
-    const base = zone.id === 'z3-hutan-lentera' ? '#36503B' : '#9FC188';
-    const alt = zone.id === 'z3-hutan-lentera' ? '#2E4533' : '#A9CA90';
-    return [
-      { pos: [-26, -1.5, -24] as [number, number, number], scale: [14, 7.5, 12] as [number, number, number], color: base },
-      { pos: [28, -1.5, -22] as [number, number, number], scale: [15, 8.2, 13] as [number, number, number], color: alt },
-      { pos: [-30, -1.8, 12] as [number, number, number], scale: [14, 6.4, 14] as [number, number, number], color: alt },
-      { pos: [30, -1.8, 16] as [number, number, number], scale: [13, 6.0, 14] as [number, number, number], color: base },
-      { pos: [0, -2.2, 32] as [number, number, number], scale: [18, 6.2, 12] as [number, number, number], color: alt },
-    ];
+    return [];
   }, [zone.id]);
 
   // Z3 stepping stone positions
@@ -241,9 +255,9 @@ export function ZoneEnvironment({
           />
         </mesh>
 
-        {/* Outer valley / cloud sea apron */}
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.08, 0]} name="SM_VALLEY_FLOOR">
-          <ringGeometry args={[17.8, 56, 48]} />
+        {/* Outer valley / cloud sea apron reaching cleanly past the r=90 skybox cylinder */}
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.06, 0]} name="SM_VALLEY_FLOOR">
+          <ringGeometry args={[17.8, 96, 48]} />
           <meshStandardMaterial color={APRON_COLOR[zone.id]} roughness={0.96} />
         </mesh>
 
@@ -255,28 +269,28 @@ export function ZoneEnvironment({
           </mesh>
         ))}
 
-        {/* Z0 Pelataran: Grand hub plaza + radial walkways to West, North & East portals */}
+        {/* Z0 Pelataran: Grand hub plaza + properly proportioned cobblestone paths */}
         {zone.id === 'z0-pelataran' && (
           <group position={[0, 0.025, 0]}>
-            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 1]} receiveShadow>
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 1]} receiveShadow>
               <circleGeometry args={[4.6, 36]} />
-              <meshStandardMaterial map={textures.cobbleRound} roughness={0.86} />
+              <meshStandardMaterial map={textures.cobbleRound} roughness={0.86} polygonOffset polygonOffsetFactor={-2} />
             </mesh>
-            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.005, 7]} receiveShadow>
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.004, 7]} receiveShadow>
               <planeGeometry args={[3.4, 13.5]} />
-              <meshStandardMaterial map={textures.cobble} roughness={0.86} />
+              <meshStandardMaterial map={textures.cobbleVert} roughness={0.86} polygonOffset polygonOffsetFactor={-1} />
             </mesh>
             <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-6.5, 0.005, 2.4]} receiveShadow>
               <planeGeometry args={[11.5, 2.8]} />
-              <meshStandardMaterial map={textures.cobble} roughness={0.86} />
+              <meshStandardMaterial map={textures.cobbleHoriz} roughness={0.86} polygonOffset polygonOffsetFactor={-1} />
             </mesh>
             <mesh rotation={[-Math.PI / 2, 0, 0]} position={[6.5, 0.005, 2.4]} receiveShadow>
               <planeGeometry args={[11.5, 2.8]} />
-              <meshStandardMaterial map={textures.cobble} roughness={0.86} />
+              <meshStandardMaterial map={textures.cobbleHoriz} roughness={0.86} polygonOffset polygonOffsetFactor={-1} />
             </mesh>
-            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.005, -6.5]} receiveShadow>
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.004, -6.5]} receiveShadow>
               <planeGeometry args={[2.8, 12.2]} />
-              <meshStandardMaterial map={textures.cobble} roughness={0.86} />
+              <meshStandardMaterial map={textures.cobbleVert} roughness={0.86} polygonOffset polygonOffsetFactor={-1} />
             </mesh>
             {/* Stepping stones toward Gazebo & Kastel Harapan */}
             {[
@@ -288,7 +302,7 @@ export function ZoneEnvironment({
             ].map(([sx, sz], i) => (
               <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[sx, 0.008, sz]} receiveShadow>
                 <circleGeometry args={[0.92, 16]} />
-                <meshStandardMaterial map={textures.cobbleRound} roughness={0.86} />
+                <meshStandardMaterial map={textures.cobbleRound} roughness={0.86} polygonOffset polygonOffsetFactor={-1} />
               </mesh>
             ))}
           </group>
@@ -297,13 +311,13 @@ export function ZoneEnvironment({
         {/* Z1 Taman Bunga: Circular gazebo walk & soft warm flower-bed soil rings */}
         {zone.id === 'z1-taman-bunga' && (
           <group position={[0, 0.02, 0]}>
-            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]}>
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.006, 0]} receiveShadow>
               <ringGeometry args={[3.0, 5.2, 40]} />
               <meshStandardMaterial map={textures.cobbleRound} roughness={0.86} />
             </mesh>
-            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[8.6, 0.004, 2.5]}>
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[8.6, 0.004, 2.5]} receiveShadow>
               <planeGeometry args={[8.5, 2.6]} />
-              <meshStandardMaterial map={textures.cobble} roughness={0.86} />
+              <meshStandardMaterial map={textures.cobbleHoriz} roughness={0.86} />
             </mesh>
             {/* Warm flower bed rings */}
             {[
@@ -410,13 +424,13 @@ export function ZoneEnvironment({
               <meshStandardMaterial color="#DFD3C5" roughness={0.86} />
             </mesh>
             {/* Grand forecourt plaza & south entrance path */}
-            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.04, -2.6]}>
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.04, -2.6]} receiveShadow>
               <planeGeometry args={[12.5, 8.2]} />
-              <meshStandardMaterial map={textures.cobble} roughness={0.84} />
+              <meshStandardMaterial map={textures.cobbleCourt} roughness={0.84} />
             </mesh>
-            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.04, 10.6]}>
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.04, 10.6]} receiveShadow>
               <planeGeometry args={[4.4, 7.6]} />
-              <meshStandardMaterial map={textures.cobble} roughness={0.84} />
+              <meshStandardMaterial map={textures.cobbleVert} roughness={0.84} />
             </mesh>
           </group>
         )}
@@ -450,16 +464,20 @@ export function ZoneEnvironment({
           </group>
         )}
 
-        {/* Floating golden fireflies / magical sunset motes */}
+        {/* Soft round glowing fireflies (radial orb sprite, zero square pixels!) */}
         <points ref={motesRef}>
           <bufferGeometry>
             <bufferAttribute attach="attributes-position" args={[motePositions, 3]} />
           </bufferGeometry>
           <pointsMaterial
-            color={zone.id === 'z3-hutan-lentera' ? '#FFE27A' : '#FFF2A8'}
-            size={zone.id === 'z3-hutan-lentera' ? 0.24 : 0.18}
+            map={textures.glow}
+            color={zone.id === 'z3-hutan-lentera' ? '#FFE27A' : '#FFF2B8'}
+            size={zone.id === 'z3-hutan-lentera' ? 0.52 : 0.36}
             transparent
             opacity={0.85}
+            alphaTest={0.02}
+            depthWrite={false}
+            blending={THREE.AdditiveBlending}
             sizeAttenuation
           />
         </points>
@@ -500,11 +518,12 @@ export function ZoneEnvironment({
               />
               {lanternGlowPos && (
                 <mesh position={lanternGlowPos}>
-                  <sphereGeometry args={[(p.kind === 'mushroom-lamp' ? 0.62 : 0.52) * sc, 12, 10]} />
+                  <sphereGeometry args={[(p.kind === 'mushroom-lamp' ? 0.48 : 0.42) * sc, 12, 10]} />
                   <meshBasicMaterial
                     color="#FFD97D"
                     transparent
-                    opacity={zone.id === 'z3-hutan-lentera' ? 0.38 : 0.24}
+                    opacity={zone.id === 'z3-hutan-lentera' ? 0.26 : 0.15}
+                    blending={THREE.AdditiveBlending}
                     depthWrite={false}
                   />
                 </mesh>
@@ -587,9 +606,10 @@ export function ZoneEnvironment({
             >
               <circleGeometry args={[1.04, 24]} />
               <meshBasicMaterial
-                color={targetUnlocked ? '#FFE8C2' : '#C7C1CC'}
+                color={targetUnlocked ? '#FFE8B8' : '#C7C1CC'}
                 transparent
-                opacity={targetUnlocked ? 0.34 : 0.22}
+                opacity={targetUnlocked ? 0.16 : 0.12}
+                blending={THREE.AdditiveBlending}
                 side={THREE.DoubleSide}
                 depthWrite={false}
               />
@@ -603,7 +623,7 @@ export function ZoneEnvironment({
         );
       })}
 
-      {/* Interactive Nailong Citizen NPCs with ambient peer-to-peer banter */}
+      {/* Living Interactive Nailong Citizens: roaming, approaching, and chatting pairs */}
       {interactions.map((item, idx) => {
         const isSpeaker = activeBanter?.speakerId === item.id;
         const isListener = activeBanter?.listenerId === item.id;
@@ -622,7 +642,8 @@ export function ZoneEnvironment({
             reducedMotion={reducedMotion}
             visualStyle={citizenVisualStyle}
             banterText={isSpeaker ? activeBanter.text : null}
-            chatPeerPosition={peerId ? interactionPosMap.get(peerId) ?? null : null}
+            chatPeerId={peerId}
+            fallbackPeerPos={peerId ? interactionPosMap.get(peerId) ?? null : null}
             onSelect={onSelectHotspot}
           />
         );

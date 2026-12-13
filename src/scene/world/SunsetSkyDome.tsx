@@ -74,14 +74,14 @@ export function SunsetSkyDome({ zoneId, reducedMotion }: SunsetSkyDomeProps) {
   return (
     <group name="ZONE_SKY_BACKDROP">
       {/* Upper zenith dome */}
-      <mesh position={[0, 12, 0]} scale={[-1, 1, 1]}>
+      <mesh position={[0, 8, 0]} scale={[-1, 1, 1]}>
         <sphereGeometry args={[104, 24, 16]} />
         <meshBasicMaterial color={ZENITH_COLOR[zoneId]} side={THREE.BackSide} depthWrite={false} />
       </mesh>
 
-      {/* 360-degree HD panorama cylinder */}
-      <mesh position={[0, 16, 0]} rotation={[0, -Math.PI * 0.52, 0]}>
-        <cylinderGeometry args={[86, 86, 56, 48, 1, true]} />
+      {/* 360-degree HD panorama cylinder aligned cleanly to camera horizon level */}
+      <mesh position={[0, 4.5, 0]} rotation={[0, -Math.PI * 0.52, 0]}>
+        <cylinderGeometry args={[90, 90, 48, 48, 1, true]} />
         <meshBasicMaterial map={skyTex} side={THREE.BackSide} fog={false} depthWrite={false} />
       </mesh>
 

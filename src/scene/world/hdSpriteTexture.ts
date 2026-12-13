@@ -30,14 +30,16 @@ export function loadKeyedSpriteTexture(url: string): Promise<THREE.CanvasTexture
       const visited = new Uint8Array(size * size);
       const bgMask = new Uint8Array(size * size);
 
-      const isNearWhiteBg = (idx: number) => {
+      const isNearWhiteBg = (idx: number, yPos: number) => {
         const r = data[idx];
         const g = data[idx + 1];
         const b = data[idx + 2];
         const maxC = Math.max(r, g, b);
         const minC = Math.min(r, g, b);
-        // High brightness + low saturation = studio white backdrop (also removes soft grey floor AO fringe)
-        return minC > 220 && maxC - minC < 24;
+        // Studio white backdrop + slightly softer grey floor contact shadow near bottom edge
+        if (minC > 214 && maxC - minC < 26) return true;
+        if (yPos > size * 0.78 && minC > 186 && maxC - minC < 20) return true;
+        return false;
       };
 
       const queue = new Int32Array(size * size);
@@ -48,7 +50,7 @@ export function loadKeyedSpriteTexture(url: string): Promise<THREE.CanvasTexture
         const p = y * size + x;
         if (visited[p]) return;
         visited[p] = 1;
-        if (isNearWhiteBg(p * 4)) {
+        if (isNearWhiteBg(p * 4, y)) {
           bgMask[p] = 1;
           queue[tail++] = p;
         }

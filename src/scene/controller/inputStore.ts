@@ -53,6 +53,13 @@ export const worldInput: WorldInputState = {
   playerFacing: 0,
 };
 
+/**
+ * Live mutable XZ positions of every Nailong citizen in the active zone.
+ * Updated at 60fps by roaming/approaching NPCs without React re-renders,
+ * so player collision, hotspot proximity, and minimap stay 100% synced!
+ */
+export const npcLivePositions = new Map<string, { x: number; z: number }>();
+
 export const spikeTelemetry: SpikeTelemetrySnapshot = {
   fps: 0,
   p95FrameMs: 0,

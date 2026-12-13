@@ -11,7 +11,7 @@ import {
   NPC_COLLIDER_RADIUS,
   resolveFullKinematicPosition,
 } from '../controller/collision';
-import { getIntentVector, worldInput } from '../controller/inputStore';
+import { getIntentVector, npcLivePositions, worldInput } from '../controller/inputStore';
 import { GlbModel } from './GlbModel';
 
 interface CharacterControllerProps {
@@ -69,21 +69,15 @@ export function CharacterController({
   const dustCooldownRef = useRef(0);
   const cheerTimerRef = useRef(0);
 
-  const collisionConfig = useMemo(() => {
+  const staticCollisionConfig = useMemo(() => {
     const derived = getDerivedZoneColliders(zone.id);
-    const npcCircles = interactions.map((item) => ({
-      id: `NPC_COL_${item.id}`,
-      x: item.position[0],
-      z: item.position[2],
-      radius: NPC_COLLIDER_RADIUS,
-    }));
     return {
       bounds: zone.playableBounds,
       playableRadius: derived.playableRadius,
       boxes: [...zone.colliders, ...derived.boxes],
-      circles: [...derived.circles, ...npcCircles],
+      staticCircles: derived.circles,
     };
-  }, [zone.id, zone.playableBounds, zone.colliders, interactions]);
+  }, [zone.id, zone.playableBounds, zone.colliders]);
 
   const initialGroundY = getWalkableElevation(zone.spawnPoint[0], zone.spawnPoint[2], zone.id);
   const posRef = useRef(new THREE.Vector3(zone.spawnPoint[0], initialGroundY, zone.spawnPoint[2]));
@@ -181,12 +175,27 @@ export function CharacterController({
       const prevX = posRef.current.x;
       const prevZ = posRef.current.z;
 
+      const liveNpcCircles = interactions.map((item) => {
+        const live = npcLivePositions.get(item.id);
+        return {
+          id: `NPC_COL_${item.id}`,
+          x: live ? live.x : item.position[0],
+          z: live ? live.z : item.position[2],
+          radius: NPC_COLLIDER_RADIUS,
+        };
+      });
+
       const resolved = resolveFullKinematicPosition(
         {
           x: prevX + moveX * MOVE_SPEED * dt,
           z: prevZ + moveZ * MOVE_SPEED * dt,
         },
-        collisionConfig,
+        {
+          bounds: staticCollisionConfig.bounds,
+          playableRadius: staticCollisionConfig.playableRadius,
+          boxes: staticCollisionConfig.boxes,
+          circles: [...staticCollisionConfig.staticCircles, ...liveNpcCircles],
+        },
       );
 
       movedDist = Math.hypot(resolved.x - prevX, resolved.z - prevZ);
@@ -322,9 +331,15 @@ export function CharacterController({
       mat.opacity = (1 - p) * 0.9;
     });
 
+    const liveInteractions = interactions.map((item) => {
+      const live = npcLivePositions.get(item.id);
+      return live
+        ? { ...item, position: [live.x, item.position[1], live.z] as [number, number, number] }
+        : item;
+    });
     const nearest = findNearestHotspot(
       { x: posRef.current.x, z: posRef.current.z },
-      interactions,
+      liveInteractions,
     );
     const nearestId = nearest?.id ?? null;
     if (nearestId !== lastNearbyRef.current) {

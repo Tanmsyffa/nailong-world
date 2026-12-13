@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../../components/Icon';
 import type { InteractionManifestItem, ZoneManifestItem } from '../../content/types';
-import { spikeTelemetry, worldInput } from '../../scene/controller/inputStore';
+import { npcLivePositions, spikeTelemetry, worldInput } from '../../scene/controller/inputStore';
 import { useDialogFocus } from '../../utils/useDialogFocus';
 import { VirtualJoystick } from './VirtualJoystick';
 
@@ -60,6 +60,7 @@ export function WorldHud({
 }: WorldHudProps) {
   const [showDomObjects, setShowDomObjects] = useState(false);
   const [miniPos, setMiniPos] = useState({ x: 32, y: 32 });
+  const [miniNpcs, setMiniNpcs] = useState<Array<{ id: string; x: number; y: number }>>([]);
   const [diag, setDiag] = useState({ ...spikeTelemetry });
   const drawerRef = useRef<HTMLElement>(null);
   useDialogFocus(drawerRef, showDomObjects);
@@ -87,12 +88,24 @@ export function WorldHud({
         x: 10 + Math.max(0, Math.min(1, nx)) * 44,
         y: 10 + Math.max(0, Math.min(1, nz)) * 44,
       });
+      setMiniNpcs(
+        interactions.map((item) => {
+          const live = npcLivePositions.get(item.id);
+          const lx = live ? live.x : item.position[0];
+          const lz = live ? live.z : item.position[2];
+          return {
+            id: item.id,
+            x: 10 + Math.max(0, Math.min(1, (lx - minX) / (maxX - minX))) * 44,
+            y: 10 + Math.max(0, Math.min(1, (lz - minZ) / (maxZ - minZ))) * 44,
+          };
+        }),
+      );
       if (showDiagnostics) {
         setDiag({ ...spikeTelemetry });
       }
     }, 180);
     return () => window.clearInterval(id);
-  }, [zone.playableBounds, showDiagnostics, photoMode]);
+  }, [zone.playableBounds, interactions, showDiagnostics, photoMode]);
 
   // Clean unobstructed Photo Mode for taking screenshots with Nailong
   if (photoMode) {
@@ -208,9 +221,10 @@ export function WorldHud({
           <circle cx="32" cy="32" r="30" fill="#F6EEDC" stroke="#E9E0DB" strokeWidth="2" />
           <circle cx="32" cy="32" r="22" fill="#DDE9DB" />
           {interactions.map((item) => {
+            const liveDot = miniNpcs.find((n) => n.id === item.id);
             const [minX, maxX, minZ, maxZ] = zone.playableBounds;
-            const ix = 10 + ((item.position[0] - minX) / (maxX - minX)) * 44;
-            const iz = 10 + ((item.position[2] - minZ) / (maxZ - minZ)) * 44;
+            const ix = liveDot ? liveDot.x : 10 + ((item.position[0] - minX) / (maxX - minX)) * 44;
+            const iz = liveDot ? liveDot.y : 10 + ((item.position[2] - minZ) / (maxZ - minZ)) * 44;
             const done = completedIds.includes(item.id);
             return (
               <circle

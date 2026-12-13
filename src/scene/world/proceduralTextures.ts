@@ -173,3 +173,20 @@ export function createWaterTexture(repeat = 5): THREE.CanvasTexture {
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
+
+/**
+ * Soft glowing radial orb sprite texture so floating fireflies render as warm round motes
+ * instead of default hard square pixels.
+ */
+export function createSoftGlowTexture(): THREE.CanvasTexture {
+  const [canvas, ctx] = createCanvas(64);
+  const grad = ctx.createRadialGradient(32, 32, 2, 32, 32, 30);
+  grad.addColorStop(0, 'rgba(255, 252, 224, 1)');
+  grad.addColorStop(0.35, 'rgba(255, 234, 165, 0.72)');
+  grad.addColorStop(1, 'rgba(255, 220, 140, 0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 64, 64);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}

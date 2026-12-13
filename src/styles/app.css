@@ -1877,22 +1877,27 @@ ol {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  max-width: 210px;
-  padding: 7px 10px;
+  width: max-content;
+  min-width: 155px;
+  max-width: 240px;
+  padding: 8px 12px;
   border-radius: 12px;
   background: var(--color-surface);
   border: 1.5px solid var(--color-border);
   color: var(--color-ink);
   font-family: var(--font-ui);
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   line-height: 1.38;
+  text-align: left;
+  white-space: normal;
   box-shadow: 0 4px 12px rgba(52, 42, 61, 0.14);
 }
 
 .npc-banter-bubble strong {
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   font-weight: 800;
   color: var(--color-action);
+  white-space: nowrap;
 }
 
 .npc-banter-bubble::after {
