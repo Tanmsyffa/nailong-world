@@ -160,17 +160,6 @@ ol {
   border-color: #d6c9c2;
 }
 
-.btn-surface {
-  background: var(--color-surface);
-  color: var(--color-ink);
-  border-color: var(--color-border);
-  justify-content: flex-start;
-}
-
-.btn-surface:hover:not(:disabled) {
-  background: #f6efe7;
-}
-
 .btn-block {
   width: 100%;
 }
@@ -197,13 +186,6 @@ ol {
 
 .btn-link:hover {
   color: var(--color-action-deep);
-}
-
-.button-stack {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  width: 100%;
 }
 
 /* Balanced responsive CTA rows: full-width stacked on phones, crisp aligned row on >=520px */

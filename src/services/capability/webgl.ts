@@ -4,7 +4,7 @@ export interface RuntimeCapabilities {
   isTouchLikely: boolean;
 }
 
-export function detectWebGLSupport(): boolean {
+function detectWebGLSupport(): boolean {
   if (typeof window === 'undefined' || typeof document === 'undefined') return false;
   try {
     const canvas = document.createElement('canvas');
@@ -17,12 +17,12 @@ export function detectWebGLSupport(): boolean {
   }
 }
 
-export function detectPrefersReducedMotion(): boolean {
+function detectPrefersReducedMotion(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-export function detectTouchLikely(): boolean {
+function detectTouchLikely(): boolean {
   if (typeof window === 'undefined') return false;
   return (
     'ontouchstart' in window ||

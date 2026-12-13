@@ -36,6 +36,45 @@ export interface PersistedProgress {
 }
 
 const STORAGE_KEY = 'nww_progress_v1';
+const SAFE_ID_PATTERN = /^[a-z0-9_-]{1,64}$/i;
+const MAX_STORED_IDS = 120;
+
+function sanitizeIdList(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const item of raw) {
+    if (typeof item === 'string' && SAFE_ID_PATTERN.test(item) && !seen.has(item)) {
+      seen.add(item);
+      out.push(item);
+      if (out.length >= MAX_STORED_IDS) break;
+    }
+  }
+  return out;
+}
+
+function sanitizeZoneList(raw: unknown, fallback: ZoneId[]): ZoneId[] {
+  if (!Array.isArray(raw)) return fallback;
+  const seen = new Set<ZoneId>();
+  const out: ZoneId[] = [];
+  for (const item of raw) {
+    if (
+      typeof item === 'string' &&
+      VALID_ZONE_IDS.includes(item as ZoneId) &&
+      !seen.has(item as ZoneId)
+    ) {
+      seen.add(item as ZoneId);
+      out.push(item as ZoneId);
+    }
+  }
+  return out.length > 0 ? out : fallback;
+}
+
+function sanitizeWishText(raw: unknown): string {
+  if (typeof raw !== 'string') return '';
+  // Strip non-printable ASCII control chars except newline (\n) and bound length
+  return raw.replace(/[\u0000-\u0009\u000B-\u001F\u007F]/g, '').slice(0, 500);
+}
 
 export function createDefaultProgress(prefersReducedMotion: boolean, webglSupported: boolean): PersistedProgress {
   return {
@@ -88,32 +127,28 @@ export function loadProgress(
     if (!raw) {
       return { progress: fallback, storageAvailable: true };
     }
-    const parsed = JSON.parse(raw) as Partial<PersistedProgress>;
+    const parsedRaw: unknown = JSON.parse(raw);
+    if (!parsedRaw || typeof parsedRaw !== 'object' || Array.isArray(parsedRaw)) {
+      return { progress: fallback, storageAvailable: true };
+    }
+    const parsed = parsedRaw as Partial<PersistedProgress>;
     if (parsed.schemaVersion !== 1) {
       return { progress: fallback, storageAvailable: true };
     }
-    const prefs = parsed.preferences ?? fallback.preferences;
+    const rawPrefs =
+      parsed.preferences && typeof parsed.preferences === 'object' && !Array.isArray(parsed.preferences)
+        ? parsed.preferences
+        : fallback.preferences;
     return {
       storageAvailable: true,
       progress: {
         schemaVersion: 1,
-        visitedZones: Array.isArray(parsed.visitedZones) && parsed.visitedZones.length > 0
-          ? (parsed.visitedZones as ZoneId[])
-          : fallback.visitedZones,
-        completedInteractions: Array.isArray(parsed.completedInteractions)
-          ? parsed.completedInteractions.filter((x): x is string => typeof x === 'string')
-          : [],
-        readJournalIds: Array.isArray(parsed.readJournalIds)
-          ? parsed.readJournalIds.filter((x): x is string => typeof x === 'string')
-          : [],
-        unlockedMemories: Array.isArray(parsed.unlockedMemories)
-          ? parsed.unlockedMemories.filter((x): x is string => typeof x === 'string')
-          : [],
-        claimedVouchers: Array.isArray(parsed.claimedVouchers)
-          ? parsed.claimedVouchers.filter((x): x is string => typeof x === 'string')
-          : [],
-        birthdayWish:
-          typeof parsed.birthdayWish === 'string' ? parsed.birthdayWish.slice(0, 500) : '',
+        visitedZones: sanitizeZoneList(parsed.visitedZones, fallback.visitedZones),
+        completedInteractions: sanitizeIdList(parsed.completedInteractions),
+        readJournalIds: sanitizeIdList(parsed.readJournalIds),
+        unlockedMemories: sanitizeIdList(parsed.unlockedMemories),
+        claimedVouchers: sanitizeIdList(parsed.claimedVouchers),
+        birthdayWish: sanitizeWishText(parsed.birthdayWish),
         onboardingDismissed: Boolean(parsed.onboardingDismissed),
         lastZoneId:
           typeof parsed.lastZoneId === 'string' &&
@@ -128,11 +163,11 @@ export function loadProgress(
             ? parsed.lastScreen
             : undefined,
         preferences: {
-          reducedMotion: Boolean(prefs.reducedMotion ?? prefersReducedMotion),
-          highContrast: Boolean(prefs.highContrast ?? false),
-          textScale: prefs.textScale === 'md' || prefs.textScale === 'lg' ? prefs.textScale : 'sm',
-          renderMode: !webglSupported ? '2d' : prefs.renderMode === '2d' ? '2d' : '3d',
-          citizenVisualStyle: prefs.citizenVisualStyle === '3d-glb' ? '3d-glb' : 'hd-25d',
+          reducedMotion: Boolean(rawPrefs.reducedMotion ?? prefersReducedMotion),
+          highContrast: Boolean(rawPrefs.highContrast ?? false),
+          textScale: rawPrefs.textScale === 'md' || rawPrefs.textScale === 'lg' ? rawPrefs.textScale : 'sm',
+          renderMode: !webglSupported ? '2d' : rawPrefs.renderMode === '2d' ? '2d' : '3d',
+          citizenVisualStyle: rawPrefs.citizenVisualStyle === '3d-glb' ? '3d-glb' : 'hd-25d',
           // Always restore audio as OFF on fresh load to guarantee zero unexpected autoplay (ADR-007)
           audioEnabled: false,
         },

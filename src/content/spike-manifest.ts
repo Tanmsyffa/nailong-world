@@ -384,6 +384,7 @@ export const SPIKE_MANIFEST: ExperienceManifest = {
       title: 'Nailong Pelukis',
       citizenRole: 'Pelukis Taman',
       citizenModelPath: '/assets/3d/citizens/nailong-pelukis.glb',
+      citizenPortraitPath: '/assets/2d/citizens/nailong-pelukis.jpg',
       summary:
         '"Aku sedang mencoba melukis warna sore di taman ini, tapi sepertinya warna aslinya jauh lebih hangat kalau dilihat langsung bersama orang yang tepat."',
       action: 'open-dialog',

@@ -4,7 +4,7 @@ import { useGSAP } from '@gsap/react';
 
 gsap.registerPlugin(useGSAP);
 
-export const MOTION_DUR = {
+const MOTION_DUR = {
   quick: 0.16,
   base: 0.28,
   scene: 0.9,

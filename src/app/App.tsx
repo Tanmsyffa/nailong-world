@@ -61,7 +61,10 @@ export function App() {
   const [photoMode, setPhotoMode] = useState(false);
 
   const debugMode = useMemo(
-    () => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('debug') === '1',
+    () =>
+      import.meta.env.DEV &&
+      typeof window !== 'undefined' &&
+      new URLSearchParams(window.location.search).get('debug') === '1',
     [],
   );
 

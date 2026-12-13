@@ -61,24 +61,17 @@ Index lengkap: [DOCUMENT-INDEX.md](docs/DOCUMENT-INDEX.md).
 7. Jalankan UAT dan release gate; jangan menyatakan lulus tanpa bukti.
 
 
-## v1.2 — Apa yang baru
-Scope dunia diperluas menjadi **semi-open world** (6 zona bersambung, karakter berjalan bebas, peta, jurnal, sinematik GSAP). Baca `docs/28-CHANGELOG-V1.2.md` dulu.
-
-| Baru | Lokasi |
+## Struktur Proyek Saat Ini
+| Folder / File | Fungsi |
 |---|---|
-| Desain dunia | `docs/24-OPEN-WORLD-DESIGN.md` |
-| Spesifikasi motion (GSAP) | `docs/25-MOTION-SPEC.md` |
-| Daftar kebutuhan aset + lembar ukur spike | `docs/26-ASSET-REQUIREMENTS-LIST.md` |
-| Mockup v2 (22 layar) + kontras terhitung | `mockups/`, `docs/27-MOCKUP-V2-INVENTORY.md` |
-| Changelog dan dampak | `docs/28-CHANGELOG-V1.2.md` |
-| Token, ikon, font, ikon PWA | `assets/tokens`, `assets/icons`, `assets/fonts`, `assets/pwa` |
-| Skema konten + validator build-time | `content/`, `scripts/validate-content.mjs` |
-| Generator mockup | `mockups/build/` |
-| Mockup v1 (arsip) | `mockups/archive/v1/` |
+| `src/` | Aplikasi React + TypeScript + Three.js (R3F) + GSAP (6 zona 3D, 19 warga Nailong, mode 2D fallback, dan Babak Akhir 4 tahap) |
+| `public/assets/` | Aset produksi aktif: model `.glb`, potret warga HD `.jpg`, 6 skybox zona HD `.jpg`, dan tekstur tanah/jalan |
+| `public/fonts/` & `public/icons/` | Font lokal (`Fraunces` & `Nunito Sans` + lisensi OFL) serta ikon PWA |
+| `content/` & `scripts/` | Skema konten, validator manifest, serta skrip generator/impor aset `.glb` |
+| `docs/` | Dokumentasi produk, UX, arsitektur, keamanan, dan rencana QA |
+| `vercel.json` | Konfigurasi rewrite SPA, cache aset, serta header keamanan HTTP & CSP |
 
-Mockup adalah referensi visual statis, bukan UI yang diimplementasikan. Mulai agen implementasi dari `docs/23-AGENT-START-HERE.md`.
-
-### Menjalankan Fase 0–1 (Technical Spike & Vertical Slice)
+### Menjalankan Secara Lokal
 ```bash
 npm install
 npm run dev              # Jalankan dev server Vite
@@ -88,6 +81,7 @@ npm run validate:content # Validasi template manifest
 npm run build            # Build produksi + PWA service worker
 ```
 
-### Status verifikasi
-- **Sudah ada & terverifikasi di lokal:** validator konten (mode template), scaffold React + TypeScript + Vite + R3F + GSAP + PWA, vertical slice 2 zona 3D (`Pelataran` & `Taman Bunga`) + 2D fallback setara, dan unit test state machine/collision/persistence.
-- **Belum dilakukan (tidak diklaim lulus):** pengujian & pengisian lembar ukur perangkat nyata (`docs/26-ASSET-REQUIREMENTS-LIST.md` §5), integrasi aset 3D berlisensi, konten personal final dari owner, dan QA/UAT lengkap.
+### Catatan Sebelum Rilis Final
+- Lengkapi 4 foto & cerita pribadi (`mem-slot-01` s.d. `mem-slot-04`) di `src/content/spike-manifest.ts`.
+- Review teks kejutan Babak Akhir (lentera, kartu janji kecil, P.S. rahasia) di `src/content/finaleSurprises.ts`.
+- Lakukan uji perangkat nyata (mobile portrait/landscape, tablet, desktop) pada deployment HTTPS.

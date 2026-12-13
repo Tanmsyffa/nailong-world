@@ -36,9 +36,17 @@ if (magic !== 'glTF' || version !== 2) {
 const sizeMb = statSync(srcPath).size / (1024 * 1024);
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const cleanId = targetId.replace(/\.glb$/i, '');
+if (!/^[a-z0-9-]+$/i.test(cleanId)) {
+  console.error(`Invalid target-id "${targetId}". Only ASCII letters, digits, and hyphens are allowed.`);
+  process.exit(2);
+}
 const destDir = resolve(__dirname, '../public/assets/3d', bucket === 'props' ? 'props' : 'citizens');
 mkdirSync(destDir, { recursive: true });
 const destPath = resolve(destDir, `${cleanId}.glb`);
+if (!destPath.startsWith(destDir)) {
+  console.error('Refusing to write outside public/assets/3d/.');
+  process.exit(2);
+}
 
 copyFileSync(srcPath, destPath);
 console.log(`Imported ${cleanId}.glb (${sizeMb.toFixed(2)} MB) -> ${destPath}`);

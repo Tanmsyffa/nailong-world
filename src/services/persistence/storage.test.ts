@@ -69,4 +69,26 @@ describe('local persistence adapter (OD-09, QA-012, ADR-007)', () => {
     expect(loaded.storageAvailable).toBe(false);
     expect(saveProgress(loaded.progress, deniedStorage)).toBe(false);
   });
+
+  it('sanitizes tampered localStorage payloads (invalid zone IDs, unsafe IDs, control chars)', () => {
+    memStorage.setItem(
+      'nww_progress_v1',
+      JSON.stringify({
+        schemaVersion: 1,
+        visitedZones: ['z0-pelataran', '<script>alert(1)</script>', 'z2-danau-awan', 'z2-danau-awan'],
+        completedInteractions: ['hs-hub-signpost', '../etc/passwd', 'a'.repeat(120)],
+        claimedVouchers: ['voucher-meal', 'bad voucher with spaces'],
+        birthdayWish: 'Halo\u0000\u0007Sayang\nSelamat ulang tahun',
+        lastZoneId: '../../evil',
+        lastScreen: 'javascript:alert(1)',
+      }),
+    );
+    const loaded = loadProgress(false, true, memStorage);
+    expect(loaded.progress.visitedZones).toEqual(['z0-pelataran', 'z2-danau-awan']);
+    expect(loaded.progress.completedInteractions).toEqual(['hs-hub-signpost']);
+    expect(loaded.progress.claimedVouchers).toEqual(['voucher-meal']);
+    expect(loaded.progress.birthdayWish).toBe('HaloSayang\nSelamat ulang tahun');
+    expect(loaded.progress.lastZoneId).toBeUndefined();
+    expect(loaded.progress.lastScreen).toBeUndefined();
+  });
 });

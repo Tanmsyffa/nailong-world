@@ -2,7 +2,7 @@
 // Build-time content validation (SRS-FR-017). Zero dependencies. Node >= 18.
 // Usage: node scripts/validate-content.mjs <manifest.json> [--production]
 import { readFileSync, existsSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { dirname, relative, resolve } from "node:path";
 const [, , file, ...flags] = process.argv;
 const prod = flags.includes("--production");
 if (!file) { console.error("usage: validate-content.mjs <manifest.json> [--production]"); process.exit(2); }
@@ -24,7 +24,15 @@ const published = (o) => o.status === "published";
 for (const a of m.assets ?? []) {
   if (!published(a) && prod) continue;
   if (a.licenseStatus === "not-cleared" && prod) err(`asset ${a.id}: licenseStatus not-cleared (blocks production)`);
-  if (a.path && !existsSync(resolve(root, "." + a.path)) && prod) err(`asset ${a.id}: file not found at public${a.path}`);
+  if (a.path) {
+    const resolved = resolve(root, "." + a.path);
+    const rel = relative(root, resolved);
+    if (rel.startsWith("..") || rel.includes(":")) {
+      err(`asset ${a.id}: path escapes public/ directory (${a.path})`);
+    } else if (!existsSync(resolved) && prod) {
+      err(`asset ${a.id}: file not found at public${a.path}`);
+    }
+  }
   if (a.mediaType === "image" && !a.decorative && !a.altText) err(`asset ${a.id}: image needs altText or decorative:true`);
 }
 for (const z of m.zones ?? []) {

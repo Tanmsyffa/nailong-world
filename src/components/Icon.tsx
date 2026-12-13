@@ -2,7 +2,6 @@ import type { SVGProps } from 'react';
 
 export type IconName =
   | 'home'
-  | 'compass'
   | 'heart'
   | 'grid'
   | 'map'
@@ -11,7 +10,6 @@ export type IconName =
   | 'back'
   | 'close'
   | 'next'
-  | 'arrow'
   | 'hand'
   | 'sparkle'
   | 'lock'
@@ -28,7 +26,6 @@ export type IconName =
   | 'text'
   | 'info'
   | 'refresh'
-  | 'joystick'
   | 'users'
   | 'mountain'
   | 'camera'
@@ -68,13 +65,6 @@ function renderPaths(name: IconName) {
   switch (name) {
     case 'home':
       return <path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" />;
-    case 'compass':
-      return (
-        <>
-          <circle cx="12" cy="12" r="9" />
-          <path d="M15.5 8.5l-2 5-5 2 2-5z" />
-        </>
-      );
     case 'heart':
       return <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />;
     case 'grid':
@@ -114,8 +104,6 @@ function renderPaths(name: IconName) {
       return <path d="M6 6l12 12M18 6L6 18" />;
     case 'next':
       return <path d="M9 5l7 7-7 7" />;
-    case 'arrow':
-      return <path d="M5 12h14M13 6l6 6-6 6" />;
     case 'hand':
       return (
         <path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0 0V8.5a1.5 1.5 0 0 1 3 0V11m0 0v-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-3l-2-3.2a1.5 1.5 0 0 1 2.4-1.6L9 14" />
@@ -203,13 +191,6 @@ function renderPaths(name: IconName) {
     case 'refresh':
       return (
         <path d="M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5" />
-      );
-    case 'joystick':
-      return (
-        <>
-          <circle cx="12" cy="12" r="9" />
-          <circle cx="12" cy="12" r="3.5" />
-        </>
       );
     case 'mountain':
       return (
