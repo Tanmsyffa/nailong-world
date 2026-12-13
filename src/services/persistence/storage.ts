@@ -20,6 +20,8 @@ export interface PersistedProgress {
   completedInteractions: string[];
   readJournalIds: string[];
   unlockedMemories: string[];
+  claimedVouchers?: string[];
+  birthdayWish?: string;
   onboardingDismissed: boolean;
   lastZoneId?: ZoneId;
   lastScreen?: RestorableScreen;
@@ -107,6 +109,11 @@ export function loadProgress(
         unlockedMemories: Array.isArray(parsed.unlockedMemories)
           ? parsed.unlockedMemories.filter((x): x is string => typeof x === 'string')
           : [],
+        claimedVouchers: Array.isArray(parsed.claimedVouchers)
+          ? parsed.claimedVouchers.filter((x): x is string => typeof x === 'string')
+          : [],
+        birthdayWish:
+          typeof parsed.birthdayWish === 'string' ? parsed.birthdayWish.slice(0, 500) : '',
         onboardingDismissed: Boolean(parsed.onboardingDismissed),
         lastZoneId:
           typeof parsed.lastZoneId === 'string' &&

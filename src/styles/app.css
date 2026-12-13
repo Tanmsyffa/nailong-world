@@ -2367,8 +2367,774 @@ ol {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .finale-petals {
+  .finale-petals,
+  .finale-starfield {
     display: none;
+  }
+
+  .polaroid-inner {
+    transition: none;
+  }
+}
+
+/* ---------- Multi-Act Final Chapter Surprises ---------- */
+.finale-screen.is-starlit .finale-scrim {
+  background: rgba(34, 24, 44, 0.56);
+  transition: background 900ms var(--ease-soft);
+}
+
+.finale-starfield {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.finale-star {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: #fff3c6;
+  box-shadow: 0 0 10px rgba(255, 240, 178, 0.85);
+  animation: star-twinkle 3.2s ease-in-out infinite;
+}
+
+@keyframes star-twinkle {
+  0%, 100% { opacity: 0.3; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.25); }
+}
+
+.finale-stage-sheet {
+  width: min(640px, 100%);
+}
+
+.finale-top-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.finale-stepper {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.finale-step-pill {
+  min-height: 36px;
+  padding: 6px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-canvas);
+  color: var(--color-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--dur-quick) var(--ease-soft),
+    color var(--dur-quick) var(--ease-soft),
+    border-color var(--dur-quick) var(--ease-soft);
+}
+
+.finale-step-pill.is-active {
+  background: var(--color-butter);
+  border-color: var(--color-action);
+  color: var(--color-action);
+}
+
+.finale-act-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Act 1: Interactive Birthday Cake & Candles */
+.cake-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: var(--space-4) 0;
+  padding: var(--space-3) var(--space-3) var(--space-4);
+  border-radius: 18px;
+  background: var(--color-canvas);
+  border: 1px solid var(--color-border);
+}
+
+.cake-illustration {
+  width: min(260px, 100%);
+  height: auto;
+  display: block;
+}
+
+.candle-flame-group {
+  animation: candle-flicker 1.3s ease-in-out infinite alternate;
+}
+
+@keyframes candle-flicker {
+  0% { transform: rotate(-2deg) scaleY(0.96); }
+  100% { transform: rotate(2deg) scaleY(1.06); }
+}
+
+.candle-smoke {
+  stroke-dasharray: 40;
+  animation: smoke-rise 2.4s ease-out forwards;
+}
+
+@keyframes smoke-rise {
+  0% { stroke-dashoffset: 40; opacity: 0.9; transform: translateY(4px); }
+  100% { stroke-dashoffset: 0; opacity: 0; transform: translateY(-14px); }
+}
+
+.blow-meter {
+  width: min(220px, 85%);
+  height: 7px;
+  margin-top: var(--space-2);
+  border-radius: 999px;
+  background: var(--color-border);
+  overflow: hidden;
+}
+
+.blow-meter-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--color-action);
+  transition: width 60ms linear;
+}
+
+.candle-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.blow-hold-btn {
+  width: min(320px, 100%);
+  user-select: none;
+  touch-action: none;
+}
+
+.blow-hold-btn.is-blowing {
+  transform: scale(0.985);
+}
+
+.quiet-helper-text {
+  margin: var(--space-1) 0 0;
+  font-size: 0.84rem;
+  color: var(--color-muted);
+  text-align: center;
+  line-height: 1.5;
+}
+
+/* Act 2: Sky Lanterns */
+.lantern-sky-canvas {
+  position: relative;
+  height: 230px;
+  margin-top: var(--space-4);
+  border-radius: 18px;
+  background: linear-gradient(180deg, #2d233a 0%, #4b3855 58%, #7a5869 100%);
+  border: 1px solid rgba(255, 240, 214, 0.25);
+  overflow: hidden;
+}
+
+.sky-lantern-btn {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 600ms var(--ease-soft);
+}
+
+.sky-lantern-btn.is-lit {
+  transform: translate(-50%, -66%);
+}
+
+.lantern-body {
+  position: relative;
+  width: 34px;
+  height: 42px;
+  border-radius: 12px 12px 9px 9px;
+  background: #f5d89e;
+  border: 1.5px solid #fff2cf;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 14px rgba(255, 206, 118, 0.38);
+  transition: box-shadow 350ms var(--ease-soft), background 350ms var(--ease-soft);
+}
+
+.sky-lantern-btn.is-lit .lantern-body {
+  background: #ffeaad;
+  box-shadow: 0 0 22px rgba(255, 218, 128, 0.82);
+}
+
+.sky-lantern-btn.is-selected .lantern-body {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+.lantern-num {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #5b3720;
+}
+
+.lantern-caption {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #fff6ea;
+  text-shadow: 0 1px 4px rgba(24, 15, 32, 0.85);
+  white-space: nowrap;
+}
+
+.lantern-reading-card {
+  margin-top: var(--space-3);
+  padding: var(--space-4);
+  border-radius: 16px;
+  background: var(--color-canvas);
+  border: 1px solid var(--color-border);
+  min-height: 118px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.lantern-reading-text {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--color-ink);
+}
+
+.lantern-reading-placeholder {
+  margin: auto 0;
+  font-size: 0.92rem;
+  color: var(--color-muted);
+  text-align: center;
+}
+
+.lantern-counter {
+  margin-top: auto;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+/* Act 3: Flip-able Polaroid Stack */
+.polaroid-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-4) 0;
+}
+
+.polaroid-card {
+  width: min(310px, 100%);
+  height: 360px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  perspective: 1100px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.polaroid-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 580ms var(--ease-soft);
+}
+
+.polaroid-card.is-flipped .polaroid-inner {
+  transform: rotateY(180deg);
+}
+
+.polaroid-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 14px;
+  background: #fffdf9;
+  border: 1px solid var(--color-border);
+  box-shadow: 0 12px 26px rgba(52, 42, 61, 0.11);
+  padding: 16px 16px 18px;
+  display: flex;
+  flex-direction: column;
+}
+
+.polaroid-photo-frame {
+  flex: 1;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #f5ede3;
+  border: 1px solid #e7dbd0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.polaroid-photo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.polaroid-empty-frame {
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  color: var(--color-muted);
+}
+
+.polaroid-empty-frame strong {
+  font-size: 0.92rem;
+  color: var(--color-ink);
+}
+
+.polaroid-empty-frame small {
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.polaroid-front-footer {
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.polaroid-caption {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.polaroid-flip-hint {
+  font-size: 0.76rem;
+  color: var(--color-action);
+  font-weight: 600;
+}
+
+.polaroid-back {
+  transform: rotateY(180deg);
+  background: #fbf6ee;
+  justify-content: space-between;
+  padding: 22px 20px;
+}
+
+.polaroid-back-title {
+  margin: var(--space-2) 0;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  color: var(--color-ink);
+}
+
+.polaroid-back-body {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.65;
+  color: var(--color-ink-soft);
+  flex: 1;
+}
+
+.polaroid-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.polaroid-index-label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--color-muted);
+  min-width: 44px;
+  text-align: center;
+}
+
+/* Act 4: Wax-Sealed Envelope */
+.wax-envelope-btn {
+  position: relative;
+  width: min(380px, 100%);
+  margin: var(--space-5) auto var(--space-2);
+  padding: 46px 24px 28px;
+  border-radius: 16px;
+  border: 1.5px solid #dec9b9;
+  background: #fbf4ea;
+  box-shadow: 0 14px 30px rgba(52, 42, 61, 0.12);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform var(--dur-quick) var(--ease-soft),
+    box-shadow var(--dur-quick) var(--ease-soft);
+}
+
+.wax-envelope-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 34px rgba(52, 42, 61, 0.16);
+}
+
+.envelope-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 54px;
+  background: #f3e6d6;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  border-bottom: 1px solid #dec9b9;
+}
+
+.envelope-address {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin-top: 12px;
+}
+
+.envelope-address small {
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-action);
+  font-weight: 600;
+}
+
+.envelope-address strong {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  color: var(--color-ink);
+}
+
+.wax-seal-crest {
+  width: 58px;
+  height: 58px;
+  border-radius: 999px;
+  background: #9a4a66;
+  color: #fffdf9;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    0 4px 12px rgba(154, 74, 102, 0.42),
+    inset 0 0 0 4px rgba(255, 253, 249, 0.22);
+}
+
+.envelope-open-hint {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+/* ---------- Letter Bonus Surprises: Vouchers, Wish Capsule & Secret P.S. ---------- */
+.letter-bonus-section {
+  width: min(680px, 100%);
+  margin: var(--space-6) auto 0;
+  padding: var(--space-5);
+  border-radius: 20px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+
+.bonus-section-head {
+  margin-bottom: var(--space-4);
+}
+
+.bonus-section-lead {
+  margin: var(--space-2) 0 0;
+  color: var(--color-muted);
+  font-size: 0.94rem;
+  line-height: 1.6;
+}
+
+.voucher-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+.voucher-card {
+  text-align: left;
+  padding: var(--space-4);
+  border-radius: 14px;
+  border: 1.5px dashed #d8c7bc;
+  background: var(--color-canvas);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 44px;
+  transition: border-color var(--dur-quick) var(--ease-soft),
+    background var(--dur-quick) var(--ease-soft),
+    transform var(--dur-quick) var(--ease-soft);
+}
+
+.voucher-card:hover {
+  border-color: var(--color-action);
+  transform: translateY(-1px);
+}
+
+.voucher-card.is-claimed {
+  border-style: solid;
+  border-color: var(--color-action);
+  background: var(--color-butter);
+}
+
+.voucher-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.voucher-code {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--color-muted);
+}
+
+.voucher-stamp {
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-muted);
+}
+
+.voucher-stamp.is-claimed {
+  background: var(--color-action);
+  border-color: var(--color-action);
+  color: #ffffff;
+}
+
+.voucher-title {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  color: var(--color-ink);
+}
+
+.voucher-detail {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--color-ink-soft);
+}
+
+/* Wish Capsule & Keepsake Card Preview */
+.wish-capsule-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.wish-textarea {
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border-radius: 14px;
+  border: 1.5px solid var(--color-border);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: 0.96rem;
+  line-height: 1.6;
+  resize: vertical;
+  min-height: 92px;
+}
+
+.wish-textarea:focus {
+  outline: 2px solid var(--color-action);
+  outline-offset: 2px;
+  border-color: var(--color-action);
+}
+
+.wish-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.keepsake-preview-card {
+  margin-top: var(--space-4);
+  padding: var(--space-5);
+  border-radius: 16px;
+  background: #fbf6ee;
+  border: 1px solid #e3d5c8;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.keepsake-preview-title {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  color: var(--color-ink);
+}
+
+.keepsake-preview-quote {
+  margin: var(--space-1) 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--color-ink-soft);
+  max-width: 48ch;
+}
+
+.keepsake-preview-meta {
+  width: 100%;
+  margin-top: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid #e7dbd0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+/* Secret Post-Script */
+.secret-ps-wrap {
+  width: min(680px, 100%);
+  margin: var(--space-5) auto 0;
+  display: flex;
+  justify-content: center;
+  opacity: 0.25;
+  transform: translateY(8px);
+  transition: opacity 600ms var(--ease-soft), transform 600ms var(--ease-soft);
+}
+
+.secret-ps-wrap.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.secret-ps-trigger {
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-action);
+  font-size: 0.88rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: background var(--dur-quick) var(--ease-soft),
+    border-color var(--dur-quick) var(--ease-soft);
+}
+
+.secret-ps-trigger:hover {
+  background: var(--color-butter);
+  border-color: var(--color-action);
+}
+
+.secret-ps-card {
+  width: 100%;
+  padding: var(--space-5);
+  border-radius: 18px;
+  background: #fffaf3;
+  border: 1.5px solid #dfc5d0;
+  box-shadow: 0 10px 24px rgba(154, 74, 102, 0.09);
+}
+
+.secret-ps-title {
+  margin: var(--space-1) 0 var(--space-3);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  color: var(--color-ink);
+}
+
+.secret-ps-body {
+  margin: 0 0 var(--space-3);
+  font-size: 0.98rem;
+  line-height: 1.7;
+  color: var(--color-ink-soft);
+}
+
+.secret-ps-closing {
+  margin: var(--space-3) 0 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.98rem;
+  color: var(--color-action);
+}
+
+@media (min-width: 640px) {
+  .voucher-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 559px) {
+  .finale-stepper {
+    gap: 4px;
+  }
+
+  .finale-step-pill {
+    font-size: 0.72rem;
+    padding: 5px 4px;
+  }
+
+  .lantern-sky-canvas {
+    height: 210px;
+  }
+
+  .lantern-caption {
+    font-size: 0.64rem;
+  }
+
+  .polaroid-card {
+    height: 336px;
+  }
+
+  .letter-bonus-section {
+    padding: var(--space-4);
+  }
+
+  .wish-form-actions .btn {
+    width: 100%;
+  }
+
+  .keepsake-preview-meta {
+    flex-direction: column;
+    align-items: center;
   }
 }
 
@@ -2376,7 +3142,9 @@ ol {
   .letter-topbar,
   .letter-footer,
   .offline-banner,
-  .toast-banner {
+  .toast-banner,
+  .wish-capsule-form,
+  .secret-ps-trigger {
     display: none !important;
   }
 
@@ -2390,5 +3158,12 @@ ol {
     margin: 0 auto;
     padding: 0;
     max-width: 100%;
+  }
+
+  .letter-bonus-section,
+  .secret-ps-card {
+    break-inside: avoid;
+    border-color: #d8cfc8;
+    box-shadow: none;
   }
 }

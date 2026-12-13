@@ -195,6 +195,30 @@ class AudioService {
     });
   }
 
+  public playLanternChime(stepIndex: number): void {
+    if (!this.enabled || !this.ctx) return;
+    const scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+    const base = scale[stepIndex % scale.length];
+    this.playMusicBoxNote(base, 0.032, 0.85, 'sine');
+    window.setTimeout(() => this.playMusicBoxNote(base * 1.5, 0.018, 0.9, 'triangle'), 120);
+  }
+
+  public playBirthdayChord(): void {
+    if (!this.enabled || !this.ctx) return;
+    // Gentle warm birthday lullaby motif (C-C-D-C-F-E) on music-box sine
+    const notes: Array<[number, number]> = [
+      [523.25, 0],
+      [523.25, 220],
+      [587.33, 460],
+      [523.25, 820],
+      [698.46, 1180],
+      [659.25, 1580],
+    ];
+    for (const [freq, delay] of notes) {
+      window.setTimeout(() => this.playMusicBoxNote(freq, 0.036, 1.05, 'sine'), delay);
+    }
+  }
+
   public playChime(kind: 'toggle' | 'discover' | 'zone' = 'discover'): void {
     if (!this.enabled || !this.ctx) return;
     try {

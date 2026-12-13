@@ -33,7 +33,10 @@ export type IconName =
   | 'mountain'
   | 'camera'
   | 'volumeOff'
-  | 'printer';
+  | 'printer'
+  | 'download'
+  | 'mic'
+  | 'mail';
 
 interface IconProps extends SVGProps<SVGSVGElement> {
   name: IconName;
@@ -244,6 +247,27 @@ function renderPaths(name: IconName) {
           <path d="M7 9V4h10v5" />
           <rect x="4" y="9" width="16" height="7" rx="2" />
           <path d="M7 14h10v6H7z" />
+        </>
+      );
+    case 'download':
+      return (
+        <>
+          <path d="M12 4v11M7.5 11.5L12 16l4.5-4.5" />
+          <path d="M4 19h16" />
+        </>
+      );
+    case 'mic':
+      return (
+        <>
+          <rect x="9" y="3.5" width="6" height="10.5" rx="3" />
+          <path d="M6 11a6 6 0 0 0 12 0M12 17v3.5M9 20.5h6" />
+        </>
+      );
+    case 'mail':
+      return (
+        <>
+          <rect x="3.5" y="5.5" width="17" height="13" rx="2" />
+          <path d="M4.5 7l7.5 5.5L19.5 7" />
         </>
       );
   }

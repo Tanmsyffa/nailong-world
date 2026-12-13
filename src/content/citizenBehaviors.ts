@@ -116,7 +116,7 @@ export const CITIZEN_BEHAVIORS: Record<string, CitizenBehaviorSpec> = {
     ],
   },
 
-  // Z5 Puncak Rahasia
+  // Z5 Puncak Rahasia (Reunion celebration!)
   'hs-z5-finale-gate': {
     mode: 'idle',
   },
@@ -124,8 +124,27 @@ export const CITIZEN_BEHAVIORS: Record<string, CitizenBehaviorSpec> = {
     mode: 'roam',
     waypoints: [
       [2.2, 0.8],
-      [3.4, 1.8],
+      [3.2, 1.8],
       [1.4, 2.2],
     ],
+  },
+  'hs-z5-reuni-bunga': {
+    mode: 'greet',
+    greetLine: 'Akhirnya kamu sampai di puncak! Selamat ulang tahun!',
+  },
+  'hs-z5-reuni-koki': {
+    mode: 'idle',
+  },
+  'hs-z5-reuni-musik': {
+    mode: 'roam',
+    waypoints: [
+      [-2.6, 3.6],
+      [-3.2, 4.6],
+      [-1.8, 4.8],
+    ],
+  },
+  'hs-z5-reuni-pahlawan': {
+    mode: 'greet',
+    greetLine: 'Kami semua berkumpul di sini buat merayakan harimu!',
   },
 };

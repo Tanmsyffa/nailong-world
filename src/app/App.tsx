@@ -517,6 +517,10 @@ export function App() {
         <LetterScreen
           textScale={state.progress.preferences.textScale}
           reducedMotion={state.progress.preferences.reducedMotion}
+          claimedVouchers={state.progress.claimedVouchers ?? []}
+          birthdayWish={state.progress.birthdayWish ?? ''}
+          onToggleVoucher={(voucherId) => dispatch({ type: 'TOGGLE_CLAIM_VOUCHER', voucherId })}
+          onSaveWish={(wish) => dispatch({ type: 'SAVE_BIRTHDAY_WISH', wish })}
           onCycleTextScale={handleCycleTextScale}
           onCloseToWorld={() => dispatch({ type: 'CLOSE_OVERLAY' })}
           onReplayFinale={() => dispatch({ type: 'OPEN_FINALE' })}

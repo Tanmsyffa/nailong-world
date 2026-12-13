@@ -74,6 +74,8 @@ export type ExperienceAction =
   | { type: 'OPEN_SETTINGS' }
   | { type: 'OPEN_FINALE' }
   | { type: 'OPEN_LETTER' }
+  | { type: 'TOGGLE_CLAIM_VOUCHER'; voucherId: string }
+  | { type: 'SAVE_BIRTHDAY_WISH'; wish: string }
   | { type: 'SWITCH_RENDER_MODE'; mode: RenderMode }
   | { type: 'SET_CITIZEN_VISUAL_STYLE'; style: CitizenVisualStyle }
   | { type: 'SET_REDUCED_MOTION'; enabled: boolean }
@@ -555,6 +557,33 @@ export function experienceReducer(
           preferences: { ...state.progress.preferences, audioEnabled: action.enabled },
         },
       };
+
+    case 'TOGGLE_CLAIM_VOUCHER': {
+      const current = state.progress.claimedVouchers ?? [];
+      const exists = current.includes(action.voucherId);
+      const next = exists
+        ? current.filter((id) => id !== action.voucherId)
+        : [...current, action.voucherId];
+      return {
+        ...state,
+        progress: {
+          ...state.progress,
+          claimedVouchers: next,
+        },
+      };
+    }
+
+    case 'SAVE_BIRTHDAY_WISH': {
+      const trimmed = action.wish.trim().slice(0, 500);
+      return {
+        ...state,
+        toastMessage: trimmed ? 'Harapanmu tersimpan di kartu kenangan.' : null,
+        progress: {
+          ...state.progress,
+          birthdayWish: trimmed,
+        },
+      };
+    }
 
     case 'WEBGL_CONTEXT_LOST':
       // NFR-REL-W: Preserve all session progress on WebGL context loss

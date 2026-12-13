@@ -141,4 +141,20 @@ describe('experienceMachine (Fase 0-1 Spike)', () => {
     expect(reloadedLetter.screen).toBe('letter');
     expect(reloadedLetter.currentZoneId).toBe('z5-puncak-rahasia');
   });
+
+  it('toggles claimed promise vouchers and saves birthday wish in persisted progress', () => {
+    let s = makeState(true);
+    s = experienceReducer(s, { type: 'TOGGLE_CLAIM_VOUCHER', voucherId: 'voucher-meal' });
+    expect(s.progress.claimedVouchers).toEqual(['voucher-meal']);
+
+    s = experienceReducer(s, { type: 'TOGGLE_CLAIM_VOUCHER', voucherId: 'voucher-evening' });
+    expect(s.progress.claimedVouchers).toEqual(['voucher-meal', 'voucher-evening']);
+
+    s = experienceReducer(s, { type: 'TOGGLE_CLAIM_VOUCHER', voucherId: 'voucher-meal' });
+    expect(s.progress.claimedVouchers).toEqual(['voucher-evening']);
+
+    s = experienceReducer(s, { type: 'SAVE_BIRTHDAY_WISH', wish: '  Semoga selalu sehat dan tenang  ' });
+    expect(s.progress.birthdayWish).toBe('Semoga selalu sehat dan tenang');
+    expect(s.toastMessage).toBeTruthy();
+  });
 });

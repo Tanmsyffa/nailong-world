@@ -116,12 +116,22 @@ export const ZONE_BANTER_SCRIPTS: Record<ZoneId, readonly BanterTurn[]> = {
     {
       speakerId: 'hs-z5-pesta',
       listenerId: 'hs-z5-finale-gate',
-      text: 'Lilin kuenya sudah menyala, balon-balonnya juga sudah rapi semua!',
+      text: 'Lilin kuenya sudah menyala, semua teman dari zona lain juga sudah kumpul!',
     },
     {
-      speakerId: 'hs-z5-finale-gate',
+      speakerId: 'hs-z5-reuni-koki',
       listenerId: 'hs-z5-pesta',
-      text: 'Bagus, sekarang tinggal menunggu dia membuka surat di puncak ini.',
+      text: 'Kuenya aman sampai puncak! Jangan sampai ada yang nyolek krimnya sebelum ditiup ya.',
+    },
+    {
+      speakerId: 'hs-z5-reuni-bunga',
+      listenerId: 'hs-z5-reuni-musik',
+      text: 'Nadanya pas banget sama angin bukit sore ini, rasanya ikut terharu.',
+    },
+    {
+      speakerId: 'hs-z5-reuni-pahlawan',
+      listenerId: 'hs-z5-finale-gate',
+      text: 'Semua sudah siap. Tinggal menunggu dia menyapa Tuan Rumah untuk membuka kejutan terakhir.',
     },
   ],
 };
