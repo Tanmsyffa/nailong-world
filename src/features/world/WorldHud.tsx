@@ -146,11 +146,12 @@ export function WorldHud({
             className="icon-pill"
             onClick={() => setShowDomObjects((prev) => !prev)}
             aria-expanded={showDomObjects}
-            aria-label="Daftar warga di zona ini (akses tanpa berjalan)"
+            aria-label={`Daftar warga di zona ini (${interactions.length} warga)`}
             title="Daftar warga di zona ini"
           >
             <Icon name="users" size={18} />
-            <span className="icon-pill-label">Warga ({interactions.length})</span>
+            <span className="icon-pill-label">Warga</span>
+            <span className="icon-pill-count">({interactions.length})</span>
           </button>
 
           <button
@@ -177,7 +178,7 @@ export function WorldHud({
 
           <button
             type="button"
-            className="round-btn"
+            className="round-btn hud-photo-desktop"
             onClick={onTogglePhotoMode}
             aria-label="Mode foto (sembunyikan tombol untuk mengambil gambar)"
             title="Mode foto"
@@ -209,6 +210,17 @@ export function WorldHud({
           </button>
         </div>
       </div>
+
+      {/* Mobile-only compact photo button tucked below top-left chip so top bar never overflows 360px */}
+      <button
+        type="button"
+        className="round-btn hud-photo-mobile"
+        onClick={onTogglePhotoMode}
+        aria-label="Mode foto (sembunyikan tombol untuk mengambil gambar)"
+        title="Mode foto"
+      >
+        <Icon name="camera" size={19} />
+      </button>
 
       {/* Minimap (top right below buttons) */}
       <button

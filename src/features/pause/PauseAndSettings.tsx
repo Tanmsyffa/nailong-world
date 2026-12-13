@@ -330,7 +330,7 @@ export function SettingsScreen({
             </button>
           </div>
 
-          <div className="setting-row">
+          <div className="setting-row is-segmented">
             <div>
               <strong>Tampilan warga Nailong</strong>
               <small>Pilih tampilan 2.5D halus atau model 3D (.glb)</small>
@@ -371,7 +371,7 @@ export function SettingsScreen({
             </button>
           </div>
 
-          <div className="setting-row">
+          <div className="setting-row is-segmented">
             <div>
               <strong>Ukuran teks</strong>
               <small>Berlaku di seluruh layar dan surat</small>

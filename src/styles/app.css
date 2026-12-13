@@ -2104,6 +2104,224 @@ ol {
   right: max(var(--space-3), env(safe-area-inset-right));
 }
 
+/* ---------- Mobile (<560px), Tablet (600-899px) & Landscape Refinements ---------- */
+.hud-photo-mobile {
+  display: inline-flex;
+  position: absolute;
+  top: calc(max(var(--space-3), env(safe-area-inset-top)) + 54px);
+  left: max(var(--space-3), env(safe-area-inset-left));
+  box-shadow: 0 2px 8px rgba(52, 42, 61, 0.08);
+}
+
+.hud-photo-desktop {
+  display: none;
+}
+
+@media (max-width: 559px) {
+  .zone-chip {
+    max-width: 132px;
+    padding: 4px 10px 4px 6px;
+  }
+
+  .zone-chip-text small {
+    display: none;
+  }
+
+  .icon-pill {
+    padding: 0 10px;
+    gap: 4px;
+  }
+
+  .icon-pill-label {
+    display: none;
+  }
+
+  .hud-minimap {
+    width: 56px;
+    height: 56px;
+  }
+
+  .hud-bottom {
+    left: max(var(--space-3), env(safe-area-inset-left));
+    right: max(var(--space-3), env(safe-area-inset-right));
+    bottom: max(var(--space-4), env(safe-area-inset-bottom));
+  }
+
+  .hud-bottom-right {
+    gap: var(--space-2);
+  }
+
+  .joystick-base {
+    width: 96px;
+    height: 96px;
+  }
+
+  .joystick-knob {
+    width: 42px;
+    height: 42px;
+  }
+
+  .action-btn {
+    width: 64px;
+    height: 64px;
+    font-size: 0.72rem;
+  }
+
+  .proximity-prompt {
+    bottom: calc(max(var(--space-4), env(safe-area-inset-bottom)) + 108px);
+    padding: var(--space-2) var(--space-3);
+    gap: var(--space-2);
+  }
+
+  /* Stack segmented controls cleanly on narrow phones so labels never get crushed */
+  .setting-row.is-segmented {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-3);
+  }
+
+  .setting-row.is-segmented .segmented-control {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .letter-topbar {
+    flex-wrap: wrap;
+    padding: var(--space-3) var(--space-4) 0;
+  }
+
+  .letter-back-btn {
+    font-size: 0.86rem;
+  }
+}
+
+@media (min-width: 560px) {
+  .hud-photo-mobile {
+    display: none;
+  }
+
+  .hud-photo-desktop {
+    display: inline-flex;
+  }
+}
+
+/* Tablet Portrait & Mid-Width (600px–899px): true 3-state responsive reflow */
+@media (min-width: 600px) and (max-width: 899px) {
+  .entry-art {
+    min-height: 340px;
+    flex: 0 0 46dvh;
+  }
+
+  .map-canvas-card {
+    max-width: 560px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .map-sidebar .zone-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-2);
+    border-top: 0;
+  }
+
+  .map-sidebar .zone-list-item {
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--color-surface);
+  }
+
+  .map-sidebar .zone-list-item.is-selected {
+    border-color: var(--color-action);
+    background: var(--color-butter);
+  }
+}
+
+/* Fallback 2D mode: clean 2-column grid on tablet/desktop & centered bottom tab bar */
+@media (min-width: 640px) {
+  .fallback-screen .dom-object-list,
+  .fallback-screen .zone-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-3);
+    border-top: 0;
+  }
+
+  .fallback-screen .dom-object-item,
+  .fallback-screen .zone-list-item {
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--color-surface);
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .fallback-screen .zone-list-item.is-selected {
+    border-color: var(--color-action);
+    background: var(--color-butter);
+  }
+}
+
+@media (min-width: 900px) {
+  .bottom-tab-bar {
+    padding-left: calc(50% - 320px);
+    padding-right: calc(50% - 320px);
+  }
+}
+
+/* Mouse/desktop fine-pointer polish: keep touch joystick compact & unobtrusive next to WASD hints */
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  .joystick-base {
+    width: 88px;
+    height: 88px;
+    opacity: 0.72;
+    transition: opacity var(--dur-quick) var(--ease-soft);
+  }
+
+  .joystick-base:hover,
+  .joystick-base.is-active {
+    opacity: 1;
+  }
+
+  .joystick-knob {
+    width: 38px;
+    height: 38px;
+  }
+}
+
+/* Short-viewport / landscape phone scroll protection so sheets never clip CTA buttons */
+.bottom-sheet,
+.pause-sheet,
+.finale-paper-sheet {
+  max-height: calc(100dvh - 28px);
+  overflow-y: auto;
+}
+
+@media (max-height: 500px) {
+  .hud-minimap {
+    display: none;
+  }
+
+  .joystick-base {
+    width: 86px;
+    height: 86px;
+  }
+
+  .joystick-knob {
+    width: 36px;
+    height: 36px;
+  }
+
+  .action-btn {
+    width: 58px;
+    height: 58px;
+  }
+
+  .proximity-prompt {
+    bottom: calc(max(var(--space-2), env(safe-area-inset-bottom)) + 88px);
+  }
+}
+
 /* Gentle floating celebration petals on Finale screen */
 .finale-petals {
   position: fixed;
