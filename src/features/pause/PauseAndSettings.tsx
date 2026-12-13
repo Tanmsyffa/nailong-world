@@ -39,13 +39,13 @@ export function LoadingZoneScreen({ zone, progress, onUse2D }: LoadingZoneScreen
             <div className="loading-bar-fill" style={{ width: `${clamped}%` }} />
           </div>
         </div>
-      </div>
 
-      <div className="loading-footer">
-        <button type="button" className="btn btn-secondary btn-block" onClick={onUse2D}>
-          <Icon name="grid" size={18} />
-          Pakai mode ringan 2D
-        </button>
+        <div className="loading-footer">
+          <button type="button" className="btn btn-secondary" onClick={onUse2D}>
+            <Icon name="grid" size={18} />
+            Pakai mode ringan 2D
+          </button>
+        </div>
       </div>
     </main>
   );
@@ -102,16 +102,19 @@ export function ZoneTransitionScreen({ zone, reducedMotion, onDone }: ZoneTransi
         <div className="editorial-rule" aria-hidden="true" />
         <p className="chapter-plate-sub">{zone.subtitle}</p>
 
-        <button
-          type="button"
-          className="btn-link skip-transition-link"
-          onClick={(e) => {
-            e.stopPropagation();
-            onDone();
-          }}
-        >
-          Ketuk untuk masuk sekarang
-        </button>
+        <div className="chapter-plate-footer">
+          <span className="chapter-plate-hint">Tekan Enter atau ketuk di mana saja</span>
+          <button
+            type="button"
+            className="btn-link skip-transition-link"
+            onClick={(e) => {
+              e.stopPropagation();
+              onDone();
+            }}
+          >
+            Masuk sekarang
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -210,13 +213,13 @@ export function PauseMenu({
           <div className="confirm-reset-box">
             <h2>Kembali ke awal dan atur ulang progres?</h2>
             <p>Penemuan sesi yang tersimpan di browser ini akan dihapus.</p>
-            <div className="button-stack">
-              <button type="button" className="btn btn-primary btn-block" onClick={onResetConfirm}>
-                Ya, atur ulang &amp; ke awal
+            <div className="sheet-actions">
+              <button type="button" className="btn btn-primary" onClick={onResetConfirm}>
+                Ya, atur ulang
               </button>
               <button
                 type="button"
-                className="btn btn-secondary btn-block"
+                className="btn btn-secondary"
                 onClick={() => setConfirmingReset(false)}
               >
                 Batal
@@ -458,14 +461,14 @@ export function RecoverableErrorScreen({
         <h1 className="display-title">Gagal memuat {zoneName}</h1>
         <div className="editorial-rule" aria-hidden="true" />
         <p className="lead-text">{errorMessage}</p>
-        <div className="button-stack editorial-actions">
+        <div className="action-row editorial-actions">
           {canRetry && (
-            <button type="button" className="btn btn-primary btn-block" onClick={onRetry}>
+            <button type="button" className="btn btn-primary" onClick={onRetry}>
               <Icon name="refresh" size={18} />
               Coba muat sekali lagi
             </button>
           )}
-          <button type="button" className="btn btn-secondary btn-block" onClick={onUse2D}>
+          <button type="button" className="btn btn-secondary" onClick={onUse2D}>
             Lanjut dengan Mode Ringan 2D
           </button>
         </div>

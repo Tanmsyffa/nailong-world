@@ -93,11 +93,11 @@ export function IntroScreen({ reducedMotion, onContinue, onSkip, onBack }: Intro
           dan temukan bagian paling akhir yang kusimpan di atas bukit.
         </p>
 
-        <div className="button-stack editorial-actions">
-          <button type="button" className="btn btn-primary btn-block" onClick={onContinue}>
+        <div className="action-row editorial-actions">
+          <button type="button" className="btn btn-primary" onClick={onContinue}>
             Lihat cara berkeliling
           </button>
-          <button type="button" className="btn-link" onClick={onSkip}>
+          <button type="button" className="btn btn-secondary" onClick={onSkip}>
             Langsung masuk ke Pelataran
           </button>
         </div>
@@ -170,8 +170,8 @@ export function OnboardingScreen({ reducedMotion, onDone, onSkip }: OnboardingSc
           </li>
         </ol>
 
-        <div className="button-stack editorial-actions">
-          <button type="button" className="btn btn-primary btn-block" onClick={onDone}>
+        <div className="action-row editorial-actions">
+          <button type="button" className="btn btn-primary" onClick={onDone}>
             Masuk ke Pelataran
           </button>
         </div>

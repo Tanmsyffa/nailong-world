@@ -67,15 +67,15 @@ export function ObjectSheet({
 
         <p className="sheet-citizen-quote">{interaction.summary}</p>
 
-        <div className="button-stack">
-          <button type="button" className="btn btn-primary btn-block" onClick={onConfirm}>
+        <div className="sheet-actions">
+          <button type="button" className="btn btn-primary" onClick={onConfirm}>
             {interaction.action === 'unlock-memory'
               ? 'Buka kenangan'
               : interaction.action === 'unlock-journal-entry'
                 ? 'Catat di jurnal'
                 : 'Lanjut jalan'}
           </button>
-          <button type="button" className="btn btn-secondary btn-block" onClick={onClose}>
+          <button type="button" className="btn btn-secondary" onClick={onClose}>
             Tutup
           </button>
         </div>

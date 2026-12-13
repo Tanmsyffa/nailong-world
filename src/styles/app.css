@@ -115,8 +115,8 @@ ol {
 .fine-print {
   font-size: 0.82rem;
   color: var(--color-muted);
-  text-align: center;
-  margin-top: var(--space-2);
+  text-align: left;
+  margin-top: var(--space-3);
 }
 
 /* ---------- Buttons ---------- */
@@ -204,6 +204,76 @@ ol {
   flex-direction: column;
   gap: var(--space-3);
   width: 100%;
+}
+
+/* Balanced responsive CTA rows: full-width stacked on phones, crisp aligned row on >=520px */
+.action-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.action-row > .btn {
+  width: 100%;
+}
+
+@media (min-width: 520px) {
+  .action-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .action-row > .btn {
+    width: auto;
+    min-width: 168px;
+  }
+}
+
+/* Dialog / sheet footer actions: primary top on phone, primary right & secondary left on >=480px */
+.sheet-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+  padding-top: var(--space-2);
+}
+
+.sheet-actions > .btn {
+  width: 100%;
+}
+
+@media (min-width: 480px) {
+  .sheet-actions {
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--space-3);
+  }
+
+  .sheet-actions > .btn {
+    width: auto;
+    min-width: 120px;
+  }
+}
+
+.quiet-inline-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  padding: 0 var(--space-2);
+  border: 0;
+  background: transparent;
+  color: var(--color-muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.quiet-inline-btn:hover {
+  color: var(--color-ink);
 }
 
 .round-btn,
@@ -356,7 +426,6 @@ ol {
 
 .editorial-actions {
   margin-top: var(--space-6);
-  max-width: 360px;
 }
 
 .onboarding-steps {
@@ -485,8 +554,19 @@ ol {
 
 .page-footer-actions {
   display: flex;
-  justify-content: flex-start;
-  padding-top: var(--space-2);
+  justify-content: flex-end;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.page-footer-actions > .btn {
+  width: 100%;
+}
+
+@media (min-width: 520px) {
+  .page-footer-actions > .btn {
+    width: auto;
+  }
 }
 
 .neutral-slot-banner {
@@ -1315,9 +1395,17 @@ ol {
 }
 
 .detail-nav-row {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: var(--space-3);
+  padding-top: var(--space-2);
+}
+
+@media (min-width: 520px) {
+  .detail-nav-row {
+    display: flex;
+    justify-content: space-between;
+  }
 }
 
 /* ---------- Finale & Letter ---------- */
@@ -1369,6 +1457,18 @@ ol {
   }
 }
 
+.finale-sheet-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-1);
+}
+
+.finale-sheet-top .eyebrow-note {
+  margin-bottom: 0;
+}
+
 .finale-prose {
   display: flex;
   flex-direction: column;
@@ -1383,7 +1483,14 @@ ol {
 }
 
 .finale-actions {
-  max-width: 340px;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+@media (min-width: 520px) {
+  .finale-actions > .btn {
+    flex: 1 1 0;
+  }
 }
 
 .letter-screen {
@@ -1473,12 +1580,37 @@ ol {
 .letter-footer {
   width: 100%;
   max-width: 62ch;
-  margin: 0 auto;
+  margin: var(--space-2) auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-5) var(--space-10);
+  border-top: 1px solid var(--color-border);
+}
+
+.letter-footer-secondary {
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-start;
-  gap: var(--space-3);
-  padding: 0 var(--space-5) var(--space-10);
+  gap: var(--space-2);
+}
+
+.letter-footer-secondary > .btn,
+.letter-footer-primary {
+  width: 100%;
+}
+
+@media (min-width: 600px) {
+  .letter-footer {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-5) var(--space-6) var(--space-10);
+  }
+
+  .letter-footer-secondary > .btn,
+  .letter-footer-primary {
+    width: auto;
+  }
 }
 
 /* ---------- 2D Fallback ---------- */
@@ -1545,15 +1677,14 @@ ol {
 
 /* ---------- Loading, Chapter Transition, Pause, Settings, Toast ---------- */
 .loading-screen {
-  justify-content: space-between;
+  justify-content: center;
   align-items: center;
   padding: var(--space-8) var(--space-5);
 }
 
 .loading-plate {
-  margin: auto;
   width: 100%;
-  max-width: 460px;
+  max-width: 480px;
 }
 
 .loading-progress-block {
@@ -1588,8 +1719,19 @@ ol {
 }
 
 .loading-footer {
+  margin-top: var(--space-6);
+  display: flex;
+  justify-content: flex-start;
+}
+
+.loading-footer > .btn {
   width: 100%;
-  max-width: 460px;
+}
+
+@media (min-width: 520px) {
+  .loading-footer > .btn {
+    width: auto;
+  }
 }
 
 .zone-transition-screen {
@@ -1644,8 +1786,23 @@ ol {
   margin-bottom: var(--space-5);
 }
 
+.chapter-plate-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.chapter-plate-hint {
+  font-size: 0.82rem;
+  color: var(--color-muted);
+}
+
 .skip-transition-link {
-  padding-left: 0;
+  padding: 0;
 }
 
 .pause-sheet {

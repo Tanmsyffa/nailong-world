@@ -49,7 +49,18 @@ export function FinaleScreen({
       )}
 
       <section className="finale-paper-sheet" data-motion="enter">
-        <p className="eyebrow-note">{SPIKE_MANIFEST.releaseDateLabel}</p>
+        <div className="finale-sheet-top">
+          <p className="eyebrow-note">{SPIKE_MANIFEST.releaseDateLabel}</p>
+          {!reducedMotion && !skipped && (
+            <button
+              type="button"
+              className="quiet-inline-btn"
+              onClick={() => setSkipped(true)}
+            >
+              Hentikan kelopak
+            </button>
+          )}
+        </div>
         <h1 className="display-title">Selamat ulang tahun, Sayang.</h1>
         <div className="editorial-rule" aria-hidden="true" />
 
@@ -69,18 +80,13 @@ export function FinaleScreen({
           </div>
         )}
 
-        <div className="button-stack finale-actions">
-          <button type="button" className="btn btn-primary btn-block" onClick={onOpenLetter}>
+        <div className="action-row finale-actions">
+          <button type="button" className="btn btn-primary" onClick={onOpenLetter}>
             Buka surat untukmu
           </button>
-          <button type="button" className="btn btn-secondary btn-block" onClick={onBackToWorld}>
+          <button type="button" className="btn btn-secondary" onClick={onBackToWorld}>
             Kembali menjelajah
           </button>
-          {!reducedMotion && !skipped && (
-            <button type="button" className="btn-link" onClick={() => setSkipped(true)}>
-              Lewati animasi masuk
-            </button>
-          )}
         </div>
       </section>
     </main>
@@ -165,18 +171,20 @@ export function LetterScreen({
       </article>
 
       <footer className="letter-footer">
-        <button
-          type="button"
-          className="btn btn-secondary"
-          onClick={() => window.print()}
-        >
-          <Icon name="printer" size={16} />
-          Simpan / cetak surat
-        </button>
-        <button type="button" className="btn btn-secondary" onClick={onReplayFinale}>
-          Lihat ulang perayaan
-        </button>
-        <button type="button" className="btn btn-primary" onClick={onCloseToWorld}>
+        <div className="letter-footer-secondary">
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => window.print()}
+          >
+            <Icon name="printer" size={16} />
+            Simpan / cetak
+          </button>
+          <button type="button" className="btn btn-secondary" onClick={onReplayFinale}>
+            Lihat ulang perayaan
+          </button>
+        </div>
+        <button type="button" className="btn btn-primary letter-footer-primary" onClick={onCloseToWorld}>
           Kembali ke dunia
         </button>
       </footer>
