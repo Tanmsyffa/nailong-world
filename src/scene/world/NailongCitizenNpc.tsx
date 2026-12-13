@@ -16,16 +16,17 @@ interface NailongCitizenNpcProps {
   isNear: boolean;
   reducedMotion: boolean;
   visualStyle: CitizenVisualStyle;
+  banterText?: string | null;
+  chatPeerPosition?: [number, number] | null;
   onSelect: (id: string) => void;
 }
 
 /**
  * Interactive Nailong Citizen NPC:
- * - Uses ultra-HD Pixar-style Nano Banana transparent billboard sprite when available
- *   (crisp studio quality, joyful bounce, soft contact shadow, zero white halo!)
- * - Automatically falls back to its unique 3D .glb model for variants without HD render yet
- *   (or if texture is still loading).
- * - Always stands cleanly on top of walkable terrain / arched stone bridges!
+ * - Renders HD Pixar Nano Banana transparent billboard sprite when available (in hd-25d style),
+ *   or its custom 3D .glb model (in 3d-glb style or when portrait is not yet generated).
+ * - Participates in ambient Nailong-to-Nailong conversations (facing peer & displaying speech bubble).
+ * - Always stands cleanly on walkable terrain / arched stone bridges.
  */
 export function NailongCitizenNpc({
   interaction,
@@ -34,6 +35,8 @@ export function NailongCitizenNpc({
   isNear,
   reducedMotion,
   visualStyle,
+  banterText = null,
+  chatPeerPosition = null,
   onSelect,
 }: NailongCitizenNpcProps) {
   const rootRef = useRef<THREE.Group>(null);
@@ -47,6 +50,7 @@ export function NailongCitizenNpc({
   const modelPath = interaction.citizenModelPath ?? '/assets/3d/citizens/nailong-ceria.glb';
   const portraitPath = interaction.citizenPortraitPath;
   const beaconColor = isDone ? '#6F9F73' : isNear ? '#9A4A66' : '#E8A8B8';
+  const isSpeaking = Boolean(banterText) && !isNear;
 
   useEffect(() => {
     let active = true;
@@ -71,15 +75,25 @@ export function NailongCitizenNpc({
     const t = state.clock.elapsedTime;
 
     if (!spriteTex) {
-      const dx = worldInput.playerX - px;
-      const dz = worldInput.playerZ - pz;
-      const distSq = dx * dx + dz * dz;
-      if (distSq < 45) {
-        const targetYaw = Math.atan2(dx, dz);
+      // Face player when close; otherwise face Nailong conversation partner if chatting
+      const dxP = worldInput.playerX - px;
+      const dzP = worldInput.playerZ - pz;
+      const playerDistSq = dxP * dxP + dzP * dzP;
+      let targetYaw: number | null = null;
+
+      if (playerDistSq < 20) {
+        targetYaw = Math.atan2(dxP, dzP);
+      } else if (chatPeerPosition) {
+        targetYaw = Math.atan2(chatPeerPosition[0] - px, chatPeerPosition[1] - pz);
+      } else if (playerDistSq < 45) {
+        targetYaw = Math.atan2(dxP, dzP);
+      }
+
+      if (targetYaw !== null) {
         let diff = targetYaw - yawRef.current;
         while (diff > Math.PI) diff -= Math.PI * 2;
         while (diff < -Math.PI) diff += Math.PI * 2;
-        yawRef.current += diff * Math.min(1, dt * (isNear ? 8 : 3.2));
+        yawRef.current += diff * Math.min(1, dt * (isNear ? 8 : 3.6));
       }
     }
 
@@ -88,8 +102,8 @@ export function NailongCitizenNpc({
         modelWrapRef.current.rotation.y = yawRef.current;
       }
       if (!reducedMotion) {
-        const hopSpeed = isNear ? 7.2 : 2.3;
-        const hopAmp = isNear ? 0.14 : 0.04;
+        const hopSpeed = isNear ? 7.2 : isSpeaking ? 5.2 : 2.3;
+        const hopAmp = isNear ? 0.14 : isSpeaking ? 0.08 : 0.04;
         modelWrapRef.current.position.y = Math.abs(Math.sin(t * hopSpeed + index * 1.3)) * hopAmp;
       } else {
         modelWrapRef.current.position.y = 0;
@@ -143,11 +157,21 @@ export function NailongCitizenNpc({
         )}
       </group>
 
-      {/* Compact non-obstructive badge high above head */}
+      {/* Compact name badge when player is within interaction range */}
       {isNear && (
         <Html position={[0, 2.05, 0]} center style={{ pointerEvents: 'none' }}>
           <div className="npc-bubble-compact">
-            <span>{isDone ? '✓' : '✦'}</span> {interaction.title}
+            <span>{isDone ? '✓' : '•'}</span> {interaction.title}
+          </div>
+        </Html>
+      )}
+
+      {/* Ambient Nailong-to-Nailong conversation bubble */}
+      {isSpeaking && (
+        <Html position={[0, 2.18, 0]} center distanceFactor={13} style={{ pointerEvents: 'none' }}>
+          <div className="npc-banter-bubble">
+            <strong>{interaction.title}</strong>
+            <span>{banterText}</span>
           </div>
         </Html>
       )}

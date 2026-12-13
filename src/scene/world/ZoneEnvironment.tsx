@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Html, useTexture } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { ZONE_BANTER_SCRIPTS } from '../../content/citizenBanter';
 import type { InteractionManifestItem, ZoneId, ZoneManifestItem } from '../../content/types';
 import { ZONE_LAYOUTS } from '../../content/zoneLayouts';
 import type { CitizenVisualStyle } from '../../services/persistence/storage';
@@ -58,6 +59,29 @@ export function ZoneEnvironment({
   const celebrationRef = useRef<THREE.Group>(null);
 
   const layout = ZONE_LAYOUTS[zone.id];
+  const banterScript = ZONE_BANTER_SCRIPTS[zone.id];
+  const [banterStep, setBanterStep] = useState(0);
+
+  // Cycle ambient Nailong-to-Nailong banter calmly every 4.2s (paused under reducedMotion)
+  useEffect(() => {
+    setBanterStep(0);
+    if (reducedMotion || banterScript.length === 0) return;
+    const id = window.setInterval(() => {
+      setBanterStep((prev) => (prev + 1) % (banterScript.length + 1));
+    }, 4200);
+    return () => window.clearInterval(id);
+  }, [zone.id, reducedMotion, banterScript.length]);
+
+  const activeBanter =
+    !reducedMotion && banterStep < banterScript.length ? banterScript[banterStep] : null;
+
+  const interactionPosMap = useMemo(() => {
+    const map = new Map<string, [number, number]>();
+    for (const it of interactions) {
+      map.set(it.id, [it.position[0], it.position[2]]);
+    }
+    return map;
+  }, [interactions]);
 
   // Seamless HD meadow & cobblestone textures
   const [meadowRaw, cobbleRaw] = useTexture([
@@ -561,19 +585,30 @@ export function ZoneEnvironment({
         );
       })}
 
-      {/* Interactive Nailong Citizen NPCs */}
-      {interactions.map((item, idx) => (
-        <NailongCitizenNpc
-          key={item.id}
-          interaction={item}
-          index={idx}
-          isDone={completedIds.includes(item.id)}
-          isNear={nearbyInteractionId === item.id}
-          reducedMotion={reducedMotion}
-          visualStyle={citizenVisualStyle}
-          onSelect={onSelectHotspot}
-        />
-      ))}
+      {/* Interactive Nailong Citizen NPCs with ambient peer-to-peer banter */}
+      {interactions.map((item, idx) => {
+        const isSpeaker = activeBanter?.speakerId === item.id;
+        const isListener = activeBanter?.listenerId === item.id;
+        const peerId = isSpeaker
+          ? activeBanter.listenerId
+          : isListener
+            ? activeBanter.speakerId
+            : null;
+        return (
+          <NailongCitizenNpc
+            key={item.id}
+            interaction={item}
+            index={idx}
+            isDone={completedIds.includes(item.id)}
+            isNear={nearbyInteractionId === item.id}
+            reducedMotion={reducedMotion}
+            visualStyle={citizenVisualStyle}
+            banterText={isSpeaker ? activeBanter.text : null}
+            chatPeerPosition={peerId ? interactionPosMap.get(peerId) ?? null : null}
+            onSelect={onSelectHotspot}
+          />
+        );
+      })}
     </group>
   );
 }

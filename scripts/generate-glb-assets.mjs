@@ -525,6 +525,105 @@ function buildNailongModel(spec) {
       root.add(handle, bodyL, roofL);
       break;
     }
+
+    case 'chef-cupcake': {
+      const whiteMat = stdMat('#FFFDF9', 0.78);
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.27, 0.16, 16), whiteMat);
+      band.position.set(0, 1.24, 0);
+      const puff1 = new THREE.Mesh(new THREE.SphereGeometry(0.22, 14, 12), whiteMat);
+      puff1.position.set(0, 1.42, 0);
+      const puff2 = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 10), whiteMat);
+      puff2.position.set(-0.15, 1.38, 0.05);
+      const puff3 = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 10), whiteMat);
+      puff3.position.set(0.15, 1.38, 0.05);
+      // Cupcake in right hand
+      const wrap = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.055, 0.1, 10), stdMat('#E899AE', 0.65));
+      wrap.position.set(0.42, 0.62, 0.32);
+      const frost = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 10), stdMat('#FFF1F4', 0.55));
+      frost.position.set(0.42, 0.69, 0.32);
+      const berry = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 8), stdMat('#D94E67', 0.4));
+      berry.position.set(0.42, 0.77, 0.32);
+      root.add(band, puff1, puff2, puff3, wrap, frost, berry);
+      break;
+    }
+
+    case 'painter-beret': {
+      const beret = new THREE.Mesh(new THREE.SphereGeometry(0.36, 18, 12), stdMat('#C95F7A', 0.75));
+      beret.scale.set(1.12, 0.44, 1.08);
+      beret.position.set(-0.06, 1.24, -0.02);
+      beret.rotation.z = 0.24;
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.02, 0.08, 6), stdMat('#9A4A66', 0.7));
+      stem.position.set(-0.08, 1.39, -0.02);
+      // Artist palette in hand
+      const pal = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.025, 14), stdMat('#C99A6B', 0.78));
+      pal.rotation.x = Math.PI / 2.2;
+      pal.position.set(0.4, 0.62, 0.34);
+      root.add(beret, stem, pal);
+      break;
+    }
+
+    case 'straw-fisher': {
+      const strawMat = stdMat('#E9C97B', 0.85);
+      const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.56, 0.04, 22), strawMat);
+      brim.position.set(0, 1.15, 0);
+      const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 0.2, 18), strawMat);
+      crown.position.set(0, 1.26, 0);
+      const ribbon = new THREE.Mesh(new THREE.CylinderGeometry(0.325, 0.325, 0.05, 18), stdMat('#6F9F73', 0.7));
+      ribbon.position.set(0, 1.19, 0);
+      // Mini fishing pole
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.022, 0.95, 8), stdMat('#8B5E43', 0.8));
+      rod.position.set(0.48, 0.9, 0.48);
+      rod.rotation.x = 0.55;
+      rod.rotation.z = -0.18;
+      root.add(brim, crown, ribbon, rod);
+      break;
+    }
+
+    case 'ukulele': {
+      const wood = stdMat('#C98850', 0.72);
+      const body1 = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 10), wood);
+      body1.scale.set(1.0, 1.15, 0.42);
+      body1.position.set(0.02, 0.54, 0.44);
+      const neck = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.36, 0.03), stdMat('#7D533B', 0.8));
+      neck.position.set(-0.18, 0.72, 0.44);
+      neck.rotation.z = 0.65;
+      const hole = new THREE.Mesh(new THREE.CircleGeometry(0.04, 10), stdMat('#3D271B', 0.9));
+      hole.position.set(0.02, 0.56, 0.502);
+      root.add(body1, neck, hole);
+      break;
+    }
+
+    case 'knight-shield': {
+      const helmMat = stdMat('#D9DFE8', 0.32, 0.45);
+      const helm = new THREE.Mesh(
+        new THREE.SphereGeometry(0.39, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.54),
+        helmMat,
+      );
+      helm.position.set(0, 1.0, 0);
+      const plume = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.26, 8), stdMat('#E25D74', 0.55));
+      plume.position.set(0, 1.44, -0.06);
+      plume.rotation.x = -0.35;
+      // Heart shield on right paw
+      const shield = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.16, 0.05, 6), stdMat('#C6925D', 0.72));
+      shield.rotation.x = Math.PI / 2;
+      shield.position.set(0.45, 0.58, 0.34);
+      root.add(helm, plume, shield);
+      break;
+    }
+
+    case 'party-balloon': {
+      const hat = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.44, 16), stdMat('#E891A8', 0.58));
+      hat.position.set(0, 1.42, 0);
+      const pom = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 10), stdMat('#FFE084', 0.5));
+      pom.position.set(0, 1.65, 0);
+      const str = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.75, 6), stdMat('#FFFDF9', 0.6));
+      str.position.set(0.48, 0.98, 0.22);
+      const bal = new THREE.Mesh(new THREE.SphereGeometry(0.22, 14, 12), stdMat('#F7B5C8', 0.32));
+      bal.scale.set(1, 1.15, 1);
+      bal.position.set(0.48, 1.48, 0.22);
+      root.add(hat, pom, str, bal);
+      break;
+    }
   }
 
   return root;
@@ -1066,6 +1165,12 @@ const CITIZEN_SPECS = [
   { id: 'nailong-ngantuk', label: 'Nailong Ngantuk', eyeStyle: 'sleepy', mouthStyle: 'yawn', armPose: 'relaxed', accessory: 'nightcap' },
   { id: 'nailong-bunga', label: 'Nailong Mahkota Bunga', eyeStyle: 'shy', mouthStyle: 'smile', armPose: 'cheer', accessory: 'flower-crown', extraBlush: true },
   { id: 'nailong-lentera', label: 'Nailong Penjaga Lentera', eyeStyle: 'normal', mouthStyle: 'smile', armPose: 'hold-right', accessory: 'mini-lantern' },
+  { id: 'nailong-koki', label: 'Nailong Koki Kue', eyeStyle: 'normal', mouthStyle: 'wide', armPose: 'hold-right', accessory: 'chef-cupcake', extraBlush: true },
+  { id: 'nailong-pelukis', label: 'Nailong Pelukis', eyeStyle: 'normal', mouthStyle: 'smile', armPose: 'hold-right', accessory: 'painter-beret' },
+  { id: 'nailong-pemancing', label: 'Nailong Pemancing Awan', eyeStyle: 'shy', mouthStyle: 'smile', armPose: 'hold-right', accessory: 'straw-fisher' },
+  { id: 'nailong-musik', label: 'Nailong Pemetik Ukulele', eyeStyle: 'shy', mouthStyle: 'wide', armPose: 'relaxed', accessory: 'ukulele', extraBlush: true },
+  { id: 'nailong-ksatria', label: 'Nailong Ksatria Pelindung', eyeStyle: 'normal', mouthStyle: 'smile', armPose: 'hold-right', accessory: 'knight-shield' },
+  { id: 'nailong-pesta', label: 'Nailong Pembawa Balon', eyeStyle: 'normal', mouthStyle: 'wide', armPose: 'cheer', accessory: 'party-balloon', extraBlush: true },
 ];
 
 const PROP_BUILDERS = [

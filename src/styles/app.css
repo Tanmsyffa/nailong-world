@@ -1872,6 +1872,42 @@ ol {
   color: #f4e5b2;
 }
 
+.npc-banter-bubble {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 210px;
+  padding: 7px 10px;
+  border-radius: 12px;
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  color: var(--color-ink);
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  line-height: 1.38;
+  box-shadow: 0 4px 12px rgba(52, 42, 61, 0.14);
+}
+
+.npc-banter-bubble strong {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--color-action);
+}
+
+.npc-banter-bubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  transform: translateX(-50%) rotate(45deg);
+  width: 9px;
+  height: 9px;
+  background: var(--color-surface);
+  border-right: 1.5px solid var(--color-border);
+  border-bottom: 1.5px solid var(--color-border);
+}
+
 .portal-signpost {
   padding: 4px 10px;
   border-radius: 10px;

@@ -54,6 +54,7 @@ export const SPIKE_MANIFEST: ExperienceManifest = {
         'hs-hub-lantern',
         'hs-hub-melet',
         'hs-hub-topi',
+        'hs-hub-koki',
       ],
       connectsTo: [
         'z1-taman-bunga',
@@ -88,7 +89,7 @@ export const SPIKE_MANIFEST: ExperienceManifest = {
         },
       ],
       sceneAssetIds: [],
-      interactionIds: ['hs-z1-flower-arch', 'hs-z1-memory-bench', 'hs-z1-explorer'],
+      interactionIds: ['hs-z1-flower-arch', 'hs-z1-memory-bench', 'hs-z1-explorer', 'hs-z1-pelukis'],
       connectsTo: ['z0-pelataran', 'z2-danau-awan'],
     },
     {
@@ -114,7 +115,7 @@ export const SPIKE_MANIFEST: ExperienceManifest = {
         },
       ],
       sceneAssetIds: [],
-      interactionIds: ['hs-z2-pier-slot', 'hs-z2-cool'],
+      interactionIds: ['hs-z2-pier-slot', 'hs-z2-cool', 'hs-z2-pemancing'],
       connectsTo: ['z0-pelataran', 'z1-taman-bunga'],
     },
     {
@@ -142,7 +143,7 @@ export const SPIKE_MANIFEST: ExperienceManifest = {
         },
       ],
       sceneAssetIds: [],
-      interactionIds: ['hs-z3-lantern-slot', 'hs-z3-sleepy'],
+      interactionIds: ['hs-z3-lantern-slot', 'hs-z3-sleepy', 'hs-z3-musik'],
       connectsTo: ['z0-pelataran', 'z4-kastel-harapan'],
     },
     {
@@ -170,7 +171,7 @@ export const SPIKE_MANIFEST: ExperienceManifest = {
         },
       ],
       sceneAssetIds: [],
-      interactionIds: ['hs-z4-courtyard-slot'],
+      interactionIds: ['hs-z4-courtyard-slot', 'hs-z4-ksatria'],
       connectsTo: ['z0-pelataran', 'z3-hutan-lentera', 'z5-puncak-rahasia'],
     },
     {
@@ -201,7 +202,7 @@ export const SPIKE_MANIFEST: ExperienceManifest = {
           'Sapa Nailong Ceria di Pelataran dan Nailong Malu-Malu di Taman Bunga untuk membuka Puncak Rahasia.',
       },
       sceneAssetIds: [],
-      interactionIds: ['hs-z5-finale-gate'],
+      interactionIds: ['hs-z5-finale-gate', 'hs-z5-pesta'],
       connectsTo: ['z0-pelataran', 'z4-kastel-harapan'],
     },
   ],
@@ -262,10 +263,26 @@ export const SPIKE_MANIFEST: ExperienceManifest = {
       title: 'Nailong Topi Santai',
       citizenRole: 'Warga Pelataran',
       citizenModelPath: '/assets/3d/citizens/nailong-topi-keren.glb',
+      citizenPortraitPath: '/assets/2d/citizens/nailong-topi-keren.jpg',
       summary:
         '"Tidak perlu buru-buru menyelesaikan apa pun hari ini. Lima tempat di dunia ini sudah terbuka sejak awal, tinggal ikuti saja ke mana langkahmu ingin pergi."',
       action: 'open-dialog',
       position: [4.4, 0, 5.2],
+      triggerRadius: 3.0,
+    },
+    {
+      id: 'hs-hub-koki',
+      zoneId: 'z0-pelataran',
+      status: 'draft',
+      accessibleLabel: 'Sapa Nailong Koki Kue di dekat tikar piknik Pelataran',
+      title: 'Nailong Koki Kue',
+      citizenRole: 'Pembuat Kue Pelataran',
+      citizenModelPath: '/assets/3d/citizens/nailong-koki.glb',
+      citizenPortraitPath: '/assets/2d/citizens/nailong-koki.jpg',
+      summary:
+        '"Sejak pagi aku sudah memanggang cupcake stroberi untuk hari lahirmu. Tolong bantu awasi Nailong Jahil Melet ya, dia dari tadi mengincar krimnya terus."',
+      action: 'open-dialog',
+      position: [-5.0, 0, -5.0],
       triggerRadius: 3.0,
     },
 
@@ -294,6 +311,7 @@ export const SPIKE_MANIFEST: ExperienceManifest = {
       title: 'Nailong Malu-Malu',
       citizenRole: 'Penjaga Kenangan',
       citizenModelPath: '/assets/3d/citizens/nailong-malu.glb',
+      citizenPortraitPath: '/assets/2d/citizens/nailong-malu.jpg',
       summary:
         '"Umm, aku memang tidak pandai merangkai kata di depan banyak orang. Jadi kusimpan saja di sini, bersama jalan menuju Puncak Rahasia yang sekarang sudah terbuka untukmu."',
       action: 'unlock-memory',
@@ -314,6 +332,20 @@ export const SPIKE_MANIFEST: ExperienceManifest = {
         '"Topi dan ransel sudah siap sejak pagi. Di balik jembatan Danau Awan dan cahaya Hutan Lentera masih ada beberapa teman kami yang menunggu untuk disapa."',
       action: 'open-dialog',
       position: [-4.8, 0, -5.8],
+      triggerRadius: 3.0,
+    },
+    {
+      id: 'hs-z1-pelukis',
+      zoneId: 'z1-taman-bunga',
+      status: 'draft',
+      accessibleLabel: 'Sapa Nailong Pelukis di dekat bunga Taman Bunga',
+      title: 'Nailong Pelukis',
+      citizenRole: 'Pelukis Taman',
+      citizenModelPath: '/assets/3d/citizens/nailong-pelukis.glb',
+      summary:
+        '"Aku sedang mencoba melukis warna sore di taman ini, tapi sepertinya warna aslinya jauh lebih hangat kalau dilihat langsung bersama orang yang tepat."',
+      action: 'open-dialog',
+      position: [-3.6, 0, 3.0],
       triggerRadius: 3.0,
     },
 
@@ -342,11 +374,26 @@ export const SPIKE_MANIFEST: ExperienceManifest = {
       title: 'Nailong Kacamata Keren',
       citizenRole: 'Warga Danau Awan',
       citizenModelPath: '/assets/3d/citizens/nailong-kacamata.glb',
+      citizenPortraitPath: '/assets/2d/citizens/nailong-kacamata.jpg',
       summary:
         '"Saat hari terasa berat, berdiri sebentar di tengah jembatan dan membiarkan angin lewat ternyata cukup membantu menenangkan kepala."',
       action: 'open-dialog',
       position: [1.6, 0, 1.5],
       triggerRadius: 3.1,
+    },
+    {
+      id: 'hs-z2-pemancing',
+      zoneId: 'z2-danau-awan',
+      status: 'draft',
+      accessibleLabel: 'Sapa Nailong Pemancing Awan di tepi dermaga Danau Awan',
+      title: 'Nailong Pemancing Awan',
+      citizenRole: 'Pemancing Awan',
+      citizenModelPath: '/assets/3d/citizens/nailong-pemancing.glb',
+      summary:
+        '"Bukan ikan yang kucari di sini, cuma duduk tenang sambil mendengarkan air dan cerita Nailong Duyung di sebelah. Kadang tidak melakukan apa-apa pun sudah cukup."',
+      action: 'open-dialog',
+      position: [-6.0, 0, 2.4],
+      triggerRadius: 3.0,
     },
 
     // --- Z3 HUTAN LENTERA (2 distinct Nailong citizens!) ---
@@ -374,11 +421,26 @@ export const SPIKE_MANIFEST: ExperienceManifest = {
       title: 'Nailong Ngantuk',
       citizenRole: 'Warga Hutan Lentera',
       citizenModelPath: '/assets/3d/citizens/nailong-ngantuk.glb',
+      citizenPortraitPath: '/assets/2d/citizens/nailong-ngantuk.jpg',
       summary:
         '"Huaaah... angin sore di sini bikin mengantuk, tapi aku sengaja belum tidur. Sayang kalau kamu lewat Hutan Lentera tanpa ada yang menyapa."',
       action: 'open-dialog',
       position: [-4.8, 0, 1.2],
       triggerRadius: 3.1,
+    },
+    {
+      id: 'hs-z3-musik',
+      zoneId: 'z3-hutan-lentera',
+      status: 'draft',
+      accessibleLabel: 'Sapa Nailong Pemetik Ukulele di Hutan Lentera',
+      title: 'Nailong Pemetik Ukulele',
+      citizenRole: 'Pemusik Hutan',
+      citizenModelPath: '/assets/3d/citizens/nailong-musik.glb',
+      summary:
+        '"Aku baru saja latihan petikan pelan untuk mengiringi senja di bawah lentera ini. Setiap kali lagunya lembut, Nailong Ngantuk di sebelah langsung ikut menguap."',
+      action: 'open-dialog',
+      position: [-2.8, 0, 1.0],
+      triggerRadius: 3.0,
     },
 
     // --- Z4 KASTEL HARAPAN ---
@@ -398,6 +460,21 @@ export const SPIKE_MANIFEST: ExperienceManifest = {
       position: [0, 0, -2.4],
       triggerRadius: 3.3,
     },
+    {
+      id: 'hs-z4-ksatria',
+      zoneId: 'z4-kastel-harapan',
+      status: 'draft',
+      accessibleLabel: 'Sapa Nailong Ksatria Pelindung di halaman Kastel Harapan',
+      title: 'Nailong Ksatria Pelindung',
+      citizenRole: 'Ksatria Kastel',
+      citizenModelPath: '/assets/3d/citizens/nailong-ksatria.glb',
+      citizenPortraitPath: '/assets/2d/citizens/nailong-ksatria.jpg',
+      summary:
+        '"Perisai kecil ini kupakai buat menjaga halaman kastel tetap hangat dan tenang. Setelah ini, lanjutlah ke Puncak Rahasia, ada perayaan kecil yang menunggumu."',
+      action: 'open-dialog',
+      position: [2.4, 0, -2.4],
+      triggerRadius: 3.0,
+    },
 
     // --- Z5 PUNCAK RAHASIA (Finale) ---
     {
@@ -414,6 +491,20 @@ export const SPIKE_MANIFEST: ExperienceManifest = {
       action: 'open-finale',
       position: [0, 0, -1.5],
       triggerRadius: 3.4,
+    },
+    {
+      id: 'hs-z5-pesta',
+      zoneId: 'z5-puncak-rahasia',
+      status: 'draft',
+      accessibleLabel: 'Sapa Nailong Pembawa Balon di dekat meja perayaan Puncak Rahasia',
+      title: 'Nailong Pembawa Balon',
+      citizenRole: 'Panitia Perayaan',
+      citizenModelPath: '/assets/3d/citizens/nailong-pesta.glb',
+      summary:
+        '"Selamat ulang tahun! Aku dan teman-teman sudah menyiapkan balon dan kue di atas puncak ini. Kalau sudah siap, sapa Tuan Rumah di sebelahku untuk membuka suratmu."',
+      action: 'open-dialog',
+      position: [2.2, 0, 0.8],
+      triggerRadius: 3.0,
     },
   ],
   journalEntries: [

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T18:39:31.734Z",
+  "generatedAt": "2026-12-13T14:30:23.685Z",
   "generator": "scripts/generate-glb-assets.mjs (Three.js GLTFExporter)",
   "note": "Procedural glTF 2.0 binary (.glb) assets generated for personal non-commercial project. Can be swapped 1:1 with Blender/Tripo/Meshy GLBs at the same path.",
   "citizens": [
@@ -80,6 +80,42 @@
       "label": "Nailong Penjaga Lentera",
       "path": "/assets/3d/citizens/nailong-lentera.glb",
       "bytes": 300580
+    },
+    {
+      "id": "nailong-koki",
+      "label": "Nailong Koki Kue",
+      "path": "/assets/3d/citizens/nailong-koki.glb",
+      "bytes": 339636
+    },
+    {
+      "id": "nailong-pelukis",
+      "label": "Nailong Pelukis",
+      "path": "/assets/3d/citizens/nailong-pelukis.glb",
+      "bytes": 308632
+    },
+    {
+      "id": "nailong-pemancing",
+      "label": "Nailong Pemancing Awan",
+      "path": "/assets/3d/citizens/nailong-pemancing.glb",
+      "bytes": 220820
+    },
+    {
+      "id": "nailong-musik",
+      "label": "Nailong Pemetik Ukulele",
+      "path": "/assets/3d/citizens/nailong-musik.glb",
+      "bytes": 219012
+    },
+    {
+      "id": "nailong-ksatria",
+      "label": "Nailong Ksatria Pelindung",
+      "path": "/assets/3d/citizens/nailong-ksatria.glb",
+      "bytes": 306820
+    },
+    {
+      "id": "nailong-pesta",
+      "label": "Nailong Pembawa Balon",
+      "path": "/assets/3d/citizens/nailong-pesta.glb",
+      "bytes": 318552
     }
   ],
   "props": [
