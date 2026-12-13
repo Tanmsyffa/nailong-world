@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../../components/Icon';
+import { SPIKE_MANIFEST } from '../../content/spike-manifest';
 import type { ZoneManifestItem } from '../../content/types';
 import { useGsapEntrance } from '../../motion/gsapReveal';
 import type { CitizenVisualStyle, RenderMode, TextScale } from '../../services/persistence/storage';
@@ -12,37 +13,37 @@ interface LoadingZoneScreenProps {
 }
 
 export function LoadingZoneScreen({ zone, progress, onUse2D }: LoadingZoneScreenProps) {
-  const dashOffset = Math.round(327 - (327 * Math.min(100, Math.max(0, progress))) / 100);
+  const clamped = Math.min(100, Math.max(0, progress));
   return (
     <main className="screen-surface loading-screen" aria-busy="true">
-      <div className="loading-center">
-        <div className="loading-ring" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
-          <svg viewBox="0 0 120 120" aria-hidden="true">
-            <circle cx="60" cy="60" r="52" fill="none" stroke="#E9E0DB" strokeWidth="8" />
-            <circle
-              cx="60"
-              cy="60"
-              r="52"
-              fill="none"
-              stroke="#9A4A66"
-              strokeWidth="8"
-              strokeLinecap="round"
-              strokeDasharray="327"
-              strokeDashoffset={dashOffset}
-              transform="rotate(-90 60 60)"
-            />
-          </svg>
-          <strong>{progress}%</strong>
-        </div>
-        <h1 className="section-title">Menyiapkan {zone.navigationLabel}</h1>
+      <div className="loading-plate">
+        <p className="eyebrow-note">Menuju zona berikutnya</p>
+        <h1 className="display-title">Menyiapkan {zone.navigationLabel}</h1>
         <p className="lead-text">
-          Hanya bagian yang kamu kunjungi yang dimuat, agar tetap ringan di perangkatmu.
+          Hanya bagian yang kamu kunjungi yang dimuat agar perjalanan tetap ringan di perangkatmu.
         </p>
+
+        <div
+          className="loading-progress-block"
+          role="progressbar"
+          aria-valuenow={clamped}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label={`Progres memuat ${zone.navigationLabel}`}
+        >
+          <div className="loading-progress-meta">
+            <span>Menata ruang dan warga</span>
+            <strong className="tabular-num">{clamped}%</strong>
+          </div>
+          <div className="loading-bar-track">
+            <div className="loading-bar-fill" style={{ width: `${clamped}%` }} />
+          </div>
+        </div>
       </div>
 
       <div className="loading-footer">
         <button type="button" className="btn btn-secondary btn-block" onClick={onUse2D}>
-          <Icon name="sparkle" size={18} />
+          <Icon name="grid" size={18} />
           Pakai mode ringan 2D
         </button>
       </div>
@@ -57,44 +58,61 @@ interface ZoneTransitionScreenProps {
 }
 
 /**
- * Skippable GSAP Zone Transition cinematic (T07, M09, SRS-FR-027).
+ * Storybook Chapter Plate Transition (replaces AI-slop gradient/letterbox).
+ * - Short auto-dismiss (1.1s), tap/Enter/Space skips immediately.
  */
-export function ZoneTransitionScreen({
-  zone,
-  reducedMotion,
-  onDone,
-}: ZoneTransitionScreenProps) {
+export function ZoneTransitionScreen({ zone, reducedMotion, onDone }: ZoneTransitionScreenProps) {
   const ref = useRef<HTMLDivElement>(null);
   useGsapEntrance(ref, reducedMotion);
 
+  const zoneNumber = SPIKE_MANIFEST.zones.findIndex((z) => z.id === zone.id) + 1;
+
   useEffect(() => {
-    const ms = reducedMotion ? 450 : 1400;
-    const timer = window.setTimeout(onDone, ms);
-    return () => window.clearTimeout(timer);
+    const id = window.setTimeout(onDone, reducedMotion ? 260 : 1200);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') onDone();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.clearTimeout(id);
+      window.removeEventListener('keydown', onKey);
+    };
   }, [onDone, reducedMotion]);
 
   return (
     <div
       ref={ref}
       className="zone-transition-screen"
-      style={{ background: zone.backdropGradient }}
+      style={{ backgroundColor: zone.backdropGradient }}
       onClick={onDone}
       role="status"
       aria-live="polite"
     >
-      <div className="letterbox top" />
-      <div className="letterbox bottom" />
-      <div className="transition-scrim" />
-      <div className="transition-center" data-motion="enter">
-        <p className="kicker light">Memasuki zona</p>
-        <h1 className="display-title light">{zone.navigationLabel}</h1>
-        <span className="transition-ornament">
-          <Icon name={zone.icon} size={28} />
-        </span>
+      <div className="chapter-plate" data-motion="enter">
+        <div className="chapter-plate-top">
+          <span className="eyebrow-note">
+            Zona {String(Math.max(1, zoneNumber)).padStart(2, '0')} · Memasuki ruang
+          </span>
+          <span className="chapter-plate-icon" aria-hidden="true">
+            <Icon name={zone.icon} size={18} />
+          </span>
+        </div>
+
+        <h1 className="display-title">{zone.navigationLabel}</h1>
+        <div className="editorial-rule" aria-hidden="true" />
+        <p className="chapter-plate-sub">{zone.subtitle}</p>
+
+        <button
+          type="button"
+          className="btn-link skip-transition-link"
+          onClick={(e) => {
+            e.stopPropagation();
+            onDone();
+          }}
+        >
+          Ketuk untuk masuk sekarang
+        </button>
       </div>
-      <button type="button" className="skip-transition-btn" onClick={onDone}>
-        Ketuk untuk lewati
-      </button>
     </div>
   );
 }
@@ -128,46 +146,66 @@ export function PauseMenu({
     <div
       ref={pauseRef}
       tabIndex={-1}
-      className="modal-backdrop dark"
+      className="modal-backdrop dark centered"
       role="dialog"
       aria-modal="true"
       aria-labelledby="pause-title"
     >
-      <div className="pause-card">
-        <h1 id="pause-title" className="display-title light">Dijeda</h1>
-        <p className="pause-sub">Gerak dan animasi berhenti sementara.</p>
+      <div className="pause-sheet">
+        <div className="pause-sheet-head">
+          <p className="eyebrow-note">Berhenti sejenak</p>
+          <h1 id="pause-title" className="section-title">Permainan dijeda</h1>
+          <p className="pause-sheet-sub">Gerak dan animasi berhenti sementara. Progresmu tetap aman.</p>
+        </div>
 
         {!confirmingReset ? (
-          <div className="button-stack">
+          <>
             <button type="button" className="btn btn-primary btn-block" onClick={onResume}>
-              Lanjutkan
+              Lanjutkan jelajah
             </button>
-            <button type="button" className="btn btn-surface btn-block" onClick={onOpenMap}>
-              <Icon name="map" size={18} />
-              Peta dunia
-            </button>
-            <button type="button" className="btn btn-surface btn-block" onClick={onOpenJournal}>
-              <Icon name="book" size={18} />
-              Jurnal perjalanan
-              {journalUnreadCount > 0 && <span className="inline-pill">{journalUnreadCount} baru</span>}
-            </button>
-            <button type="button" className="btn btn-surface btn-block" onClick={onOpenMemories}>
-              <Icon name="heart" size={18} />
-              Galeri kenangan
-            </button>
-            <button type="button" className="btn btn-surface btn-block" onClick={onOpenSettings}>
-              <Icon name="sliders" size={18} />
-              Pengaturan &amp; aksesibilitas
-            </button>
+
+            <ul className="pause-menu-list" aria-label="Menu jeda">
+              <li>
+                <button type="button" className="pause-menu-row" onClick={onOpenMap}>
+                  <Icon name="map" size={18} />
+                  <span>Peta dunia</span>
+                  <Icon name="next" size={16} className="row-chevron" />
+                </button>
+              </li>
+              <li>
+                <button type="button" className="pause-menu-row" onClick={onOpenJournal}>
+                  <Icon name="book" size={18} />
+                  <span>Jurnal perjalanan</span>
+                  {journalUnreadCount > 0 && (
+                    <span className="row-meta-count">{journalUnreadCount} baru</span>
+                  )}
+                  <Icon name="next" size={16} className="row-chevron" />
+                </button>
+              </li>
+              <li>
+                <button type="button" className="pause-menu-row" onClick={onOpenMemories}>
+                  <Icon name="heart" size={18} />
+                  <span>Galeri kenangan</span>
+                  <Icon name="next" size={16} className="row-chevron" />
+                </button>
+              </li>
+              <li>
+                <button type="button" className="pause-menu-row" onClick={onOpenSettings}>
+                  <Icon name="sliders" size={18} />
+                  <span>Pengaturan &amp; aksesibilitas</span>
+                  <Icon name="next" size={16} className="row-chevron" />
+                </button>
+              </li>
+            </ul>
+
             <button
               type="button"
-              className="btn btn-surface btn-block"
+              className="btn-link pause-reset-link"
               onClick={() => (hasProgress ? setConfirmingReset(true) : onResetConfirm())}
             >
-              <Icon name="home" size={18} />
-              Kembali ke awal
+              Kembali ke halaman awal
             </button>
-          </div>
+          </>
         ) : (
           <div className="confirm-reset-box">
             <h2>Kembali ke awal dan atur ulang progres?</h2>
@@ -178,7 +216,7 @@ export function PauseMenu({
               </button>
               <button
                 type="button"
-                className="btn btn-surface btn-block"
+                className="btn btn-secondary btn-block"
                 onClick={() => setConfirmingReset(false)}
               >
                 Batal
@@ -249,7 +287,7 @@ export function SettingsScreen({
       </header>
 
       <div className="page-container narrow">
-        <section className="settings-group">
+        <section className="settings-section">
           <h2>Tampilan &amp; gerak</h2>
 
           <div className="setting-row">
@@ -351,7 +389,7 @@ export function SettingsScreen({
           </div>
         </section>
 
-        <section className="settings-group">
+        <section className="settings-section">
           <h2>Suara &amp; kontrol</h2>
 
           <div className="setting-row">
@@ -375,7 +413,7 @@ export function SettingsScreen({
               <strong>Cara menggerakkan karakter</strong>
               <small>Joystick di layar sentuh, W A S D / panah di keyboard, serta daftar warga langsung</small>
             </div>
-            <span className="status-badge">Aktif</span>
+            <span className="setting-static-value">Aktif</span>
           </div>
 
           <div className="setting-row static">
@@ -387,7 +425,7 @@ export function SettingsScreen({
                   : 'Mode sesi saja (penyimpanan browser tidak tersedia)'}
               </small>
             </div>
-            <span className="status-badge">{storageAvailable ? 'Lokal' : 'Sesi'}</span>
+            <span className="setting-static-value">{storageAvailable ? 'Lokal' : 'Sesi'}</span>
           </div>
         </section>
       </div>
@@ -412,14 +450,15 @@ export function RecoverableErrorScreen({
 }: RecoverableErrorScreenProps) {
   const canRetry = retriesUsed < 1;
   return (
-    <main className="screen-surface centered-flow">
-      <div className="flow-body">
-        <div className="offline-icon-circle">
-          <Icon name="wifioff" size={30} />
-        </div>
-        <h1 className="section-title">Gagal memuat {zoneName}</h1>
+    <main className="screen-surface editorial-flow-screen">
+      <div className="editorial-flow-body">
+        <p className="eyebrow-note error-note">
+          <Icon name="wifioff" size={16} /> Gangguan memuat ruang 3D
+        </p>
+        <h1 className="display-title">Gagal memuat {zoneName}</h1>
+        <div className="editorial-rule" aria-hidden="true" />
         <p className="lead-text">{errorMessage}</p>
-        <div className="button-stack">
+        <div className="button-stack editorial-actions">
           {canRetry && (
             <button type="button" className="btn btn-primary btn-block" onClick={onRetry}>
               <Icon name="refresh" size={18} />

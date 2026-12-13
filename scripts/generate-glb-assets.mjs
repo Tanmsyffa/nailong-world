@@ -769,16 +769,286 @@ function buildWoodenFence() {
   const g = new THREE.Group();
   g.name = 'PROP_WOODEN_FENCE';
   const woodMat = stdMat('#B88966', 0.86);
+  const capMat = stdMat('#8B5E43', 0.82);
   for (const x of [-1.2, 0, 1.2]) {
     const post = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.15, 0.22), woodMat);
     post.position.set(x, 0.575, 0);
-    g.add(post);
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.16, 4), capMat);
+    cap.rotation.y = Math.PI / 4;
+    cap.position.set(x, 1.22, 0);
+    g.add(post, cap);
   }
   for (const y of [0.38, 0.82]) {
-    const rail = new THREE.Mesh(new THREE.BoxGeometry(2.65, 0.14, 0.1), woodMat);
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(2.75, 0.14, 0.1), woodMat);
     rail.position.set(0, y, 0);
     g.add(rail);
   }
+  return g;
+}
+
+// ---------- Bespoke Zone Furniture & Environmental Props ----------
+
+function buildParkBench() {
+  const g = new THREE.Group();
+  g.name = 'PROP_PARK_BENCH';
+  const woodMat = stdMat('#B87D56', 0.78);
+  const ironMat = stdMat('#504258', 0.52, 0.25);
+
+  // Two sculpted stone/iron end legs
+  for (const sx of [-0.95, 0.95]) {
+    const legF = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.48, 0.12), ironMat);
+    legF.position.set(sx, 0.24, 0.26);
+    const legB = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.96, 0.12), ironMat);
+    legB.position.set(sx, 0.48, -0.28);
+    legB.rotation.x = -0.14;
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.08, 0.64), woodMat);
+    arm.position.set(sx, 0.64, -0.02);
+    g.add(legF, legB, arm);
+  }
+  // Seat planks
+  for (const sz of [-0.14, 0.04, 0.22]) {
+    const slat = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.08, 0.15), woodMat);
+    slat.position.set(0, 0.46, sz);
+    g.add(slat);
+  }
+  // Backrest slats
+  for (const sy of [0.68, 0.86]) {
+    const back = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.12, 0.07), woodMat);
+    back.position.set(0, sy, -0.32 - (sy - 0.68) * 0.14);
+    back.rotation.x = -0.14;
+    g.add(back);
+  }
+  return g;
+}
+
+function buildPicnicSpot() {
+  const g = new THREE.Group();
+  g.name = 'PROP_PICNIC_SPOT';
+  // Layered warm cream & berry picnic mat
+  const matBase = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.03, 2.2), stdMat('#FFF5EB', 0.9));
+  matBase.position.set(0, 0.015, 0);
+  const matCenter = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.035, 1.6), stdMat('#F2B5C4', 0.88));
+  matCenter.position.set(0, 0.02, 0);
+  g.add(matBase, matCenter);
+
+  // Woven picnic basket
+  const basket = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.42, 0.48), stdMat('#C6925D', 0.85));
+  basket.position.set(-0.55, 0.24, -0.35);
+  const lid = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.08, 0.52), stdMat('#A87544', 0.82));
+  lid.position.set(-0.55, 0.48, -0.35);
+  const handle = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.035, 6, 14, Math.PI), stdMat('#8E5D34', 0.8));
+  handle.position.set(-0.55, 0.5, -0.35);
+  g.add(basket, lid, handle);
+
+  // Teapot & two cups on ceramic tray
+  const tray = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.34, 0.05, 14), stdMat('#FFFDF9', 0.5));
+  tray.position.set(0.35, 0.06, 0.2);
+  const pot = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 10), stdMat('#E891A8', 0.42));
+  pot.position.set(0.32, 0.2, 0.16);
+  const cup1 = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.055, 0.1, 10), stdMat('#F4E5B2', 0.45));
+  cup1.position.set(0.55, 0.13, 0.3);
+  const cup2 = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.055, 0.1, 10), stdMat('#DDE9DB', 0.45));
+  cup2.position.set(0.18, 0.13, 0.36);
+  g.add(tray, pot, cup1, cup2);
+  return g;
+}
+
+function buildWoodenSignpost() {
+  const g = new THREE.Group();
+  g.name = 'PROP_WOODEN_SIGNPOST';
+  const postMat = stdMat('#7D533B', 0.86);
+  const boardMat = stdMat('#C99A6B', 0.8);
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 2.2, 10), postMat);
+  post.position.set(0, 1.1, 0);
+  const b1 = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.28, 0.08), boardMat);
+  b1.position.set(0.2, 1.82, 0.06);
+  b1.rotation.z = 0.05;
+  const b2 = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.26, 0.08), boardMat);
+  b2.position.set(-0.22, 1.44, -0.06);
+  b2.rotation.y = 0.35;
+  b2.rotation.z = -0.05;
+  const cap = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.16, 8), postMat);
+  cap.position.set(0, 2.26, 0);
+  g.add(post, b1, b2, cap);
+  return g;
+}
+
+function buildFlowerArch() {
+  const g = new THREE.Group();
+  g.name = 'PROP_FLOWER_ARCH';
+  const woodMat = stdMat('#9E6B4B', 0.84);
+  const leafMat = stdMat('#73AD6D', 0.78);
+  const roseColors = ['#F29BB2', '#FFE084', '#FFF2DA'];
+
+  for (const sx of [-1.45, 1.45]) {
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 2.6, 10), woodMat);
+    col.position.set(sx, 1.3, 0);
+    g.add(col);
+  }
+  const arch = new THREE.Mesh(new THREE.TorusGeometry(1.45, 0.15, 10, 24, Math.PI), woodMat);
+  arch.position.set(0, 2.55, 0);
+  g.add(arch);
+
+  for (let i = 0; i <= 10; i++) {
+    const a = (i / 10) * Math.PI;
+    const fx = Math.cos(a) * 1.48;
+    const fy = 2.58 + Math.sin(a) * 1.48;
+    const bush = new THREE.Mesh(new THREE.DodecahedronGeometry(0.24, 0), leafMat);
+    bush.position.set(fx, fy, 0.05);
+    const bloom = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 8), stdMat(roseColors[i % 3], 0.55));
+    bloom.position.set(fx, fy + 0.08, 0.19);
+    g.add(bush, bloom);
+  }
+  return g;
+}
+
+function buildShrubBush() {
+  const g = new THREE.Group();
+  g.name = 'PROP_SHRUB_BUSH';
+  const leaf1 = stdMat('#74AE6E', 0.8);
+  const leaf2 = stdMat('#93C688', 0.78);
+  const p1 = new THREE.Mesh(new THREE.SphereGeometry(0.68, 12, 10), leaf1);
+  p1.scale.set(1.25, 0.9, 1.1);
+  p1.position.set(0, 0.48, 0);
+  const p2 = new THREE.Mesh(new THREE.SphereGeometry(0.48, 10, 10), leaf2);
+  p2.position.set(-0.48, 0.38, 0.25);
+  const p3 = new THREE.Mesh(new THREE.SphereGeometry(0.46, 10, 10), leaf2);
+  p3.position.set(0.45, 0.36, -0.2);
+  g.add(p1, p2, p3);
+  const dots = [
+    [-0.2, 0.82, 0.38, '#F6A6BC'],
+    [0.28, 0.72, 0.32, '#FFE084'],
+    [0.05, 0.88, -0.18, '#F6A6BC'],
+    [-0.45, 0.56, 0.45, '#FFF5D6'],
+  ];
+  for (const [bx, by, bz, col] of dots) {
+    const fl = new THREE.Mesh(new THREE.SphereGeometry(0.085, 8, 8), stdMat(col, 0.55));
+    fl.position.set(bx, by, bz);
+    g.add(fl);
+  }
+  return g;
+}
+
+function buildMossyBoulder() {
+  const g = new THREE.Group();
+  g.name = 'PROP_MOSSY_BOULDER';
+  const stoneMat = stdMat('#B8AEA4', 0.88);
+  const mossMat = stdMat('#7FB076', 0.82);
+  const b1 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.68, 1), stoneMat);
+  b1.scale.set(1.25, 0.78, 1.05);
+  b1.position.set(0, 0.36, 0);
+  const b2 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.42, 1), stoneMat);
+  b2.position.set(0.54, 0.24, 0.24);
+  const moss = new THREE.Mesh(new THREE.SphereGeometry(0.55, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.42), mossMat);
+  moss.scale.set(1.2, 0.5, 1.0);
+  moss.position.set(0, 0.52, 0);
+  g.add(b1, b2, moss);
+  return g;
+}
+
+function buildLilyPad() {
+  const g = new THREE.Group();
+  g.name = 'PROP_LILY_PAD';
+  const padMat = stdMat('#6FA870', 0.68);
+  const flowerMat = stdMat('#F7B5C8', 0.5);
+  const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.04, 16, 1, false, 0, Math.PI * 1.82), padMat);
+  pad.position.set(0, 0.02, 0);
+  const pad2 = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.035, 14, 1, false, 1.2, Math.PI * 1.82), padMat);
+  pad2.position.set(0.65, 0.02, 0.35);
+  const center = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), stdMat('#FFD966', 0.5));
+  center.position.set(0, 0.11, 0);
+  g.add(pad, pad2, center);
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    const pet = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.22, 6), flowerMat);
+    pet.rotation.z = -0.75;
+    pet.rotation.y = a;
+    pet.position.set(Math.cos(a) * 0.12, 0.12, -Math.sin(a) * 0.12);
+    g.add(pet);
+  }
+  return g;
+}
+
+function buildMushroomLamp() {
+  const g = new THREE.Group();
+  g.name = 'PROP_MUSHROOM_LAMP';
+  const stemMat = stdMat('#FFF1DB', 0.72);
+  const capMat = stdMat('#E8859A', 0.52);
+  const spotMat = stdMat('#FFE599', 0.25, 0, { emissive: '#FFC947', emissiveIntensity: 0.75 });
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, 0.72, 10), stemMat);
+  stem.position.set(0, 0.36, 0);
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(0.55, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.56), capMat);
+  cap.position.set(0, 0.68, 0);
+  const underGlow = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.2, 0.12, 12), spotMat);
+  underGlow.position.set(0, 0.66, 0);
+  g.add(stem, cap, underGlow);
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2;
+    const sp = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), spotMat);
+    sp.position.set(Math.cos(a) * 0.34, 0.92, Math.sin(a) * 0.34);
+    g.add(sp);
+  }
+  return g;
+}
+
+function buildStoneFountain() {
+  const g = new THREE.Group();
+  g.name = 'PROP_STONE_FOUNTAIN';
+  const stoneMat = stdMat('#F7EDE2', 0.74);
+  const trimMat = stdMat('#D9CBBF', 0.78);
+  const waterMat = stdMat('#AEE0F6', 0.15, 0.1, { emissive: '#8CCCEB', emissiveIntensity: 0.35 });
+
+  const basinOuter = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.9, 0.55, 18), stoneMat);
+  basinOuter.position.set(0, 0.275, 0);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(1.75, 0.14, 10, 24), trimMat);
+  rim.rotation.x = Math.PI / 2;
+  rim.position.set(0, 0.55, 0);
+  const waterPool = new THREE.Mesh(new THREE.CylinderGeometry(1.62, 1.62, 0.1, 18), waterMat);
+  waterPool.position.set(0, 0.46, 0);
+  const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.42, 1.45, 12), stoneMat);
+  pillar.position.set(0, 1.0, 0);
+  const upperBowl = new THREE.Mesh(new THREE.CylinderGeometry(0.86, 0.32, 0.34, 14), trimMat);
+  upperBowl.position.set(0, 1.62, 0);
+  const finial = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 10), stdMat('#F4D99B', 0.4));
+  finial.position.set(0, 2.02, 0);
+  g.add(basinOuter, rim, waterPool, pillar, upperBowl, finial);
+  return g;
+}
+
+function buildCelebrationTable() {
+  const g = new THREE.Group();
+  g.name = 'PROP_CELEBRATION_TABLE';
+  const woodMat = stdMat('#8B5E43', 0.82);
+  const clothMat = stdMat('#FFF5EB', 0.85);
+  const cakeMat = stdMat('#FCE3E9', 0.65);
+  const icingMat = stdMat('#E891A8', 0.55);
+  const flameMat = stdMat('#FFD966', 0.15, 0, { emissive: '#FFB32C', emissiveIntensity: 1.2 });
+
+  const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.26, 0.72, 10), woodMat);
+  leg.position.set(0, 0.36, 0);
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 0.1, 18), woodMat);
+  top.position.set(0, 0.76, 0);
+  const cloth = new THREE.Mesh(new THREE.CylinderGeometry(0.98, 1.05, 0.28, 18), clothMat);
+  cloth.position.set(0, 0.72, 0);
+
+  // Two-tier birthday cake + glowing candle
+  const tier1 = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.44, 0.26, 14), cakeMat);
+  tier1.position.set(0, 0.99, 0);
+  const tier2 = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.3, 0.2, 14), icingMat);
+  tier2.position.set(0, 1.21, 0);
+  const candle = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.18, 8), stdMat('#FFFDF9', 0.5));
+  candle.position.set(0, 1.4, 0);
+  const flame = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), flameMat);
+  flame.scale.set(0.8, 1.5, 0.8);
+  flame.position.set(0, 1.54, 0);
+
+  // Two low round stools
+  for (const sx of [-1.25, 1.25]) {
+    const s = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.28, 0.42, 12), stdMat('#C6925D', 0.82));
+    s.position.set(sx, 0.21, 0);
+    g.add(s);
+  }
+  g.add(leg, top, cloth, tier1, tier2, candle, flame);
   return g;
 }
 
@@ -807,6 +1077,16 @@ const PROP_BUILDERS = [
   ['fantasy-tree', buildFantasyTree],
   ['flower-cluster', buildFlowerCluster],
   ['wooden-fence', buildWoodenFence],
+  ['park-bench', buildParkBench],
+  ['picnic-spot', buildPicnicSpot],
+  ['wooden-signpost', buildWoodenSignpost],
+  ['flower-arch', buildFlowerArch],
+  ['shrub-bush', buildShrubBush],
+  ['mossy-boulder', buildMossyBoulder],
+  ['lily-pad', buildLilyPad],
+  ['mushroom-lamp', buildMushroomLamp],
+  ['stone-fountain', buildStoneFountain],
+  ['celebration-table', buildCelebrationTable],
 ];
 
 async function main() {

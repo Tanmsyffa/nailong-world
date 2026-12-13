@@ -50,12 +50,12 @@ export function JournalScreen({
         </div>
       </header>
 
-      <div className="page-container" data-motion="enter">
-        <div className="progress-card">
+      <div className="page-container narrow" data-motion="enter">
+        <div className="journal-summary-bar">
           <div className="progress-row">
             <strong>Penemuan</strong>
             <span>
-              {discoveredCount} dari {total} ditemukan
+              {discoveredCount} dari {total} tercatat
             </span>
           </div>
           <div className="progress-track" aria-hidden="true">
@@ -64,10 +64,11 @@ export function JournalScreen({
         </div>
 
         <ul className="journal-list">
-          {SPIKE_MANIFEST.journalEntries.map((entry) => {
+          {SPIKE_MANIFEST.journalEntries.map((entry, idx) => {
             const discovered = completedInteractions.includes(entry.unlockedByInteractionId);
             const isRead = readJournalIds.includes(entry.id);
             const zone = getZoneById(entry.zoneId);
+            const stateLabel = !discovered ? 'Belum terbuka' : isRead ? 'Sudah dibaca' : 'Baru dicatat';
 
             return (
               <li
@@ -75,13 +76,16 @@ export function JournalScreen({
                 className={`journal-item ${!discovered ? 'is-locked' : isRead ? 'is-read' : 'is-new'}`}
               >
                 <div className="journal-item-head">
-                  <span className="status-badge">
-                    <Icon name={!discovered ? 'lock' : isRead ? 'check' : 'sparkle'} size={14} />
-                    {!discovered ? 'Terkunci' : isRead ? 'Sudah dibaca' : 'Baru ditemukan'}
+                  <span className="journal-item-meta">
+                    <span className="journal-index">{String(idx + 1).padStart(2, '0')}</span>
+                    <span>{zone.navigationLabel}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className={!discovered ? 'meta-muted' : isRead ? 'meta-muted' : 'meta-accent'}>
+                      {stateLabel}
+                    </span>
                   </span>
-                  <small>{zone.navigationLabel}</small>
                 </div>
-                <h3>{discovered ? entry.title : 'Belum ditemukan'}</h3>
+                <h3>{discovered ? entry.title : 'Catatan masih menunggu'}</h3>
                 <p>
                   {discovered
                     ? entry.summary
@@ -90,9 +94,10 @@ export function JournalScreen({
                 {discovered && !isRead && (
                   <button
                     type="button"
-                    className="btn btn-secondary btn-sm"
+                    className="btn btn-secondary btn-sm journal-read-btn"
                     onClick={() => onMarkRead(entry.id)}
                   >
+                    <Icon name="check" size={15} />
                     Tandai sudah dibaca
                   </button>
                 )}
@@ -150,7 +155,7 @@ export function MemoriesGalleryScreen({
 
       <div className="page-container" data-motion="enter">
         <div className="memory-grid">
-          {SPIKE_MANIFEST.memories.map((mem) => {
+          {SPIKE_MANIFEST.memories.map((mem, idx) => {
             const unlocked = unlockedMemoryIds.includes(mem.id);
             const zone = getZoneById(mem.zoneId);
             return (
@@ -162,14 +167,14 @@ export function MemoriesGalleryScreen({
                 onClick={() => onSelectMemory(mem.id)}
               >
                 <div className="memory-thumb">
-                  <Icon name={unlocked ? 'image' : 'lock'} size={26} />
-                  <span>{unlocked ? 'Slot foto pemilik' : 'Terkunci'}</span>
+                  <Icon name={unlocked ? 'image' : 'lock'} size={24} />
+                  <span>{unlocked ? 'Slot foto pemilik' : 'Belum terbuka'}</span>
                 </div>
                 <div className="memory-card-body">
-                  <span className="status-badge">
-                    <Icon name={unlocked ? 'check' : 'lock'} size={13} />
+                  <small className="memory-slot-tag">
+                    {String(idx + 1).padStart(2, '0')} · {zone.navigationLabel} ·{' '}
                     {unlocked ? 'Terbuka' : 'Terkunci'}
-                  </span>
+                  </small>
                   <strong>{unlocked ? mem.title ?? mem.slotLabel : `Temukan di ${zone.navigationLabel}`}</strong>
                 </div>
               </button>
@@ -242,7 +247,7 @@ export function MemoryDetailScreen({
           )}
         </div>
 
-        <div className="memory-meta-card">
+        <div className="memory-meta-list">
           <div className="meta-field">
             <small>Judul</small>
             <p>{memory.title ?? 'Belum diisi pemilik'}</p>

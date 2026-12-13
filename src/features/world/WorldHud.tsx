@@ -109,7 +109,7 @@ export function WorldHud({
             aria-label="Daftar objek interaktif di zona ini (akses tanpa berjalan)"
             title="Daftar objek di zona ini"
           >
-            <Icon name="sparkle" size={18} />
+            <Icon name="users" size={18} />
             <span className="icon-pill-label">Warga ({interactions.length})</span>
           </button>
 
@@ -129,7 +129,7 @@ export function WorldHud({
             onClick={onToggleDiagnostics}
             aria-label="Tampilkan metrik performa spike"
             aria-pressed={showDiagnostics}
-            title="Metrik Spike (doc 26 §5)"
+            title="Info performa"
           >
             <Icon name="info" size={20} />
           </button>
@@ -222,7 +222,7 @@ export function WorldHud({
                       />
                     ) : (
                       <span className={`status-dot ${done ? 'is-done' : ''}`} aria-hidden="true">
-                        <Icon name={done ? 'check' : 'sparkle'} size={15} />
+                        <Icon name={done ? 'check' : 'users'} size={15} />
                       </span>
                     )}
                     <span className="dom-object-meta">
@@ -247,8 +247,8 @@ export function WorldHud({
       {showDiagnostics && (
         <aside className="diag-panel" aria-label="Metrik performa spike">
           <div className="diag-head">
-            <strong>Lembar Ukur Spike (v0.1)</strong>
-            <button type="button" onClick={onToggleDiagnostics} aria-label="Tutup metrik">
+            <strong>Info performa</strong>
+            <button type="button" className="text-close-btn" onClick={onToggleDiagnostics} aria-label="Tutup info performa">
               <Icon name="close" size={16} />
             </button>
           </div>
@@ -297,12 +297,22 @@ export function WorldHud({
       {/* Proximity Prompt when near a hotspot (M06) */}
       {nearbyInteraction && (
         <div className="proximity-prompt" role="status" aria-live="polite">
-          <span className="prompt-icon">
-            <Icon name="sparkle" size={20} strokeWidth={2} />
-          </span>
+          {nearbyInteraction.citizenPortraitPath ? (
+            <img
+              src={nearbyInteraction.citizenPortraitPath}
+              alt=""
+              width={40}
+              height={40}
+              className="citizen-list-thumb"
+            />
+          ) : (
+            <span className="prompt-icon" aria-hidden="true">
+              <Icon name="hand" size={20} strokeWidth={2} />
+            </span>
+          )}
           <div>
             <strong>{nearbyInteraction.title}</strong>
-            <small>Ketuk tombol aksi atau tekan E untuk membuka</small>
+            <small>Ketuk tombol Buka atau tekan E untuk menyapa</small>
           </div>
         </div>
       )}

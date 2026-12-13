@@ -7,6 +7,7 @@ import {
   SPIKE_MANIFEST,
 } from '../../content/spike-manifest';
 import type { ZoneId } from '../../content/types';
+import { ZONE_SKYBOX_PATH } from '../../content/zoneSkyboxes';
 import { useGsapEntrance } from '../../motion/gsapReveal';
 
 interface Fallback2DViewProps {
@@ -69,17 +70,16 @@ export function Fallback2DView({
         <section
           className="fallback-zone-hero"
           style={{
-            backgroundImage: `url(${zone.id === 'z0-pelataran' ? '/assets/2d/cover-wonder-world.jpg' : '/assets/2d/skybox-golden-hour.jpg'})`,
+            backgroundImage: `url(${ZONE_SKYBOX_PATH[zone.id]})`,
             backgroundSize: 'cover',
             backgroundPosition: 'center',
           }}
           aria-label={`Zona aktif: ${zone.navigationLabel}`}
         >
           <div className="fallback-hero-overlay">
-            <span className="status-badge">
-              <Icon name={zone.icon} size={15} />
-              Zona aktif
-            </span>
+            <p className="eyebrow-note">
+              <Icon name={zone.icon} size={15} /> Zona aktif
+            </p>
             <h2>{zone.navigationLabel}</h2>
             <p>{zone.subtitle}</p>
           </div>
@@ -108,7 +108,7 @@ export function Fallback2DView({
                       />
                     ) : (
                       <span className={`status-dot ${done ? 'is-done' : ''}`}>
-                        <Icon name={done ? 'check' : 'sparkle'} size={16} />
+                        <Icon name={done ? 'check' : 'users'} size={16} />
                       </span>
                     )}
                     <span className="dom-object-meta">

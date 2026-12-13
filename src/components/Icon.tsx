@@ -28,7 +28,9 @@ export type IconName =
   | 'text'
   | 'info'
   | 'refresh'
-  | 'joystick';
+  | 'joystick'
+  | 'users'
+  | 'mountain';
 
 interface IconProps extends SVGProps<SVGSVGElement> {
   name: IconName;
@@ -201,6 +203,22 @@ function renderPaths(name: IconName) {
         <>
           <circle cx="12" cy="12" r="9" />
           <circle cx="12" cy="12" r="3.5" />
+        </>
+      );
+    case 'mountain':
+      return (
+        <>
+          <path d="M3 19l6.5-10 4.2 6.2 2.8-3.7L21 19z" />
+          <path d="M8.2 11.5l1.6 1.5 1.8-1.4" />
+        </>
+      );
+    case 'users':
+      return (
+        <>
+          <circle cx="9.5" cy="8.5" r="3" />
+          <path d="M4 19a5.5 5.5 0 0 1 11 0" />
+          <circle cx="16.5" cy="9.5" r="2.2" />
+          <path d="M16.5 14a4 4 0 0 1 4 4" />
         </>
       );
   }

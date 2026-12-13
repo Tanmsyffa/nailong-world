@@ -61,26 +61,17 @@ export function WorldMapModal({
             role="img"
             aria-label="Diagram peta enam zona Nailong's Wonder World"
           >
-            <defs>
-              <pattern id="map-dots" width="6" height="6" patternUnits="userSpaceOnUse">
-                <circle cx="1" cy="1" r="0.7" fill="#C9D8C7" />
-              </pattern>
-            </defs>
-            <rect width="400" height="340" fill="#F6EEDC" />
+            <rect width="400" height="340" fill="#F8F1E5" />
             <path
               d="M40 150C20 90 70 40 130 50 170 8 250 6 290 40 350 40 392 100 372 160 392 230 350 300 290 306 240 332 160 330 120 304 60 304 30 240 40 150Z"
-              fill="#DDE9DB"
-              stroke="#B9CDB6"
+              fill="#E5EDE1"
+              stroke="#BFCFBA"
               strokeWidth="2"
             />
             <path
-              d="M40 150C20 90 70 40 130 50 170 8 250 6 290 40 350 40 392 100 372 160 392 230 350 300 290 306 240 332 160 330 120 304 60 304 30 240 40 150Z"
-              fill="url(#map-dots)"
-            />
-            <path
               d="M60 92C80 66 130 70 142 98 150 124 118 142 88 138 62 132 48 112 60 92Z"
-              fill="#E9E2F2"
-              stroke="#C9BEDB"
+              fill="#DCE6EE"
+              stroke="#BCCBD8"
               strokeWidth="2"
             />
             {/* Connecting trails */}
@@ -92,7 +83,7 @@ export function WorldMapModal({
               <path d="M200 192C196 130 202 90 204 42" stroke="#C7B9A0" />
             </g>
 
-            {SPIKE_MANIFEST.zones.map((z) => {
+            {SPIKE_MANIFEST.zones.map((z, idx) => {
               const unlocked = isZoneUnlocked(z.id, completedInteractions);
               const isCurrent = z.id === currentZoneId;
               const isSelected = z.id === selectedZoneId;
@@ -104,7 +95,7 @@ export function WorldMapModal({
                   ? '#F4E5B2'
                   : isVisited
                     ? '#FFFDF9'
-                    : '#E9E2F2';
+                    : '#F2ECE4';
               const stroke = !unlocked ? '#8C8394' : isSelected || isCurrent ? '#9A4A66' : '#342A3D';
 
               return (
@@ -161,9 +152,9 @@ export function WorldMapModal({
                       fontSize="11"
                       fontWeight="800"
                       fill="#342A3D"
-                      fontFamily="Nunito Sans, sans-serif"
+                      fontFamily="Fraunces, Georgia, serif"
                     >
-                      {z.has3DScene ? '3D' : '2D'}
+                      {String(idx + 1).padStart(2, '0')}
                     </text>
                   )}
                 </g>
@@ -173,7 +164,7 @@ export function WorldMapModal({
 
           <div className="map-legend">
             <span><Icon name="pin" size={15} /> Posisimu</span>
-            <span><Icon name="sparkle" size={15} /> Terbuka</span>
+            <span><span className="legend-dot" aria-hidden="true" /> Terbuka</span>
             <span><Icon name="lock" size={15} /> Terkunci</span>
           </div>
         </div>

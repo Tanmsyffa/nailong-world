@@ -16,6 +16,7 @@ export type ZoneIconName =
   | 'water'
   | 'tree'
   | 'castle'
+  | 'mountain'
   | 'sparkle';
 
 export type InteractionAction =

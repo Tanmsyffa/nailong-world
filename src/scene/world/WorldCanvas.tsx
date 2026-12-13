@@ -168,7 +168,60 @@ export function WorldCanvas({
     };
   }, []);
 
-  const fogColor = zone.id === 'z3-hutan-lentera' ? '#E8C5B0' : '#FADAC8';
+  const zoneLighting: Record<
+    ZoneId,
+    { fog: string; ambient: string; ambientInt: number; hemiSky: string; hemiGround: string; sun: string }
+  > = {
+    'z0-pelataran': {
+      fog: '#FADAC8',
+      ambient: '#FFF4E6',
+      ambientInt: 0.92,
+      hemiSky: '#FFD8C2',
+      hemiGround: '#A8C49E',
+      sun: '#FFE4A8',
+    },
+    'z1-taman-bunga': {
+      fog: '#FBE5DC',
+      ambient: '#FFFDF5',
+      ambientInt: 0.98,
+      hemiSky: '#D6ECFA',
+      hemiGround: '#A9CE8B',
+      sun: '#FFECB8',
+    },
+    'z2-danau-awan': {
+      fog: '#E8E6F7',
+      ambient: '#F7F5FF',
+      ambientInt: 0.96,
+      hemiSky: '#D2E8FF',
+      hemiGround: '#B6D5DC',
+      sun: '#FFF0D4',
+    },
+    'z3-hutan-lentera': {
+      fog: '#5D526E',
+      ambient: '#D2C2DC',
+      ambientInt: 0.64,
+      hemiSky: '#8F7AA8',
+      hemiGround: '#4A684E',
+      sun: '#FFB966',
+    },
+    'z4-kastel-harapan': {
+      fog: '#EED0D6',
+      ambient: '#FFEFE6',
+      ambientInt: 0.88,
+      hemiSky: '#E6BEE2',
+      hemiGround: '#9AB88A',
+      sun: '#FFD59E',
+    },
+    'z5-puncak-rahasia': {
+      fog: '#DFC2CC',
+      ambient: '#FCEAE8',
+      ambientInt: 0.82,
+      hemiSky: '#9884B8',
+      hemiGround: '#AC968B',
+      sun: '#FFCA7A',
+    },
+  };
+  const lit = zoneLighting[zone.id];
 
   return (
     <div
@@ -195,12 +248,12 @@ export function WorldCanvas({
             onContextLost={onContextLost}
             onContextRestored={onContextRestored}
           />
-          <fog attach="fog" args={[fogColor, 26, 78]} />
+          <fog attach="fog" args={[lit.fog, 30, 82]} />
 
-          {/* Golden-hour pastel fantasy lighting matching assets/visual-reference */}
-          <ambientLight intensity={0.92} color="#FFF4E6" />
-          <hemisphereLight args={['#FFD8C2', '#A8C49E', 0.72]} />
-          <directionalLight position={[10, 16, -14]} intensity={1.05} color="#FFE4A8" />
+          {/* Per-zone storybook lighting */}
+          <ambientLight intensity={lit.ambientInt} color={lit.ambient} />
+          <hemisphereLight args={[lit.hemiSky, lit.hemiGround, 0.72]} />
+          <directionalLight position={[10, 16, -14]} intensity={1.05} color={lit.sun} />
           <directionalLight position={[-10, 8, 12]} intensity={0.42} color="#F7C8D8" />
 
           <Suspense fallback={null}>

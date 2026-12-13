@@ -34,7 +34,7 @@ export function InvitationScreen({
 
       <button
         type="button"
-        className="round-btn floating-settings-btn"
+        className="icon-btn floating-settings-btn"
         onClick={onOpenSettings}
         aria-label="Pengaturan dan aksesibilitas"
       >
@@ -42,7 +42,7 @@ export function InvitationScreen({
       </button>
 
       <section className="entry-content">
-        <p className="kicker" data-motion="enter">{releaseDateLabel}</p>
+        <p className="eyebrow-note" data-motion="enter">{releaseDateLabel}</p>
         <h1 className="display-title" data-motion="enter">
           Nailong&apos;s
           <br />
@@ -75,36 +75,25 @@ export function IntroScreen({ reducedMotion, onContinue, onSkip, onBack }: Intro
   useGsapEntrance(ref, reducedMotion);
 
   return (
-    <main ref={ref} className="screen-surface centered-flow">
-      <header className="screen-header">
-        <button type="button" className="icon-btn" onClick={onBack} aria-label="Kembali">
+    <main ref={ref} className="screen-surface editorial-flow-screen">
+      <nav className="minimal-top-nav" aria-label="Navigasi pengantar">
+        <button type="button" className="icon-btn" onClick={onBack} aria-label="Kembali ke sampul">
           <Icon name="back" size={20} />
         </button>
-        <div>
-          <h1>Sebelum kita mulai</h1>
-          <p>Langkah 1 dari 2</p>
-        </div>
-      </header>
+        <span className="step-counter">Bagian 1 dari 2</span>
+      </nav>
 
-      <div className="flow-body" data-motion="enter">
-        <div className="intro-hero-frame">
-          <img
-            src="/assets/2d/cover-wonder-world.jpg"
-            alt="Warga Nailong menyambut di gerbang Pelataran"
-            width={1376}
-            height={768}
-            className="intro-hero-img"
-          />
-        </div>
-
-        <h2 className="section-title">Hai, Sayang.</h2>
-        <p className="lead-text">
+      <div className="editorial-flow-body" data-motion="enter">
+        <p className="eyebrow-note">Sebelum kita mulai</p>
+        <h1 className="display-title">Hai, Sayang.</h1>
+        <div className="editorial-rule" aria-hidden="true" />
+        <p className="editorial-prose">
           Sebagian besar hal yang pernah kubuat lahir dari pikiran. Tapi dunia kecil yang satu ini
           sengaja kubangun dengan perasaan. Jalanlah pelan-pelan, sapa para Nailong yang menunggumu,
           dan temukan bagian paling akhir yang kusimpan di atas bukit.
         </p>
 
-        <div className="button-stack">
+        <div className="button-stack editorial-actions">
           <button type="button" className="btn btn-primary btn-block" onClick={onContinue}>
             Lihat cara berkeliling
           </button>
@@ -132,64 +121,58 @@ export function OnboardingScreen({ reducedMotion, onDone, onSkip }: OnboardingSc
   useGsapEntrance(ref, reducedMotion);
 
   return (
-    <main ref={ref} className="screen-surface centered-flow">
-      <header className="screen-header">
-        <div>
-          <h1>Cara berkeliling</h1>
-          <p>Langkah 2 dari 2, singkat dan bisa dilewati</p>
-        </div>
-      </header>
+    <main ref={ref} className="screen-surface editorial-flow-screen">
+      <nav className="minimal-top-nav" aria-label="Navigasi panduan">
+        <span className="step-counter">Bagian 2 dari 2</span>
+        <button type="button" className="btn-link" onClick={onSkip}>
+          Lewati
+        </button>
+      </nav>
 
-      <div className="flow-body" data-motion="enter">
-        <div className="onboarding-grid">
-          <article className="hint-card">
-            <span className="hint-icon">
-              <Icon name="joystick" size={24} />
-            </span>
-            <div>
-              <strong>Berjalan santai</strong>
+      <div className="editorial-flow-body" data-motion="enter">
+        <p className="eyebrow-note">Panduan singkat</p>
+        <h1 className="display-title">Cara berkeliling</h1>
+
+        <ol className="onboarding-steps">
+          <li className="onboarding-step">
+            <span className="step-index" aria-hidden="true">01</span>
+            <div className="step-copy">
+              <strong>Berjalan dengan santai</strong>
               <p>
-                Di ponsel atau tablet, geser <strong>joystick</strong> di kiri bawah. Di komputer,
-                tekan <strong>W A S D</strong> atau tombol panah.
+                Di ponsel atau tablet, geser joystick di kiri bawah. Di komputer, gunakan{' '}
+                <kbd className="inline-kbd">W</kbd> <kbd className="inline-kbd">A</kbd>{' '}
+                <kbd className="inline-kbd">S</kbd> <kbd className="inline-kbd">D</kbd> atau tombol panah.
               </p>
             </div>
-          </article>
+          </li>
 
-          <article className="hint-card">
-            <span className="hint-icon">
-              <Icon name="hand" size={24} />
-            </span>
-            <div>
+          <li className="onboarding-step">
+            <span className="step-index" aria-hidden="true">02</span>
+            <div className="step-copy">
               <strong>Menyapa warga Nailong</strong>
               <p>
-                Dekati Nailong yang kamu temui lalu ketuk tombol <strong>Buka</strong> (atau tekan{' '}
-                <strong>E</strong>). Kamu juga bisa langsung menyapa mereka lewat tombol{' '}
-                <strong>Warga</strong> di kanan atas tanpa berjalan.
+                Dekati Nailong yang kamu temui lalu ketuk tombol Buka atau tekan{' '}
+                <kbd className="inline-kbd">E</kbd>. Kamu juga bisa memanggil mereka langsung lewat
+                daftar Warga di pojok kanan atas tanpa perlu berjalan.
               </p>
             </div>
-          </article>
+          </li>
 
-          <article className="hint-card">
-            <span className="hint-icon">
-              <Icon name="map" size={24} />
-            </span>
-            <div>
+          <li className="onboarding-step">
+            <span className="step-index" aria-hidden="true">03</span>
+            <div className="step-copy">
               <strong>Peta Dunia dan Mode Ringan 2D</strong>
               <p>
-                Buka <strong>Peta</strong> (<strong>M</strong>) untuk berpindah cepat ke zona mana
-                saja. Kapan pun terasa berat, aktifkan <strong>Mode Ringan 2D</strong> tanpa
-                kehilangan progres.
+                Buka Peta (<kbd className="inline-kbd">M</kbd>) untuk berpindah cepat ke zona mana saja.
+                Kapan pun terasa berat, beralihlah ke Mode Ringan 2D tanpa kehilangan progres.
               </p>
             </div>
-          </article>
-        </div>
+          </li>
+        </ol>
 
-        <div className="button-stack">
+        <div className="button-stack editorial-actions">
           <button type="button" className="btn btn-primary btn-block" onClick={onDone}>
             Masuk ke Pelataran
-          </button>
-          <button type="button" className="btn-link" onClick={onSkip}>
-            Lewati panduan
           </button>
         </div>
       </div>

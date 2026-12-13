@@ -23,26 +23,38 @@ export function FinaleScreen({
 
   return (
     <main ref={ref} className="finale-screen">
+      <img
+        src="/assets/2d/skybox/z5-puncak-rahasia.jpg"
+        alt=""
+        width={1376}
+        height={768}
+        className="finale-bg-art"
+        aria-hidden="true"
+      />
       <div className="finale-scrim" aria-hidden="true" />
-      <div className="finale-card" data-motion="enter">
-        <p className="kicker light">{SPIKE_MANIFEST.releaseDateLabel}</p>
-        <h1 className="display-title light">Selamat ulang tahun, Sayang.</h1>
+
+      <section className="finale-paper-sheet" data-motion="enter">
+        <p className="eyebrow-note">{SPIKE_MANIFEST.releaseDateLabel}</p>
+        <h1 className="display-title">Selamat ulang tahun, Sayang.</h1>
+        <div className="editorial-rule" aria-hidden="true" />
 
         {paragraphs.length > 0 ? (
-          paragraphs.map((p, idx) => (
-            <p key={idx} className="finale-body">
-              {p}
-            </p>
-          ))
+          <div className="finale-prose">
+            {paragraphs.map((p, idx) => (
+              <p key={idx} className="finale-body">
+                {p}
+              </p>
+            ))}
+          </div>
         ) : (
-          <div className="neutral-slot-banner on-dark">
+          <div className="neutral-slot-banner">
             <Icon name="heart" size={22} />
             <strong>Ucapan ulang tahun belum diisi pemilik</strong>
             <small>Bagian ini akan terisi saat pemilik melengkapi ucapan final.</small>
           </div>
         )}
 
-        <div className="button-stack">
+        <div className="button-stack finale-actions">
           <button type="button" className="btn btn-primary btn-block" onClick={onOpenLetter}>
             Buka surat untukmu
           </button>
@@ -50,12 +62,12 @@ export function FinaleScreen({
             Kembali menjelajah
           </button>
           {!reducedMotion && !skipped && (
-            <button type="button" className="btn-link light" onClick={() => setSkipped(true)}>
-              Lewati animasi perayaan
+            <button type="button" className="btn-link" onClick={() => setSkipped(true)}>
+              Lewati animasi masuk
             </button>
           )}
         </div>
-      </div>
+      </section>
     </main>
   );
 }
@@ -83,23 +95,33 @@ export function LetterScreen({
 
   return (
     <main ref={ref} className="screen-surface letter-screen">
-      <header className="screen-header">
+      <nav className="letter-topbar" aria-label="Navigasi surat">
         <button
           type="button"
-          className="icon-btn"
+          className="letter-back-btn"
           onClick={onCloseToWorld}
-          aria-label="Tutup surat dan lanjut jelajah"
+          aria-label="Kembali ke dunia"
         >
-          <Icon name="back" size={20} />
+          <Icon name="back" size={18} />
+          <span>Kembali ke dunia</span>
         </button>
-        <div>
-          <h1>Surat untukmu</h1>
-          <p>Baca dengan tenang, tanpa suara otomatis</p>
-        </div>
-      </header>
 
-      <article className="letter-paper" data-motion="enter">
-        <p className="letter-salutation">Untuk Sayang,</p>
+        <button
+          type="button"
+          className="btn btn-secondary btn-sm"
+          onClick={onCycleTextScale}
+          aria-label={`Ubah ukuran teks. Saat ini ${scaleLabel}`}
+        >
+          <Icon name="text" size={16} />
+          <span>Teks: {scaleLabel}</span>
+        </button>
+      </nav>
+
+      <article className="letter-stationary" data-motion="enter">
+        <header className="letter-head">
+          <p className="eyebrow-note">{SPIKE_MANIFEST.releaseDateLabel}</p>
+          <h1 className="letter-title">Untuk Sayang,</h1>
+        </header>
 
         {paragraphs.length > 0 ? (
           paragraphs.map((p, idx) =>
@@ -121,14 +143,13 @@ export function LetterScreen({
           </div>
         )}
 
-        <p className="letter-closing">Untuk satu nama yang paling ingin selalu kujaga.</p>
+        <footer className="letter-signoff">
+          <div className="editorial-rule" aria-hidden="true" />
+          <p className="letter-closing">Untuk satu nama yang paling ingin selalu kujaga.</p>
+        </footer>
       </article>
 
       <footer className="letter-footer">
-        <button type="button" className="btn btn-secondary" onClick={onCycleTextScale}>
-          <Icon name="text" size={18} />
-          Ukuran teks: {scaleLabel}
-        </button>
         <button type="button" className="btn btn-secondary" onClick={onReplayFinale}>
           Lihat ulang perayaan
         </button>

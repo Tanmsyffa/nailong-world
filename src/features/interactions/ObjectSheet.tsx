@@ -23,6 +23,11 @@ export function ObjectSheet({
   useGsapEntrance(ref, reducedMotion);
   useDialogFocus(ref);
 
+  const metaParts = [
+    interaction.citizenRole ?? 'Warga Wonder World',
+    alreadyCompleted ? 'Sudah disapa' : 'Baru ditemui',
+  ];
+
   return (
     <div
       ref={ref}
@@ -37,37 +42,30 @@ export function ObjectSheet({
     >
       <div className="bottom-sheet" data-motion="enter">
         <div className="sheet-grab" aria-hidden="true" />
-        {interaction.citizenPortraitPath ? (
-          <div className="citizen-portrait-frame">
+
+        <div className="sheet-citizen-header">
+          {interaction.citizenPortraitPath ? (
             <img
               src={interaction.citizenPortraitPath}
               alt={`Potret ${interaction.title}`}
-              width={170}
-              height={170}
-              className="citizen-portrait-img"
+              width={84}
+              height={84}
+              className="citizen-portrait-compact"
             />
-            <span className="citizen-role-pill">{interaction.citizenRole ?? 'Warga Wonder World'}</span>
-          </div>
-        ) : (
-          <div className="citizen-portrait-frame compact">
-            <span className="citizen-avatar-badge" aria-hidden="true">
-              <Icon name="heart" size={26} />
+          ) : (
+            <span className="citizen-avatar-compact" aria-hidden="true">
+              <Icon name="heart" size={24} />
             </span>
-            <span className="citizen-role-pill">{interaction.citizenRole ?? 'Warga Wonder World'}</span>
+          )}
+          <div className="sheet-citizen-heading">
+            <p className="sheet-citizen-meta">{metaParts.join(' · ')}</p>
+            <h2 id="obj-sheet-title" className="section-title">
+              {interaction.title}
+            </h2>
           </div>
-        )}
-
-        <div className="sheet-status-row">
-          <span className={`status-badge ${alreadyCompleted ? 'is-read' : 'is-new'}`}>
-            <Icon name={alreadyCompleted ? 'check' : 'sparkle'} size={14} />
-            {alreadyCompleted ? 'Sudah disapa' : 'Warga baru'}
-          </span>
         </div>
 
-        <h2 id="obj-sheet-title" className="section-title">
-          {interaction.title}
-        </h2>
-        <p className="lead-text">{interaction.summary}</p>
+        <p className="sheet-citizen-quote">{interaction.summary}</p>
 
         <div className="button-stack">
           <button type="button" className="btn btn-primary btn-block" onClick={onConfirm}>

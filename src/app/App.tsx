@@ -284,7 +284,7 @@ export function App() {
       {/* Toast notifications */}
       {state.toastMessage && (
         <div className="toast-banner" role="status" aria-live="polite">
-          <Icon name="sparkle" size={16} />
+          <Icon name="check" size={16} />
           <span>{state.toastMessage}</span>
           <button
             type="button"
