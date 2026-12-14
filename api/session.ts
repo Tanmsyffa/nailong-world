@@ -7,7 +7,7 @@ export async function GET(request: Request): Promise<Response> {
     const token = extractCookie(request.headers.get('cookie'), SESSION_COOKIE_NAME);
     const unlocked = configured && verifySessionToken(token, secret);
 
-    return new Response(JSON.stringify({ unlocked, configured }), {
+    return new Response(JSON.stringify({ unlocked }), {
       status: 200,
       headers: {
         'Content-Type': 'application/json; charset=utf-8',
@@ -16,7 +16,7 @@ export async function GET(request: Request): Promise<Response> {
     });
   } catch (err) {
     console.error('[api/session] Failed to inspect session', err);
-    return new Response(JSON.stringify({ unlocked: false, configured: false }), {
+    return new Response(JSON.stringify({ unlocked: false }), {
       status: 500,
       headers: {
         'Content-Type': 'application/json; charset=utf-8',

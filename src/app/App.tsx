@@ -105,6 +105,26 @@ export function App() {
     }
   }, [state.progress, state.storageAvailable]);
 
+  // Guard against bfcache / stale tab restore after 24h PIN session expires
+  useEffect(() => {
+    const verifySession = () => {
+      fetch('/api/session', { credentials: 'same-origin', cache: 'no-store' })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data: { unlocked?: boolean } | null) => {
+          if (data && data.unlocked === false) {
+            window.location.replace('/unlock/');
+          }
+        })
+        .catch(() => {});
+    };
+    verifySession();
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) verifySession();
+    };
+    window.addEventListener('pageshow', onPageShow);
+    return () => window.removeEventListener('pageshow', onPageShow);
+  }, []);
+
   // Auto-dismiss transient toast notifications
   useEffect(() => {
     if (!state.toastMessage) return;
@@ -541,11 +561,26 @@ export function App() {
           onOpenMemories={() => dispatch({ type: 'OPEN_MEMORIES' })}
           onOpenSettings={() => dispatch({ type: 'OPEN_SETTINGS' })}
           onLockSession={() => {
-            void fetch('/api/lock', { method: 'POST', credentials: 'same-origin' })
-              .catch(() => {})
-              .finally(() => {
-                window.location.replace('/');
-              });
+            void (async () => {
+              try {
+                await fetch('/api/lock', { method: 'POST', credentials: 'same-origin' });
+              } catch {
+                // Continue clearing local caches even if offline
+              }
+              try {
+                if ('serviceWorker' in navigator) {
+                  const regs = await navigator.serviceWorker.getRegistrations();
+                  await Promise.all(regs.map((r) => r.unregister()));
+                }
+                if ('caches' in window) {
+                  const keys = await window.caches.keys();
+                  await Promise.all(keys.map((k) => window.caches.delete(k)));
+                }
+              } catch {
+                // Best-effort local cache cleanup
+              }
+              window.location.replace('/');
+            })();
           }}
           onResetConfirm={handleResetProgress}
         />

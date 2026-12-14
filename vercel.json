@@ -55,6 +55,12 @@
       ]
     },
     {
+      "source": "/play",
+      "headers": [
+        { "key": "Cache-Control", "value": "private, no-store" }
+      ]
+    },
+    {
       "source": "/play/(.*)",
       "headers": [
         { "key": "Cache-Control", "value": "private, no-store" }
@@ -68,6 +74,18 @@
     },
     {
       "source": "/assets/3d/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "private, max-age=3600" }
+      ]
+    },
+    {
+      "source": "/assets/2d/citizens/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "private, max-age=3600" }
+      ]
+    },
+    {
+      "source": "/assets/2d/textures/(.*)",
       "headers": [
         { "key": "Cache-Control", "value": "private, max-age=3600" }
       ]

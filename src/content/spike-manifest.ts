@@ -432,6 +432,7 @@ export const SPIKE_MANIFEST: ExperienceManifest = {
       title: 'Nailong Pemancing Awan',
       citizenRole: 'Pemancing Awan',
       citizenModelPath: '/assets/3d/citizens/nailong-pemancing.glb',
+      citizenPortraitPath: '/assets/2d/citizens/nailong-pemancing.jpg',
       summary:
         '"Bukan ikan yang kucari di sini, cuma duduk tenang sambil mendengarkan air dan cerita Nailong Duyung di sebelah. Kadang tidak melakukan apa-apa pun sudah cukup."',
       action: 'open-dialog',
@@ -479,6 +480,7 @@ export const SPIKE_MANIFEST: ExperienceManifest = {
       title: 'Nailong Pemetik Ukulele',
       citizenRole: 'Pemusik Hutan',
       citizenModelPath: '/assets/3d/citizens/nailong-musik.glb',
+      citizenPortraitPath: '/assets/2d/citizens/nailong-musik.jpg',
       summary:
         '"Aku baru saja latihan petikan pelan untuk mengiringi senja di bawah lentera ini. Setiap kali lagunya lembut, Nailong Ngantuk di sebelah langsung ikut menguap."',
       action: 'open-dialog',
@@ -543,6 +545,7 @@ export const SPIKE_MANIFEST: ExperienceManifest = {
       title: 'Nailong Pembawa Balon',
       citizenRole: 'Panitia Perayaan',
       citizenModelPath: '/assets/3d/citizens/nailong-pesta.glb',
+      citizenPortraitPath: '/assets/2d/citizens/nailong-pesta.jpg',
       summary:
         '"Selamat ulang tahun, Kia! Aku dan teman-teman dari semua zona sudah berkumpul di atas puncak ini. Kalau sudah siap, sapa Tuan Rumah di tengah untuk memulai kejutanmu."',
       action: 'open-dialog',
@@ -587,6 +590,7 @@ export const SPIKE_MANIFEST: ExperienceManifest = {
       title: 'Nailong Pemetik Ukulele',
       citizenRole: 'Pemusik Puncak',
       citizenModelPath: '/assets/3d/citizens/nailong-musik.glb',
+      citizenPortraitPath: '/assets/2d/citizens/nailong-musik.jpg',
       summary:
         '"Sejak tadi aku memetik nada paling tenang dari Hutan Lentera untuk menyambutmu di atas bukit. Selamat ulang tahun, semoga harimu selalu selembut senja ini."',
       action: 'open-dialog',

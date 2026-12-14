@@ -55,7 +55,7 @@ function pinGateDevPlugin(): Plugin {
           const unlocked = configured ? verifySessionToken(token, secret) : true;
           res.setHeader('Content-Type', 'application/json; charset=utf-8');
           res.setHeader('Cache-Control', 'no-store');
-          res.end(JSON.stringify({ unlocked, configured }));
+          res.end(JSON.stringify({ unlocked }));
           return;
         }
 
@@ -146,22 +146,13 @@ export default defineConfig({
     VitePWA({
       registerType: 'prompt',
       injectRegister: false, // Registered manually inside /play/ after PIN unlock
-      includeAssets: [
-        'icons/favicon-32.png',
-        'icons/apple-touch-icon-180.png',
-        'icons/icon-192.png',
-        'icons/icon-512.png',
-        'icons/icon-maskable-512.png',
-        'fonts/*.woff2',
-      ],
+      includeAssets: [],
       manifest: false, // use public/manifest.webmanifest as single source
       workbox: {
-        // Cache protected /play shell only; never precache large 3D runtime/GLBs
-        globPatterns: ['play/index.html', 'play-assets/**/*.{js,css}', 'fonts/*.woff2', 'icons/*.png'],
-        globIgnores: ['**/vendor-three-*.js', '**/WorldCanvas-*.js', '**/*.glb'],
+        // Never precache /play/index.html or /play-assets/* so 24h server PIN expiry is always enforced by proxy.ts
+        globPatterns: ['fonts/*.woff2', 'icons/*.png'],
         cleanupOutdatedCaches: true,
-        navigateFallback: '/play/index.html',
-        navigateFallbackAllowlist: [/^\/play/],
+        navigateFallback: null,
       },
     }),
   ],
