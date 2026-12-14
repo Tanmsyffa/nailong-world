@@ -52,7 +52,7 @@ function pinGateDevPlugin(): Plugin {
 
         if (pathname === '/api/session' && req.method === 'GET') {
           const token = extractCookie(req.headers.cookie ?? null, SESSION_COOKIE_NAME);
-          const unlocked = configured ? verifySessionToken(token, secret) : true;
+          const unlocked = configured && verifySessionToken(token, secret);
           res.setHeader('Content-Type', 'application/json; charset=utf-8');
           res.setHeader('Cache-Control', 'no-store');
           res.end(JSON.stringify({ unlocked }));
@@ -116,14 +116,12 @@ function pinGateDevPlugin(): Plugin {
           return;
         }
         if (pathname === '/play' || pathname === '/play/') {
-          if (configured) {
-            const token = extractCookie(req.headers.cookie ?? null, SESSION_COOKIE_NAME);
-            if (!verifySessionToken(token, secret)) {
-              res.statusCode = 302;
-              res.setHeader('Location', '/unlock/');
-              res.end();
-              return;
-            }
+          const token = extractCookie(req.headers.cookie ?? null, SESSION_COOKIE_NAME);
+          if (!configured || !verifySessionToken(token, secret)) {
+            res.statusCode = 302;
+            res.setHeader('Location', '/unlock/');
+            res.end();
+            return;
           }
           if (pathname === '/play') {
             res.statusCode = 302;

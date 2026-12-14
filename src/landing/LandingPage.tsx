@@ -31,6 +31,7 @@ export function LandingPage() {
   const zoneMap = new Map(LANDING_ZONES.map((z) => [z.id, z]));
   const primaryHref = unlocked ? '/play/' : '/unlock/';
   const primaryLabel = unlocked ? 'Lanjutkan ke dunia' : 'Masuk dengan PIN';
+  const compactNavLabel = unlocked ? 'Lanjutkan' : 'Masuk PIN';
 
   return (
     <div className="landing-page">
@@ -51,7 +52,8 @@ export function LandingPage() {
 
           <a href={primaryHref} className="btn btn-primary btn-sm landing-nav-cta">
             <Icon name={unlocked ? 'sparkle' : 'lock'} size={15} />
-            <span>{primaryLabel}</span>
+            <span className="nav-cta-full">{primaryLabel}</span>
+            <span className="nav-cta-compact">{compactNavLabel}</span>
           </a>
         </div>
       </header>
@@ -92,17 +94,17 @@ export function LandingPage() {
             </div>
 
             <figure className="landing-hero-media">
-              <img
-                src="/assets/2d/cover-wonder-world.jpg"
-                alt="Ilustrasi sampul Nailong's Wonder World saat sore hari"
-                width={1376}
-                height={768}
-                className="landing-hero-img"
-              />
+              <div className="landing-hero-photo-frame">
+                <img
+                  src="/assets/2d/cover-wonder-world.jpg"
+                  alt="Ilustrasi sampul Nailong's Wonder World saat sore hari"
+                  className="landing-hero-img"
+                />
+              </div>
               <figcaption className="landing-hero-caption">
                 <span>6 Zona 3D &amp; 2D</span>
                 <span>19 Warga Nailong</span>
-                <span>Tersedia di HP, Tablet, &amp; Komputer</span>
+                <span>HP, Tablet, &amp; Komputer</span>
               </figcaption>
             </figure>
           </div>
@@ -277,13 +279,13 @@ export function LandingPage() {
                     onClick={() => setSelectedZoneId(z.id)}
                     aria-pressed={active}
                   >
-                    <img
-                      src={z.photo}
-                      alt={z.photoAlt}
-                      loading="lazy"
-                      width={688}
-                      height={384}
-                    />
+                    <span className="landing-thumb-photo-frame">
+                      <img
+                        src={z.photo}
+                        alt={z.photoAlt}
+                        loading="lazy"
+                      />
+                    </span>
                     <span className="landing-thumb-meta">
                       <small>{z.order}</small>
                       <strong>{z.name}</strong>
