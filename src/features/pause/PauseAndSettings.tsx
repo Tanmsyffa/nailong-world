@@ -128,6 +128,7 @@ interface PauseMenuProps {
   onOpenJournal: () => void;
   onOpenMemories: () => void;
   onOpenSettings: () => void;
+  onLockSession: () => void;
   onResetConfirm: () => void;
 }
 
@@ -139,6 +140,7 @@ export function PauseMenu({
   onOpenJournal,
   onOpenMemories,
   onOpenSettings,
+  onLockSession,
   onResetConfirm,
 }: PauseMenuProps) {
   const [confirmingReset, setConfirmingReset] = useState(false);
@@ -196,6 +198,13 @@ export function PauseMenu({
                 <button type="button" className="pause-menu-row" onClick={onOpenSettings}>
                   <Icon name="sliders" size={18} />
                   <span>Pengaturan &amp; aksesibilitas</span>
+                  <Icon name="next" size={16} className="row-chevron" />
+                </button>
+              </li>
+              <li>
+                <button type="button" className="pause-menu-row" onClick={onLockSession}>
+                  <Icon name="lock" size={18} />
+                  <span>Kunci kembali (keluar sesi PIN)</span>
                   <Icon name="next" size={16} className="row-chevron" />
                 </button>
               </li>

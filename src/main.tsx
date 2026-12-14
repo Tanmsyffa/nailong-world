@@ -14,3 +14,10 @@ createRoot(rootEl).render(
     <App />
   </StrictMode>,
 );
+
+// Register PWA service worker strictly inside /play/ after PIN authentication
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js', { scope: '/play/' }).catch(() => {});
+  });
+}

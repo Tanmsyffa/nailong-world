@@ -540,6 +540,13 @@ export function App() {
           onOpenJournal={() => dispatch({ type: 'OPEN_JOURNAL' })}
           onOpenMemories={() => dispatch({ type: 'OPEN_MEMORIES' })}
           onOpenSettings={() => dispatch({ type: 'OPEN_SETTINGS' })}
+          onLockSession={() => {
+            void fetch('/api/lock', { method: 'POST', credentials: 'same-origin' })
+              .catch(() => {})
+              .finally(() => {
+                window.location.replace('/');
+              });
+          }}
           onResetConfirm={handleResetProgress}
         />
       )}
