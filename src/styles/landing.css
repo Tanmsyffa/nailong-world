@@ -152,6 +152,10 @@ img {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
   font-family: var(--font-display);
   font-size: 0.96rem;
   font-weight: 700;
@@ -188,14 +192,18 @@ img {
   gap: 24px;
 }
 
-.landing-nav a {
+.landing-nav button {
+  padding: 6px 2px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-family: var(--font-body);
   font-size: 0.9rem;
   font-weight: 600;
   color: var(--color-muted);
-  text-decoration: none;
 }
 
-.landing-nav a:hover {
+.landing-nav button:hover {
   color: var(--color-action);
 }
 
@@ -287,6 +295,7 @@ img {
 /* Sections */
 .landing-section {
   padding: 46px 0;
+  scroll-margin-top: 68px;
 }
 
 .landing-section-tinted {

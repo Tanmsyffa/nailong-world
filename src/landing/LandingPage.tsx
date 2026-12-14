@@ -26,6 +26,27 @@ export function LandingPage() {
     };
   }, []);
 
+  const scrollToSection = (sectionId: string) => {
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const behavior: ScrollBehavior = prefersReduced ? 'auto' : 'smooth';
+    if (sectionId === 'top') {
+      window.scrollTo({ top: 0, behavior });
+      return;
+    }
+    const target = document.getElementById(sectionId);
+    if (target) {
+      target.scrollIntoView({ behavior, block: 'start' });
+    }
+  };
+
+  useEffect(() => {
+    if (window.location.hash) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  }, []);
+
   const selectedZone =
     LANDING_ZONES.find((z) => z.id === selectedZoneId) ?? LANDING_ZONES[0];
   const zoneMap = new Map(LANDING_ZONES.map((z) => [z.id, z]));
@@ -38,16 +59,28 @@ export function LandingPage() {
       {/* Top navigation */}
       <header className="landing-header">
         <div className="landing-container landing-header-inner">
-          <a href="#top" className="landing-brand">
+          <button
+            type="button"
+            className="landing-brand"
+            onClick={() => scrollToSection('top')}
+          >
             <span className="landing-brand-dot" aria-hidden="true" />
             <span>Nailong&apos;s Wonder World</span>
-          </a>
+          </button>
 
           <nav className="landing-nav" aria-label="Navigasi halaman">
-            <a href="#alur">Alur</a>
-            <a href="#peta">Peta &amp; Zona</a>
-            <a href="#warga">Warga</a>
-            <a href="#cara-main">Cara Main</a>
+            <button type="button" onClick={() => scrollToSection('alur')}>
+              Alur
+            </button>
+            <button type="button" onClick={() => scrollToSection('peta')}>
+              Peta &amp; Zona
+            </button>
+            <button type="button" onClick={() => scrollToSection('warga')}>
+              Warga
+            </button>
+            <button type="button" onClick={() => scrollToSection('cara-main')}>
+              Cara Main
+            </button>
           </nav>
 
           <a href={primaryHref} className="btn btn-primary btn-sm landing-nav-cta">
@@ -78,10 +111,14 @@ export function LandingPage() {
                   <Icon name={unlocked ? 'sparkle' : 'lock'} size={17} />
                   <span>{primaryLabel}</span>
                 </a>
-                <a href="#peta" className="btn btn-secondary">
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => scrollToSection('peta')}
+                >
                   <Icon name="map" size={17} />
                   <span>Lihat peta &amp; galeri</span>
-                </a>
+                </button>
               </div>
 
               <div className="landing-trust-note">
